@@ -1207,6 +1207,12 @@ function viewProfile() {
 // In der Web-Version wird der Kauf nur gespielt (Testkauf, nur Admin) und die Werbung ist nur ein Platzhalter (nur Admin).
 // Echte Käufe und echte Werbung gibt es erst in der iPhone-App 1.1. Dann PAYWALL_FUER_ALLE auf true stellen.
 const PAYWALL_FUER_ALLE = false;
+// Echter Kauf über Apple (nur iPhone-App, Plugin @capgo/native-purchases, Prüfung auf dem Server). KAUF_AKTIV erst auf true stellen, wenn
+// die Produkte in App Store Connect angelegt sind, die Datenbank (docs/DB-KAUF.sql) und die Edge Function kauf-pruefen veröffentlicht sind.
+// Dann auch PAYWALL_FUER_ALLE auf true. Die Web-Version bleibt unverändert (dort gibt es keinen echten Kauf).
+const KAUF_AKTIV = false;
+const IAP_ID = { monat: 'de.ozcorapci.nonstopboxing.abo.monat', jahr: 'de.ozcorapci.nonstopboxing.abo.jahr' };
+const iap = () => (KAUF_AKTIV ? nativePlugin('NativePurchases') : null);
 const PRICE = { monat: '1,99 €', jahr: '14,99 €' };
 const PAKETE = [
   { n: 3, preis: '39,99 €', je: '13,33 €', tag: '' },
@@ -1221,7 +1227,7 @@ let adChoiceId = ''; // Einheit, für die „Weiter mit Werbung“ gewählt wurd
 // („noch nicht freigeschaltet“), gespielte Käufe gibt es nur für Testkonten.
 const vorschau = () => !isNativeApp() && Boolean(account && (account.isAdmin || account.isTester));
 const testPay = () => Boolean(account && account.isTester && !account.isAdmin); // nur Testkonten (z. B. das Vereinskonto des Betreibers, siehe docs/DB-VEREINSKONTEN.sql); der Admin sieht wie jede Privatperson die Vorschau
-const payUi = () => Boolean(account && (testPay() || PAYWALL_FUER_ALLE || vorschau()));
+const payUi = () => Boolean(account && (testPay() || (PAYWALL_FUER_ALLE && isNativeApp()) || vorschau()));
 const kaufHint = () => (isNativeApp() ? '' : testPay() ? '<p class="testhint">Zum Testen in der Web-Version: der Kauf wird nur gespielt.</p>' : '<div class="notice" style="margin-top:10px"><b>Vorschau:</b> Bezahlen ist noch nicht freigeschaltet. Du nutzt alles vorerst kostenlos.</div>');
 const kaufVorschauAlert = () => alert('Bezahlen ist noch nicht freigeschaltet. Das ist eine Vorschau, du trainierst vorerst kostenlos weiter.');
 // Werbefrei: Abo, Boxer mit Vereinsplatz, Trainer (Admin nicht, damit man den Ablauf testen kann)
@@ -1256,7 +1262,7 @@ function viewAbo(id) {
   if (abo.aktiv) {
     return `<a href="#/profile" class="back">← Profil</a><h1>Ohne Werbung</h1>
     <div class="card"><div class="row between"><b>Ohne Werbung</b><span class="chip ok">aktiv</span></div><p class="muted small" style="margin:8px 0 0">${abo.art === 'jahr' ? 'Jahresabo' : 'Monatsabo'}, gültig bis ${esc(aboBisText())}.</p></div>
-    ${account.isAdmin || account.isTester ? '<button class="ghost block" data-act="abo-end">Test-Abo beenden</button><p class="testhint">Nur für Testkonten: danach kannst du den Ablauf noch einmal testen.</p>' : ''}`;
+    ${(account.isAdmin || account.isTester) && !iap() ? '<button class="ghost block" data-act="abo-end">Test-Abo beenden</button><p class="testhint">Nur für Testkonten: danach kannst du den Ablauf noch einmal testen.</p>' : ''}`;
   }
   const grey = vorschau() && !testPay(); // Vorschau: Preise und Kaufknopf sind ausgegraut und nicht anklickbar, nur „Weiter mit Werbung“ geht
   const card = (art, titel, preis, sub, tag) => `<button class="pk ${aboPick === art && !grey ? 'sel' : ''}" data-act="abo-pick" data-art="${art}" ${grey ? 'disabled style="opacity:.4"' : ''}><div class="top"><b>${titel}</b><span class="pr">${preis}</span></div><span class="muted small">${sub}${tag ? ` <span class="tag">${tag}</span>` : ''}</span><ul><li>Keine Werbung</li><li>Jederzeit kündbar</li></ul></button>`;
@@ -1267,9 +1273,50 @@ function viewAbo(id) {
   ${card('jahr', 'Jahr', PRICE.jahr, '1,25 € im Monat', 'Empfohlen · spart 37 %')}
   <button class="${grey ? 'ghost' : 'primary'} block" style="margin-top:6px${grey ? ';opacity:.4' : ''}" data-act="abo-buy" ${grey ? 'disabled' : ''}>${label}</button>
   ${kaufHint()}
+  ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}
   ${id ? `<button class="${grey ? 'primary' : 'ghost'} block" style="margin-top:${grey ? 18 : 14}px" data-act="abo-skip" data-id="${esc(id)}">Weiter mit Werbung${grey ? ' (Simulation)' : ''}</button>` : ''}`;
 }
+// Meldet dem Server die laufenden Apple-Abos dieses Geräts (nach dem Anmelden, nach Verlängerungen, nach „Käufe wiederherstellen“)
+async function iapSync() {
+  const p = iap();
+  if (!p || !account) return false;
+  try {
+    const { purchases } = await withTimeout(p.getPurchases({ productType: 'subs', onlyCurrentEntitlements: true }), 12000);
+    const ids = Object.values(IAP_ID);
+    const t = (purchases || []).filter((x) => ids.includes(x.productIdentifier)).sort((a, b) => Date.parse(b.expirationDate || 0) - Date.parse(a.expirationDate || 0))[0];
+    if (!t) return false;
+    const { error } = await withTimeout(cloud.aboApple(t.transactionId), 15000);
+    if (error) return false;
+    await loadAbo();
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function aboBuyApple() {
+  const p = iap();
+  try {
+    const t = await withTimeout(p.purchaseProduct({ productIdentifier: IAP_ID[aboPick], productType: 'subs' }), 120000);
+    const { error } = await withTimeout(cloud.aboApple(t.transactionId), 15000);
+    if (error) throw error;
+    await loadAbo();
+    toast('Danke! Ohne Werbung ist aktiv');
+    route();
+  } catch (e) {
+    const msg = String((e && (e.message || e.code)) || e).toLowerCase();
+    if (/cancel|abgebrochen|usercancel/.test(msg)) return; // vom Nutzer abgebrochen: still bleiben
+    alert('Der Kauf hat nicht geklappt. Wurde dir etwas abgebucht, tippe auf „Käufe wiederherstellen“.');
+  }
+}
+async function aboRestore() {
+  const p = iap();
+  if (!p) return;
+  try { await withTimeout(p.restorePurchases(), 20000); } catch { /* weiter mit der Prüfung */ }
+  const ok = await iapSync();
+  if (ok && abo.aktiv) { toast('Ohne Werbung ist wieder aktiv'); route(); } else alert('Es wurde kein laufendes Abo gefunden.');
+}
 async function aboBuy() {
+  if (iap()) return aboBuyApple();
   if (!testPay()) {
     if (vorschau()) kaufVorschauAlert();
     else alert('Der Kauf ist in dieser Version noch nicht möglich.');
@@ -3382,6 +3429,7 @@ async function startSession(user, quick = false) {
   abo = { loaded: false, aktiv: false, art: '', bis: '' };
   setTimeout(loadClubInfo, 1500);
   setTimeout(loadAbo, 1700);
+  setTimeout(iapSync, 4000);
   cloud.isAdmin().then((v) => {
     if (!account) return;
     account.isAdmin = v;
@@ -3919,6 +3967,9 @@ document.addEventListener('click', (e) => {
       aboPick = t.dataset.art === 'monat' ? 'monat' : 'jahr';
       route();
       break;
+    case 'abo-restore':
+      aboRestore();
+      break;
     case 'abo-buy':
       aboBuy();
       break;
@@ -4421,7 +4472,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 158;
+const APP_BUILD = 159;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
