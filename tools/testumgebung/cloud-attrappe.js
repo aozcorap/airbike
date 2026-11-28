@@ -42,6 +42,7 @@ export const adminClubOverview = () => ok();
 export const aboStatus = () => ok(cfg().abo ? { aktiv: true, art: 'jahr', bis: '2027-11-27T00:00:00Z' } : { aktiv: false });
 export const aboTestBuy = (art) => { window.__buyCalls++; return ok(); };
 export const aboApple = () => ok();
+export const gymPaketStatus = () => ok({ plaetze: 0 });
 export const aboTestEnd = () => ok();
 export const gymLeave = () => ok();
 export const gymAccess = () => ok(cfg().club==='trainer' ? { trainer:true, ist_trainer:true, name:'Testverein', plaetze_gesamt:0, probe:(cfg().probe||'laeuft') } : null);

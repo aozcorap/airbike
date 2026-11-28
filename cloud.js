@@ -68,6 +68,8 @@ export const aboStatus = () => client.rpc('abo_status');
 export const aboTestBuy = (art) => client.rpc('abo_test_kaufen', { p_art: art });
 export const aboTestEnd = () => client.rpc('abo_test_beenden');
 // Echter Kauf in der iPhone-App: der Server prüft die Transaktion bei Apple und trägt das Abo ein (siehe docs/DB-KAUF.sql, supabase/functions/kauf-pruefen)
+// Plätze, Ablaufdatum und Quelle des Vereinspakets (siehe docs/DB-PAKET.sql)
+export const gymPaketStatus = () => client.rpc('gym_paket_status');
 export const aboApple = (transactionId) => client.functions.invoke('kauf-pruefen', { body: { transactionId } });
 export const gymLeave = () => client.rpc('gym_verlassen');
 // Push-Mitteilungen der Web-Version (siehe docs/DB-PUSH.sql und supabase/functions/push)

@@ -936,7 +936,7 @@ function gymHtml() {
         ? `<div class="card"><h2 style="margin-top:0;font-size:20px">So geht es weiter</h2><ul class="fsteps">${step(false, 'Boxer anlegen', 'Schreibe den Namen und tippe auf „Boxer anlegen“.')}${step(false, 'Einladung schicken', 'Tippe neben dem Namen auf „Einladung kopieren“ und schicke den Text an den Boxer.')}${step(false, 'Boxer löst den Code ein', 'Er meldet sich als Privatperson an und trägt den Code ein. Dann siehst du seinen Stand.')}</ul></div>`
         : '';
     return `${msg}<div class="card"><div class="row between"><b>${esc(d.name)}</b><span class="chip ${total || probe === 'laeuft' ? 'ok' : 'amber'}">${total ? `Paket: ${total} Boxer` : probe === 'laeuft' ? `Testwoche: ${testDaysText(testMs)}` : probe === 'vorbei' ? 'Testwoche vorbei' : 'Noch kein Paket'}</span></div>
-    <p class="muted small" style="margin:8px 0 0">${total ? `${seats.length} von ${total} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren ohne Werbung.` : probe === 'laeuft' ? `${seats.length} von ${tplaetze} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren in der Testwoche ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter. Die Codes bleiben gültig.` : probe === 'vorbei' ? 'Die Testwoche ist vorbei. Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung, auch mit den bisherigen Codes. Bis dahin trainiert ihr mit Werbung oder Abo. Der Kauf der Pakete kommt mit der iPhone-App.' : 'Du hast noch keine Testwoche gestartet. Wähle ein Paket und teste es sieben Tage ohne Bezahlung.'}</p></div>
+    <p class="muted small" style="margin:8px 0 0">${total ? `${seats.length} von ${total} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren ohne Werbung.${gym.paket && gym.paket.quelle === 'apple' && gym.paket.bis ? ` Dein Paket gilt bis ${esc(new Date(gym.paket.bis).toLocaleDateString('de-DE'))}.` : ''}` : probe === 'laeuft' ? `${seats.length} von ${tplaetze} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren in der Testwoche ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter. Die Codes bleiben gültig.` : probe === 'vorbei' ? 'Die Testwoche ist vorbei. Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung, auch mit den bisherigen Codes. Bis dahin trainiert ihr mit Werbung oder Abo. Der Kauf der Pakete kommt mit der iPhone-App.' : 'Du hast noch keine Testwoche gestartet. Wähle ein Paket und teste es sieben Tage ohne Bezahlung.'}</p></div>
     ${probe === 'keine' ? `<div class="card"><h2 style="margin-top:0">Testwoche starten</h2><p class="muted small">Du und deine Boxer trainieren sieben Tage ohne Werbung. Danach brauchst du das Paket.</p><div class="btn-row">${[3, 5, 10].map((n) => `<button class="primary" data-act="gym-week" data-n="${n}" ${gym.busy ? 'disabled' : ''}>${n} Boxer</button>`).join('')}</div></div>` : ''}
     ${guide}
     ${seats.length ? `<div class="card seats">${rows}</div>` : ''}
@@ -991,8 +991,9 @@ async function loadGym() {
   if (!account) return;
   if (!gym.data && !gym.access) gym.state = 'loading';
   try {
-    const [g, a] = await withTimeout(Promise.all([cloud.gymLoad(), cloud.gymAccess()]), 12000);
+    const [g, a, pk] = await withTimeout(Promise.all([cloud.gymLoad(), cloud.gymAccess(), cloud.gymPaketStatus().catch(() => ({}))]), 12000);
     if (g.error || a.error) throw g.error || a.error;
+    gym.paket = (pk && pk.data) || null; // Ablaufdatum des Apple-Pakets (leer ohne Apple-Kauf)
     gym.data = g.data || null;
     gym.access = a.data || null;
     gym.state = 'ok';
@@ -1212,6 +1213,7 @@ const PAYWALL_FUER_ALLE = false;
 // Dann auch PAYWALL_FUER_ALLE auf true. Die Web-Version bleibt unverändert (dort gibt es keinen echten Kauf).
 const KAUF_AKTIV = false;
 const IAP_ID = { monat: 'de.ozcorapci.nonstopboxing.abo.monat', jahr: 'de.ozcorapci.nonstopboxing.abo.jahr' };
+const IAP_VEREIN = { 3: 'de.ozcorapci.nonstopboxing.verein3', 5: 'de.ozcorapci.nonstopboxing.verein5', 10: 'de.ozcorapci.nonstopboxing.verein10' }; // Jahresabo, eigene Abo-Gruppe „Vereinspaket“
 const iap = () => (KAUF_AKTIV ? nativePlugin('NativePurchases') : null);
 const PRICE = { monat: '1,99 €', jahr: '14,99 €' };
 const PAKETE = [
@@ -1282,15 +1284,45 @@ async function iapSync() {
   if (!p || !account) return false;
   try {
     const { purchases } = await withTimeout(p.getPurchases({ productType: 'subs', onlyCurrentEntitlements: true }), 12000);
-    const ids = Object.values(IAP_ID);
-    const t = (purchases || []).filter((x) => ids.includes(x.productIdentifier)).sort((a, b) => Date.parse(b.expirationDate || 0) - Date.parse(a.expirationDate || 0))[0];
-    if (!t) return false;
-    const { error } = await withTimeout(cloud.aboApple(t.transactionId), 15000);
-    if (error) return false;
+    const ids = [...Object.values(IAP_ID), ...Object.values(IAP_VEREIN)];
+    const meine = (purchases || []).filter((x) => ids.includes(x.productIdentifier));
+    if (!meine.length) return false;
+    let ok = false;
+    for (const t of meine) {
+      const { error } = await withTimeout(cloud.aboApple(t.transactionId), 15000);
+      if (!error) ok = true;
+    }
+    if (!ok) return false;
     await loadAbo();
+    if (meine.some((x) => Object.values(IAP_VEREIN).includes(x.productIdentifier))) await loadGym();
     return true;
   } catch {
     return false;
+  }
+}
+// Kauf eines Vereinspakets (nur iPhone-App). name: Vereinsname, wenn der Verein dabei erst angelegt wird (sonst null).
+async function gymKaufApple(n, name) {
+  const p = iap();
+  if (!p || gym.busy) return;
+  gym.busy = true;
+  gym.msg = '';
+  gymRender();
+  try {
+    if (name !== null) {
+      const r = await withTimeout(cloud.gymCreate(name), 12000);
+      if (r.error || (r.data && r.data.fehler)) { gym.msg = r.error ? gymErr(r.error) : String(r.data.fehler); return; }
+    }
+    const t = await withTimeout(p.purchaseProduct({ productIdentifier: IAP_VEREIN[n], productType: 'subs' }), 120000);
+    const { error } = await withTimeout(cloud.aboApple(t.transactionId), 15000);
+    if (error) throw error;
+    toast('Danke! Dein Paket ist aktiv');
+    await loadGym();
+  } catch (e) {
+    const msg = String((e && (e.message || e.code)) || e).toLowerCase();
+    if (!/cancel|abgebrochen|usercancel/.test(msg)) gym.msg = 'Der Kauf hat nicht geklappt. Wurde dir etwas abgebucht, tippe auf „Käufe wiederherstellen“.';
+  } finally {
+    gym.busy = false;
+    gymRender();
   }
 }
 async function aboBuyApple() {
@@ -1355,6 +1387,7 @@ function pkgBlockHtml(action, withName) {
   <p class="muted small" style="margin:6px 2px">In jedem Paket: Codes für deine Boxer, Traineransicht mit Stand und Aufmerksamkeit, Plätze jederzeit neu vergeben.</p>
   <button class="${grey ? 'ghost' : 'primary'} block" data-act="${action}" ${gym.busy || grey ? 'disabled' : ''} ${grey ? 'style="opacity:.4"' : ''}>Paket mit ${p.n} Boxern für ${p.preis} wählen</button>
   ${kaufHint()}
+  ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Paket läuft ein Jahr und verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}
   ${grey ? '<a class="btn primary block" style="display:block;text-align:center;margin-top:12px" href="#/">Kostenlos weitermachen (Werbung wird nur simuliert)</a>' : ''}`;
 }
 // Platzhalter für das Werbevideo in der Web-Version (nur Admin): 5 Sekunden
@@ -3943,6 +3976,10 @@ document.addEventListener('click', (e) => {
       gymRender();
       break;
     case 'gym-pkg-buy':
+      if (iap()) {
+        gymKaufApple(gym.pkg || 5, null);
+        break;
+      }
       if (!testPay() && vorschau()) {
         kaufVorschauAlert();
         break;
@@ -3950,6 +3987,10 @@ document.addEventListener('click', (e) => {
       gymDo(() => cloud.gymTestPackage(gym.pkg || 5), 'Paket gewählt (Testkauf)');
       break;
     case 'gym-create-pkg': {
+      if (iap()) {
+        gymKaufApple(gym.pkg || 5, document.getElementById('gymName')?.value || '');
+        break;
+      }
       if (!testPay() && vorschau()) {
         kaufVorschauAlert();
         break;
@@ -4472,7 +4513,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 159;
+const APP_BUILD = 160;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
