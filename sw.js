@@ -1,5 +1,5 @@
 // Service Worker: App-Dateien offline verfügbar machen (Cache zuerst, bei neuer Version aktualisieren).
-const CACHE = 'redline-v156'; // gleiche Zahl wie APP_BUILD in app.js
+const CACHE = 'redline-v157'; // gleiche Zahl wie APP_BUILD in app.js
 const FILES = [
   './',
   'index.html',
@@ -9,7 +9,7 @@ const FILES = [
   'data.js',
   'plan.js',
   'cloud.js',
-  'legal.js',
+  'vendor/legal.js',
   'config.js',
   'vendor/supabase.js',
   'img/hero.jpg',
