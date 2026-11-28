@@ -1216,10 +1216,10 @@ const PAKETE = [
 let abo = { loaded: false, aktiv: false, art: '', bis: '' };
 let aboPick = 'jahr'; // das Jahresabo ist vorgewählt
 let adChoiceId = ''; // Einheit, für die „Weiter mit Werbung“ gewählt wurde
-// Vorschau (Entscheidung des Betreibers, 28.11.2026): Die Web-Version zeigt allen Nutzern die Auswahl „Ohne Werbung“ und die Werbung (Platzhalter mit Countdown),
-// aber der Kauf ist nur ein Hinweis („noch nicht freigeschaltet, du nutzt alles kostenlos“). Gespielte Käufe gibt es nur für Admin und Testkonten.
-// Die Vorschau endet erst, wenn die Stores live sind und echte Werbung und echte Käufe laufen (dann PAYWALL_FUER_ALLE auf true, Web ohne Vorschau).
-const vorschau = () => !isNativeApp();
+// Vorschau (Entscheidung des Betreibers, 28.11.2026): Die Web-Version ist nur für Tester. Die Auswahl „Ohne Werbung“ und die Werbung (Platzhalter mit Countdown)
+// zeigt sie nur dem Admin und Testkonten. Alle anderen trainieren in der Web-Version ohne Werbung und ohne Auswahl. Der Kauf ist auch beim Admin nur ein Hinweis
+// („noch nicht freigeschaltet“), gespielte Käufe gibt es nur für Testkonten.
+const vorschau = () => !isNativeApp() && Boolean(account && (account.isAdmin || account.isTester));
 const testPay = () => Boolean(account && account.isTester && !account.isAdmin); // nur Testkonten (z. B. das Vereinskonto des Betreibers, siehe docs/DB-VEREINSKONTEN.sql); der Admin sieht wie jede Privatperson die Vorschau
 const payUi = () => Boolean(account && (testPay() || PAYWALL_FUER_ALLE || vorschau()));
 const kaufHint = () => (isNativeApp() ? '' : testPay() ? '<p class="testhint">Zum Testen in der Web-Version: der Kauf wird nur gespielt.</p>' : '<div class="notice" style="margin-top:10px"><b>Vorschau:</b> Bezahlen ist noch nicht freigeschaltet. Du nutzt alles vorerst kostenlos.</div>');
@@ -1452,6 +1452,7 @@ function viewSettings() {
   <input id="age" type="number" inputmode="numeric" min="10" max="90" value="${state.age || ''}" data-set="age">`}
   ${hf ? `<p>Pulsbereich in der Aktiven Erholung: <b>${Math.round(hf * 0.7)}–${Math.round(hf * 0.8)} Schläge pro Minute</b></p><p class="muted small">Das ist ein Richtwert aus dem Alter${accAge ? ' (aus deinem Geburtsjahr)' : ''}.</p>` : ''}
 
+  ${adSettingsOn() ? '<h2>Werbung</h2><p class="muted small">Hier kannst du deine Auswahl zur Werbung ändern.</p><div class="btn-row"><button class="ghost" data-act="ad-options">Werbe-Einstellungen</button></div>' : ''}
   <h2>Erinnerungen</h2>
   ${nativeNotif ? `<label for="when">Wann trainierst du?</label>
   <select id="when" data-set="when"><option value="" ${state.when ? '' : 'selected'}>Erinnerung am Trainingstag zur Uhrzeit</option>${Object.entries(TRAIN_WHEN).map(([k, w]) => `<option value="${k}" ${state.when === k ? 'selected' : ''}>${w.name}</option>`).join('')}</select>
@@ -1659,46 +1660,80 @@ function unlockScreen() {
 // AD_TESTING = true: Das Paket nimmt dann Googles Test-Anzeigen und ignoriert die eigene ID (keine echte Werbung, kein Geld, keine ungültigen Klicks auf eigene Anzeigen).
 // Erst auf false stellen, wenn echte Werbung laufen soll (AdMob-Konto von Google genehmigt).
 // Vor der ersten Anzeige fragt die App die Einwilligung (Googles UMP, Nachricht „Nonstop Boxing EU“ in AdMob) und danach die Tracking-Abfrage von Apple (ATT) ab.
-// Noch nicht eingebaut: Knopf zum nachträglichen Ändern der Einwilligung, Sperre bei dauerhaft fehlender Werbung. Ist keine Werbung verfügbar, startet die Einheit trotzdem.
+// Noch nicht eingebaut: Sperre bei dauerhaft fehlender Werbung. Ist keine Werbung verfügbar, startet die Einheit trotzdem.
 const AD_REWARDED_ID = 'ca-app-pub-6801495414031100/2952160370';
 // AD_ENABLED = false: Die Werbung ist ganz abgeschaltet (Version 1.0 im App Store, Entscheidung des Betreibers 20.11.2026). Der Datenschutztext passt sich an.
 // Erst auf true stellen, wenn echte Werbung kommt: App im Store, in AdMob den Shop hinzugefügt, Google hat die App geprüft, AD_TESTING dann auf false. Auch img/datenschutz.html von Hand anpassen.
 const AD_ENABLED = false;
 const AD_TESTING = true;
 let adInit = null;
+let adInitMode = ''; // für welche Altersstufe die Werbe-Bibliothek eingerichtet wurde (bei Kontowechsel neu einrichten)
+// Altersstufe für die Werbung (Entscheidung des Betreibers, 28.11.2026): unter 18 nur nicht-personalisierte Werbung, unter 16 zusätzlich Altersmarkierung
+// gegenüber Google (tagForUnderAgeOfConsent) und keine Einwilligungsabfrage (UMP). Gleiche vorsichtige Altersrechnung wie bei der Altersklasse (ohne Geburtsmonat das jüngere Alter).
+// Ist das Geburtsjahr unbekannt, gilt die strengste Stufe.
+// Hinweis: Googles neue Altersmarkierung (ageRestrictedTreatment) kennt das Paket @capacitor-community/admob 8.4.2 nicht, tagForUnderAgeOfConsent ist dort die vorhandene Einstellung.
+function adAgeMode() {
+  const y = account && account.birthYear;
+  if (!y) return 'unter16';
+  const age = new Date().getFullYear() - y - 1;
+  return age < 16 ? 'unter16' : age < 18 ? 'unter18' : 'normal';
+}
 // Einwilligung, Tracking-Abfrage und Start der Werbe-Bibliothek, einmal pro App-Start. Ergebnis: true = Anzeigen dürfen angefragt werden.
 let adNote = ''; // Diagnose für den Testmodus: was Googles Einwilligung gemeldet hat
 const adFail = (why) => {
   if (AD_TESTING) alert(`Werbung (Test): ${why}${adNote ? `\n${adNote}` : ''}`); // nur im Testmodus, damit man sieht, warum kein Video kommt
 };
-async function adSetup(ad) {
-  let info = await withTimeout(ad.requestConsentInfo(), 10000);
-  adNote = `Einwilligung: Status ${info.status}, Fenster ${info.isConsentFormAvailable ? 'ja' : 'nein'}, Anzeigen erlaubt ${info.canRequestAds ? 'ja' : 'nein'}`;
-  if (info.isConsentFormAvailable) {
+async function adSetup(ad, mode) {
+  const kind = mode === 'unter16'; // unter 16: Altersmarkierung, keine Einwilligungsabfrage
+  let info = await withTimeout(ad.requestConsentInfo({ tagForUnderAgeOfConsent: kind }), 10000);
+  adNote = `Einwilligung (${mode}): Status ${info.status}, Fenster ${info.isConsentFormAvailable ? 'ja' : 'nein'}, Anzeigen erlaubt ${info.canRequestAds ? 'ja' : 'nein'}`;
+  if (!kind && info.isConsentFormAvailable) {
     info = await ad.showConsentForm(); // zeigt das Fenster nur, wenn eine Einwilligung nötig ist, und wartet auf die Antwort des Nutzers
     adNote += ` | danach: Status ${info.status}, Anzeigen erlaubt ${info.canRequestAds ? 'ja' : 'nein'}`;
   }
   if (AD_TESTING) alert(`Werbung (Test), Diagnose:\n${adNote}`); // nur im Testmodus, einmal pro App-Start
   if (!info.canRequestAds) return false;
-  const att = await ad.trackingAuthorizationStatus();
-  if (att && att.status === 'notDetermined') await ad.requestTrackingAuthorization(); // Apple-Fenster, nur einmal
-  await withTimeout(ad.initialize(), 10000);
+  if (mode === 'normal') {
+    const att = await ad.trackingAuthorizationStatus();
+    if (att && att.status === 'notDetermined') await ad.requestTrackingAuthorization(); // Apple-Fenster, nur einmal; unter 18 läuft keine personalisierte Werbung, dann keine Tracking-Abfrage
+  }
+  await withTimeout(ad.initialize({ tagForUnderAgeOfConsent: kind }), 10000);
   return true;
+}
+// Knopf „Werbe-Einstellungen“ (Mehr, Einstellungen): zeigt Googles Datenschutz-Optionsfenster erneut, damit man die Auswahl ändern kann. Nur in der iPhone-App und nur mit Werbung.
+const adSettingsOn = () => AD_ENABLED && Boolean(nativePlugin('AdMob'));
+async function adPrivacyOptions() {
+  const ad = adSettingsOn() ? nativePlugin('AdMob') : null;
+  if (!ad) return;
+  const mode = adAgeMode();
+  if (mode === 'unter16') return alert('In deinem Alter läuft nur Werbung, die nicht auf dich zugeschnitten ist. Hier gibt es nichts einzustellen.');
+  try {
+    const info = await withTimeout(ad.requestConsentInfo({ tagForUnderAgeOfConsent: false }), 10000);
+    if (info.privacyOptionsRequirementStatus !== 'REQUIRED') return alert('Hier gibt es für dich nichts einzustellen.');
+    await ad.showPrivacyOptionsForm();
+    adInit = null; // nach einer Änderung beim nächsten Video neu prüfen
+  } catch (e) {
+    alert('Das Fenster ließ sich nicht öffnen. Bitte versuche es später noch einmal.');
+  }
 }
 // Ergebnis: 'ok' (Video gesehen oder keine Werbung verfügbar) oder 'abbruch' (Video vorzeitig geschlossen)
 async function playStartAd() {
   if (!nativePlugin('AdMob') && adPlaceholderOn()) return placeholderAd();
   const ad = AD_ENABLED ? nativePlugin('AdMob') : null;
   if (!ad) return 'ok';
+  const mode = adAgeMode();
   try {
-    if (!adInit) adInit = adSetup(ad);
+    if (!adInit || adInitMode !== mode) {
+      adInitMode = mode;
+      adInit = adSetup(ad, mode);
+    }
     const ready = await adInit;
     if (!ready) {
       adInit = null; // ohne Einwilligung keine Anzeige, beim nächsten Mal wieder fragen
       adFail('keine Anzeige, weil die Einwilligung fehlt.');
       return 'ok';
     }
-    await withTimeout(ad.prepareRewardVideoAd({ adId: AD_REWARDED_ID, isTesting: AD_TESTING }), 10000);
+    await withTimeout(ad.prepareRewardVideoAd({ adId: AD_REWARDED_ID, isTesting: AD_TESTING, npa: mode !== 'normal' }), 10000); // npa: unter 18 nur nicht-personalisierte Werbung
   } catch (e) {
     adInit = null;
     adFail(`Fehler bei Einwilligung oder Laden: ${String((e && (e.message || e.code)) || e).slice(0, 120)}`);
@@ -3784,9 +3819,11 @@ function legalPrivacy() {
   <li><b>Erinnerungen in der iPhone-App:</b> Wenn du es erlaubst, schickt die App Mitteilungen auf dein Gerät (zum Beispiel zu deinen Trainingseinheiten oder wenn deine Einrichtung nach einem Tag noch offen ist). Diese Mitteilungen werden auf deinem Gerät geplant, es werden dafür keine Daten an einen Server geschickt. Du kannst sie jederzeit in den iPhone-Einstellungen ausschalten.</li>
   <li><b>Verein und Trainer:</b> Nur wenn du einen Vereins-Code einlöst, sieht dein Trainer einen Teil deiner Trainingsdaten: den Namen, den der Trainer für deinen Platz eingetragen hat, deine erledigten Einheiten, deine Plan-Woche und Phase, ob und wie lange du die letzten Einheiten gelaufen bist und ob du sie ohne Pause und ohne Überspringen durchgezogen hast, deinen Test-Watt mit Datum sowie den Zeitpunkt deiner letzten Anmeldung und Speicherung. Deine E-Mail-Adresse sieht der Trainer nicht. Ohne eingelösten Code sieht dein Trainer diese Daten nicht. Auch der Betreiber der App kann den Stand der Boxer eines Vereins einsehen, um die Vereine zu betreuen. Das Konto bleibt dein Konto: Du kannst den Verein jederzeit unter „Profil“, „Verein“ selbst verlassen. Dann sieht der Trainer dich nicht mehr. Löschst du dein Konto, ist dein Platz ebenfalls frei.</li>
   <li><b>Abo und Verein:</b> Schließt du ein Abo „Ohne Werbung“ ab, speichern wir Art und Laufzeit des Abos und woher es kommt (später Apple oder Google). Registrierst du einen Verein, speichern wir den Vereinsnamen, das gewählte Paket und die E-Mail-Adresse des Trainers. Der Betreiber der App sieht im Admin-Bereich die Vereine mit E-Mail-Adresse des Trainers, Paket und Nutzung.</li></ul>
-  <h2>Wozu?</h2><p>Zur Anmeldung und damit dein Fortschritt gesichert ist und auf einem neuen Gerät wieder zur Verfügung steht. ${AD_ENABLED ? 'In der Web-Version gibt es keine Werbung und keine Auswertung deines Verhaltens durch Dritte. <b>In der iPhone-App</b> läuft vor einer neuen Einheit ein Werbevideo (Google AdMob). Dafür kann Google Geräte- und Nutzungsdaten verarbeiten, zum Beispiel deine IP-Adresse, Kennungen deines Geräts und Angaben dazu, welche Anzeige gezeigt und angesehen wurde. Ob personalisierte Werbung erlaubt ist, entscheidest du in der Abfrage der App.' : 'Es gibt keine Werbung und keine Auswertung deines Verhaltens durch Dritte.'}</p>
-  <h2>Rechtsgrundlage</h2><p>Deine Einwilligung und die Bereitstellung der App (Art. 6 Abs. 1 Buchst. a und b DSGVO).</p>
-  <h2>Alter</h2><p>Dein Geburtsjahr bestimmt deine Altersklasse und damit den Umfang deines Plans. Es gibt kein Mindestalter und keine Einwilligung der Eltern, das Alter wird nicht nachgewiesen.</p>
+  <h2>Wozu?</h2><p>Zur Anmeldung und damit dein Fortschritt gesichert ist und auf einem neuen Gerät wieder zur Verfügung steht.${AD_ENABLED ? '' : ' Es gibt keine Werbung und keine Auswertung deines Verhaltens durch Dritte.'}</p>
+  ${AD_ENABLED ? `<h2>Werbung (iPhone-App)</h2><p>Die iPhone-App zeigt vor einer neuen Einheit ein Werbevideo (Google AdMob), wenn du kein Abo und keinen Vereinsplatz hast. Dafür kann Google Geräte- und Nutzungsdaten verarbeiten, zum Beispiel deine IP-Adresse, Kennungen deines Geräts und Angaben dazu, welche Anzeige gezeigt und angesehen wurde. Das Training startet immer, auch wenn keine Werbung verfügbar ist. In der Web-Version gibt es keine Werbung und keine Auswertung deines Verhaltens durch Dritte.</p>
+  <h2>Deine Auswahl bei der Werbung</h2><p>Ob personalisierte Werbung erlaubt ist, entscheidest du in der Abfrage der App (Einwilligungsfenster von Google). Du kannst deine Auswahl jederzeit unter „Mehr“, „Einstellungen“, „Werbe-Einstellungen“ ändern, mit Wirkung für die Zukunft. Zusätzlich fragt dich Apple, ob die App dich über andere Apps hinweg verfolgen darf. Diese Erlaubnis kannst du jederzeit in den iPhone-Einstellungen unter „Datenschutz &amp; Sicherheit“, „Tracking“ ändern.</p>` : ''}
+  <h2>Rechtsgrundlage</h2><p>${AD_ENABLED ? 'Konto, Plan und Verein: Bereitstellung der App (Art. 6 Abs. 1 Buchst. b DSGVO). Werbung und der Zugriff auf Kennungen deines Geräts: deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 TDDDG). Zugriffsdaten auf dem Server: unser Interesse am sicheren Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Fehlermeldungen: dein Absenden (Art. 6 Abs. 1 Buchst. a DSGVO).' : 'Deine Einwilligung und die Bereitstellung der App (Art. 6 Abs. 1 Buchst. a und b DSGVO).'}</p>
+  <h2>Alter</h2><p>Dein Geburtsjahr bestimmt deine Altersklasse und damit den Umfang deines Plans. Es gibt kein Mindestalter und keine Einwilligung der Eltern, das Alter wird nicht nachgewiesen.${AD_ENABLED ? ' Wenn du unter 18 bist, zeigt die iPhone-App nur nicht-personalisierte Werbung. Wenn du unter 16 bist, fragt die App dich nicht nach der Einwilligung für zugeschnittene Werbung und markiert deine Altersgruppe gegenüber dem Werbeanbieter.' : ''}</p>
   <h2>Wer erhält die Daten?</h2><p>Konto und Trainingsdaten liegen bei Supabase (Datenbank in Frankfurt am Main). Die Seite selbst wird über GitHub Pages ausgeliefert. Meldungen laufen über Supabase zu GitHub.${AD_ENABLED ? ' In der iPhone-App erhält außerdem Google (AdMob) die Daten für die Werbung, siehe oben.' : ''} Wenn du unter „Meine Meldungen“ den Stand abrufst, verbindet sich dein Gerät direkt mit GitHub, das dabei deine IP-Adresse verarbeitet. Mit beiden Anbietern sind Auftragsverarbeitungsverträge zu prüfen und die Frage einer Übermittlung in Drittländer zu klären.</p>
   <h2>Speicherung auf deinem Gerät</h2><p>Die App speichert Einstellungen, Fortschritt und dein Anmelde-Token zusätzlich in deinem Browser (lokaler Speicher), damit sie auch offline funktioniert und du angemeldet bleibst. Dazu gehört bei der Registrierung als Verein auch der Vereinswunsch (Vereinsname, Paket und E-Mail-Adresse), den die App bis zur Bestätigung des Pakets merkt. Beim Abmelden werden diese Daten auf dem Gerät gelöscht.</p>
   <h2>Wie lange?</h2><p>Bis du dein Konto löschst. Das geht jederzeit in den Einstellungen („Konto löschen“). Dabei werden Konto und alle gesicherten Daten in der Datenbank gelöscht. Sicherungskopien und Protokolle des Anbieters können noch eine begrenzte Zeit weiter bestehen.</p>
@@ -3887,6 +3924,9 @@ document.addEventListener('click', (e) => {
       break;
     case 'abo-end':
       aboEnd();
+      break;
+    case 'ad-options':
+      adPrivacyOptions();
       break;
     case 'plan-reset':
       resetPlan();
@@ -4381,12 +4421,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 154;
+const APP_BUILD = 155;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
-  { v: '1.1', datum: '21.11.2026', punkte: ['Trainingsplan: Den Plan gibt es nur mit Kampftermin und Fitness-Test. Ein Startdatum allein reicht nicht mehr, das Feld in den Einstellungen ist weg.', 'Neu in der Web-Version: Mitteilungen direkt aufs Gerät, auch wenn die App geschlossen ist. Schalte unter „Einstellungen“, „Erinnerungen“ die Hinweise ein. Du bekommst eine Erinnerung zur Trainingszeit und einen Hinweis, wenn du ein paar Tage nicht da warst. Trainer erfahren, wenn Boxer ein paar Tage nicht trainiert haben. Auf dem iPhone geht das nur, wenn du die Seite zum Home-Bildschirm hinzufügst.', 'Vorschau: Auch die Vereinspakete sind ausgegraut. Darunter steht der Knopf „Kostenlos weitermachen (Werbung wird nur simuliert)“. „Weiter mit Werbung (Simulation)“ ist jetzt als roter Knopf gut zu sehen.', 'Vorschau: Die Preise bei „Ohne Werbung“ sind ausgegraut und nicht anklickbar. Nur „Weiter mit Werbung (Simulation)“ funktioniert.', 'Der Admin sieht bei „Ohne Werbung“ und bei den Vereinspaketen dieselbe Vorschau wie alle anderen. Den gespielten Kauf gibt es nur noch für Testkonten.', 'Vorschau: Ab dem zweiten Training siehst du jetzt auch in der Web-Version die Auswahl „Ohne Werbung“ und die Werbung (ein Platzhalter mit Countdown). Bezahlen ist noch nicht freigeschaltet, du nutzt alles vorerst kostenlos.', 'Neu starten: Hast du keinen Kampftermin (zum Beispiel nach „Ich habe keinen Kampftermin mehr“), bekommt der Schritt „Kampftermin“ auf der Startseite und im Plan kein Häkchen mehr. Der Knopf führt zum Eintragen, der Fitness-Test geht auch ohne Termin.', 'Verein: Auch auf der Seite „Registrieren“ steht jetzt, dass die erste Woche kostenlos ist.', 'Verein: Eine Woche kostenlos testen. Du wählst bei der Registrierung dein Paket (3, 5 oder 10 Boxer) und testest es sieben Tage ohne Bezahlung. Du und deine Boxer trainieren in dieser Zeit ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter. Die Codes bleiben gültig.', 'Neu starten: Solange Kampftermin oder Fitness-Test fehlen, zeigt die App eine Karte „So startest du“ mit den zwei Schritten und einem Knopf zum nächsten.', 'Verein: Die Schritte unter „So geht es weiter“ haben keine Häkchen mehr, und die Seite heißt auch beim ersten Öffnen „Deine Boxer“.', 'Plan zurücksetzen: Ist der Kampf abgesagt oder willst du neu anfangen, setzt du den Plan unter „Einstellungen“ zurück. Kampftermin, Test-Watt und erledigte Einheiten werden gelöscht, danach legst du alles neu an.', 'Trainingsplan: Den Plan gibt es erst, wenn du deinen Kampftermin eingetragen und den Fitness-Test gemacht hast. Vorher zeigt die App, was noch fehlt. Das gilt für alle, auch für Trainer, die selbst trainieren.', 'Verein: Als Trainer trainierst du zusätzlich zu deinen Boxern selbst ohne Werbung und ohne eigenes Abo mit. Das steht jetzt bei der Registrierung und beim Paket.', 'Einheiten: Die Blöcke eines Satzes (zum Beispiel 20 s Arbeit, 20 s Pause, 20 s Arbeit, 3 min Pause) stehen jetzt sauber in zwei Spalten untereinander.', 'Verein: Nach der Registrierung gibt es keine Einrichtung für Privatpersonen mehr, sondern gleich „Paket bestätigen“. Danach legst du unter „Deine Boxer“ deine Boxer an, kopierst eine Einladung mit dem Code und schickst sie ab. Die Startseite zeigt dir den nächsten Schritt.', 'Neu: Du kannst dich jetzt als Verein registrieren. Du siehst die drei Pakete (3, 5 oder 10 Boxer) mit allem, was dabei ist, und bestätigst dein Paket nach der Anmeldung. Admin: Auswertung der Vereine mit Paketen und Nutzung.', 'Fehlerbehebung: Wer selbst einen Verein besitzt und Admin ist, galt fälschlich als werbefrei und sah die Auswahl „Ohne Werbung“ nicht.', 'Neu: „Ohne Werbung“. Das erste Training ist gratis. Ab dem zweiten wählst du ein Abo (Monat 1,99 €, Jahr 14,99 €) oder trainierst mit Werbung. Vereine wählen beim Anlegen ein Paket (3, 5 oder 10 Boxer). Zum Testen wird der Kauf nur gespielt.', 'Anmelden mit einer E-Mail-Adresse ohne Konto: Die App sagt jetzt gleich, dass es kein Konto gibt, statt so zu tun, als wäre ein Code unterwegs.', 'Neu: Oben rechts gibt es das Profil (Mensch-Symbol). Dort sind dein Konto, Abmelden, Einstellungen und der Verein. Trainer sehen dort gleich ihre Boxer. Unter „Mehr“ stehen Einführung, Fehler melden, Meine Meldungen und „Das ist neu“.', 'Boxer können den Verein jetzt selbst verlassen (unter „Profil“, „Verein“). Der Trainer sieht sie dann nicht mehr, Konto und Fortschritt bleiben.', 'Der Datenschutztext erklärt jetzt, was dein Trainer im Verein von dir sieht und dass auch der Betreiber der App den Stand der Vereine einsehen kann.', 'Trainer: „Aufmerksamkeit nötig“ erkennt jetzt auch Boxer, die die App gar nicht mehr öffnen, und meldet neue Boxer nicht mehr gleich als „nicht trainiert“.', 'Ist deine Anmeldung abgelaufen, zeigt die App einen Hinweis mit Knopf zum neuen Anmelden. Beim Abmelden werden auch alle geplanten Erinnerungen entfernt.', 'Neu für Trainer: Im Profil siehst du, wer von deinen Boxern trainiert, in welcher Phase er ist und ob er die Einheit wirklich voll durchgezogen hat. Dafür misst die App jetzt bei jeder Einheit die gelaufene Zeit.', 'Das Klopfen vor dem Ende einer Pause und der Piepton in den letzten drei Sekunden sind lauter.', 'Fitness-Test: Auch nach dem dritten Sprint fragt die App sofort nach dem höchsten Wert. Danach siehst du alle drei Werte und kannst sie noch ändern.', 'Neu angemeldet und noch nicht eingerichtet? Die App erinnert dich einmal nach 24 Stunden.', 'Zweimal schnell tippen zoomt die App nicht mehr hinein.', 'Der Datenschutztext zeigt keinen Entwurf-Hinweis mehr.', 'Eingabefelder sind besser lesbar.', 'Neu: Verein. Trainer legen Plätze für ihre Boxer an, jeder Boxer bekommt einen eigenen Code. Den Code gibst du nach der Einrichtung, auf der Startseite oder unter „Profil“, „Verein“ ein.', 'Die App fragt, wann du trainierst, und erinnert dich rechtzeitig: abends Trainierende morgens, morgens und mittags Trainierende am Vorabend.', 'Rote Zahl auf dem App-Symbol, wenn eine Einheit wartet.', 'Ein Hinweis, wenn du ein paar Tage nicht da warst.', 'Ein Hinweis, wenn deine App zu alt ist und im App Store aktualisiert werden sollte.'] },
+  { v: '1.1', datum: '21.11.2026', punkte: ['Werbung: Unter 18 gibt es nur nicht-personalisierte Werbung. In der iPhone-App kannst du deine Auswahl zur Werbung unter „Einstellungen“, „Werbe-Einstellungen“ ändern. In der Web-Version gibt es Werbung und „Ohne Werbung“ nur noch für Testkonten.', 'Trainingsplan: Den Plan gibt es nur mit Kampftermin und Fitness-Test. Ein Startdatum allein reicht nicht mehr, das Feld in den Einstellungen ist weg.', 'Neu in der Web-Version: Mitteilungen direkt aufs Gerät, auch wenn die App geschlossen ist. Schalte unter „Einstellungen“, „Erinnerungen“ die Hinweise ein. Du bekommst eine Erinnerung zur Trainingszeit und einen Hinweis, wenn du ein paar Tage nicht da warst. Trainer erfahren, wenn Boxer ein paar Tage nicht trainiert haben. Auf dem iPhone geht das nur, wenn du die Seite zum Home-Bildschirm hinzufügst.', 'Vorschau: Auch die Vereinspakete sind ausgegraut. Darunter steht der Knopf „Kostenlos weitermachen (Werbung wird nur simuliert)“. „Weiter mit Werbung (Simulation)“ ist jetzt als roter Knopf gut zu sehen.', 'Vorschau: Die Preise bei „Ohne Werbung“ sind ausgegraut und nicht anklickbar. Nur „Weiter mit Werbung (Simulation)“ funktioniert.', 'Der Admin sieht bei „Ohne Werbung“ und bei den Vereinspaketen dieselbe Vorschau wie alle anderen. Den gespielten Kauf gibt es nur noch für Testkonten.', 'Vorschau: Ab dem zweiten Training siehst du jetzt auch in der Web-Version die Auswahl „Ohne Werbung“ und die Werbung (ein Platzhalter mit Countdown). Bezahlen ist noch nicht freigeschaltet, du nutzt alles vorerst kostenlos.', 'Neu starten: Hast du keinen Kampftermin (zum Beispiel nach „Ich habe keinen Kampftermin mehr“), bekommt der Schritt „Kampftermin“ auf der Startseite und im Plan kein Häkchen mehr. Der Knopf führt zum Eintragen, der Fitness-Test geht auch ohne Termin.', 'Verein: Auch auf der Seite „Registrieren“ steht jetzt, dass die erste Woche kostenlos ist.', 'Verein: Eine Woche kostenlos testen. Du wählst bei der Registrierung dein Paket (3, 5 oder 10 Boxer) und testest es sieben Tage ohne Bezahlung. Du und deine Boxer trainieren in dieser Zeit ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter. Die Codes bleiben gültig.', 'Neu starten: Solange Kampftermin oder Fitness-Test fehlen, zeigt die App eine Karte „So startest du“ mit den zwei Schritten und einem Knopf zum nächsten.', 'Verein: Die Schritte unter „So geht es weiter“ haben keine Häkchen mehr, und die Seite heißt auch beim ersten Öffnen „Deine Boxer“.', 'Plan zurücksetzen: Ist der Kampf abgesagt oder willst du neu anfangen, setzt du den Plan unter „Einstellungen“ zurück. Kampftermin, Test-Watt und erledigte Einheiten werden gelöscht, danach legst du alles neu an.', 'Trainingsplan: Den Plan gibt es erst, wenn du deinen Kampftermin eingetragen und den Fitness-Test gemacht hast. Vorher zeigt die App, was noch fehlt. Das gilt für alle, auch für Trainer, die selbst trainieren.', 'Verein: Als Trainer trainierst du zusätzlich zu deinen Boxern selbst ohne Werbung und ohne eigenes Abo mit. Das steht jetzt bei der Registrierung und beim Paket.', 'Einheiten: Die Blöcke eines Satzes (zum Beispiel 20 s Arbeit, 20 s Pause, 20 s Arbeit, 3 min Pause) stehen jetzt sauber in zwei Spalten untereinander.', 'Verein: Nach der Registrierung gibt es keine Einrichtung für Privatpersonen mehr, sondern gleich „Paket bestätigen“. Danach legst du unter „Deine Boxer“ deine Boxer an, kopierst eine Einladung mit dem Code und schickst sie ab. Die Startseite zeigt dir den nächsten Schritt.', 'Neu: Du kannst dich jetzt als Verein registrieren. Du siehst die drei Pakete (3, 5 oder 10 Boxer) mit allem, was dabei ist, und bestätigst dein Paket nach der Anmeldung. Admin: Auswertung der Vereine mit Paketen und Nutzung.', 'Fehlerbehebung: Wer selbst einen Verein besitzt und Admin ist, galt fälschlich als werbefrei und sah die Auswahl „Ohne Werbung“ nicht.', 'Neu: „Ohne Werbung“. Das erste Training ist gratis. Ab dem zweiten wählst du ein Abo (Monat 1,99 €, Jahr 14,99 €) oder trainierst mit Werbung. Vereine wählen beim Anlegen ein Paket (3, 5 oder 10 Boxer). Zum Testen wird der Kauf nur gespielt.', 'Anmelden mit einer E-Mail-Adresse ohne Konto: Die App sagt jetzt gleich, dass es kein Konto gibt, statt so zu tun, als wäre ein Code unterwegs.', 'Neu: Oben rechts gibt es das Profil (Mensch-Symbol). Dort sind dein Konto, Abmelden, Einstellungen und der Verein. Trainer sehen dort gleich ihre Boxer. Unter „Mehr“ stehen Einführung, Fehler melden, Meine Meldungen und „Das ist neu“.', 'Boxer können den Verein jetzt selbst verlassen (unter „Profil“, „Verein“). Der Trainer sieht sie dann nicht mehr, Konto und Fortschritt bleiben.', 'Der Datenschutztext erklärt jetzt, was dein Trainer im Verein von dir sieht und dass auch der Betreiber der App den Stand der Vereine einsehen kann.', 'Trainer: „Aufmerksamkeit nötig“ erkennt jetzt auch Boxer, die die App gar nicht mehr öffnen, und meldet neue Boxer nicht mehr gleich als „nicht trainiert“.', 'Ist deine Anmeldung abgelaufen, zeigt die App einen Hinweis mit Knopf zum neuen Anmelden. Beim Abmelden werden auch alle geplanten Erinnerungen entfernt.', 'Neu für Trainer: Im Profil siehst du, wer von deinen Boxern trainiert, in welcher Phase er ist und ob er die Einheit wirklich voll durchgezogen hat. Dafür misst die App jetzt bei jeder Einheit die gelaufene Zeit.', 'Das Klopfen vor dem Ende einer Pause und der Piepton in den letzten drei Sekunden sind lauter.', 'Fitness-Test: Auch nach dem dritten Sprint fragt die App sofort nach dem höchsten Wert. Danach siehst du alle drei Werte und kannst sie noch ändern.', 'Neu angemeldet und noch nicht eingerichtet? Die App erinnert dich einmal nach 24 Stunden.', 'Zweimal schnell tippen zoomt die App nicht mehr hinein.', 'Der Datenschutztext zeigt keinen Entwurf-Hinweis mehr.', 'Eingabefelder sind besser lesbar.', 'Neu: Verein. Trainer legen Plätze für ihre Boxer an, jeder Boxer bekommt einen eigenen Code. Den Code gibst du nach der Einrichtung, auf der Startseite oder unter „Profil“, „Verein“ ein.', 'Die App fragt, wann du trainierst, und erinnert dich rechtzeitig: abends Trainierende morgens, morgens und mittags Trainierende am Vorabend.', 'Rote Zahl auf dem App-Symbol, wenn eine Einheit wartet.', 'Ein Hinweis, wenn du ein paar Tage nicht da warst.', 'Ein Hinweis, wenn deine App zu alt ist und im App Store aktualisiert werden sollte.'] },
   { v: '1.0', datum: '21.11.2026', punkte: ['Die App ist jetzt im App Store.', 'Training, Plan, Fortschritt und Kampftermin an einem Ort.', 'Erinnerungen, Sichern und Kalender-Export.'] },
 ];
 async function checkForUpdate() {
