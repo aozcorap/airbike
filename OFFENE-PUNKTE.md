@@ -23,7 +23,6 @@ Regel: Wird ein technischer Punkt erledigt, hier löschen und im Archiv des priv
 - **Konto sperren statt löschen** fehlt (relevant mit Bezahlung).
 - **Unbestätigte Registrierungen** aufräumen: `docs/DB-AUFRAEUMEN.sql`, optional per `pg_cron`.
 - **Supabase-Gratis-Plan:** Projekte mit wenig Aktivität werden pausiert. E-Mail-Versand (Supabase 30 Mails pro Stunde) vor Werbung prüfen.
-- **Fachliche Annahmen** (Jugendwerte, Regeln für Rundenzahl und Alter, Wattwerte nach Alter) sind nicht von einem Trainer geprüft.
 - **Installation der Web-App** (Android-Installieren-Knopf, iPhone-Anleitung) nicht gebaut.
 - **Intro-Video** in der App zeigt den alten Ablauf. Der Trailer braucht höher aufgelöste App-Bilder, Stand in `video/trailer/STAND.md`.
 - **Ablage ordnen:** `docs/ORDNUNG.md`, Entscheidungen des Betreibers offen.
