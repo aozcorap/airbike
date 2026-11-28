@@ -1,6 +1,6 @@
 import { PHASES, PROFILES, RECOVERY_OPTIONS, TEST_SESSION, TEST_PAUSE_SECS, weekOrder as weekOrderRaw, ageBand, flatten, sessionBlocks as sessionBlocksRaw, totalSecs, fmtSecs, resolveTarget } from './data.js';
 import * as cloud from './cloud.js';
-import { legalImprint } from './legal.js'; // Impressum steht in eigener Datei (Kontaktdaten nicht in app.js)
+import { legalImprint } from './vendor/legal.js'; // Impressum steht in eigener Datei (Kontaktdaten nicht in app.js); liegt in vendor/, weil der Pages-Lauf nur diesen Ordner mitnimmt
 import { buildPlan, parseDay, sessionDate, tooCloseToFight, startOfDay, addDays, mondayOf, planStartMonday, DAY } from './plan.js';
 
 /* ---------------- Zustand ---------------- */
@@ -4421,7 +4421,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 156;
+const APP_BUILD = 157;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).

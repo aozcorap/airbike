@@ -48,7 +48,7 @@ Die App (Version 94, Stand 20.11.: Maximalsprints altersunabhängig (85); Plan e
 ## Weniger lesen, weniger Token (28.11.2026)
 
 - **Offene Punkte kurz halten (seit 28.11.2026):** Die Liste liegt im privaten Repo (`/Users/Ahmet/nonstop-boxing-planung/offene-punkte.md`, rund 80 Zeilen) und enthält nur Offenes. Erledigtes und Gecanceltes steht in `archiv.md` daneben. Details nur bei Bedarf aus `snapshot-2026-11-28.md` lesen (Zeilenverweis `[S n]`), nie die ganze Datei. Wird ein Punkt erledigt, aus `offene-punkte.md` löschen und in `archiv.md` eintragen. Ältere öffentliche Einträge: `docs/ARCHIV-OFFENE-PUNKTE.md`.
-- **`app.js` ist wieder durchsuchbar** (`grep -n` geht): Das Impressum mit den Kontaktdaten liegt seit Build 153 in `legal.js`. Kontaktdaten nicht wieder in `app.js` schreiben, sonst blockiert die Datenschutz-Sperre die Befehle auf der Datei erneut.
+- **`app.js` ist wieder durchsuchbar** (`grep -n` geht): Das Impressum mit den Kontaktdaten liegt seit Build 153 in `vendor/legal.js` (seit Build 157 dort, weil der Pages-Lauf nur diesen Ordner mitnimmt). Kontaktdaten nicht wieder in `app.js` schreiben, sonst blockiert die Datenschutz-Sperre die Befehle auf der Datei erneut.
 
 ## Testumgebung für die Web-Version (28.11.2026)
 
