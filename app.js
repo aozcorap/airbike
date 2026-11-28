@@ -3824,7 +3824,7 @@ function legalPrivacy() {
   <h2>Deine Auswahl bei der Werbung</h2><p>Ob personalisierte Werbung erlaubt ist, entscheidest du in der Abfrage der App (Einwilligungsfenster von Google). Du kannst deine Auswahl jederzeit unter „Mehr“, „Einstellungen“, „Werbe-Einstellungen“ ändern, mit Wirkung für die Zukunft. Zusätzlich fragt dich Apple, ob die App dich über andere Apps hinweg verfolgen darf. Diese Erlaubnis kannst du jederzeit in den iPhone-Einstellungen unter „Datenschutz &amp; Sicherheit“, „Tracking“ ändern.</p>` : ''}
   <h2>Rechtsgrundlage</h2><p>${AD_ENABLED ? 'Konto, Plan und Verein: Bereitstellung der App (Art. 6 Abs. 1 Buchst. b DSGVO). Werbung und der Zugriff auf Kennungen deines Geräts: deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 TDDDG). Zugriffsdaten auf dem Server: unser Interesse am sicheren Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Fehlermeldungen: dein Absenden (Art. 6 Abs. 1 Buchst. a DSGVO).' : 'Deine Einwilligung und die Bereitstellung der App (Art. 6 Abs. 1 Buchst. a und b DSGVO).'}</p>
   <h2>Alter</h2><p>Dein Geburtsjahr bestimmt deine Altersklasse und damit den Umfang deines Plans. Es gibt kein Mindestalter und keine Einwilligung der Eltern, das Alter wird nicht nachgewiesen.${AD_ENABLED ? ' Wenn du unter 18 bist, zeigt die iPhone-App nur nicht-personalisierte Werbung. Wenn du unter 16 bist, fragt die App dich nicht nach der Einwilligung für zugeschnittene Werbung und markiert deine Altersgruppe gegenüber dem Werbeanbieter.' : ''}</p>
-  <h2>Wer erhält die Daten?</h2><p>Konto und Trainingsdaten liegen bei Supabase (Datenbank in Frankfurt am Main). Die Seite selbst wird über GitHub Pages ausgeliefert. Meldungen laufen über Supabase zu GitHub.${AD_ENABLED ? ' In der iPhone-App erhält außerdem Google (AdMob) die Daten für die Werbung, siehe oben.' : ''} Wenn du unter „Meine Meldungen“ den Stand abrufst, verbindet sich dein Gerät direkt mit GitHub, das dabei deine IP-Adresse verarbeitet. Google, GitHub und Apple sitzen in den USA. Deine Daten können dabei auch in den USA verarbeitet werden. Dafür gelten die Schutzregeln der EU, zum Beispiel Standardvertragsklauseln.</p>
+  <h2>Wer erhält die Daten?</h2><p>Konto und Trainingsdaten liegen bei Supabase (Datenbank in Frankfurt am Main). Die Info-Seite unter nonstop-boxing.de liegt bei STROTHMANN IT, die Web-Version für Tester wird über GitHub Pages ausgeliefert. Meldungen laufen über Supabase zu GitHub.${AD_ENABLED ? ' In der iPhone-App erhält außerdem Google (AdMob) die Daten für die Werbung, siehe oben.' : ''} Wenn du unter „Meine Meldungen“ den Stand abrufst, verbindet sich dein Gerät direkt mit GitHub, das dabei deine IP-Adresse verarbeitet. Google, GitHub und Apple sitzen in den USA. Deine Daten können dabei auch in den USA verarbeitet werden. Dafür gelten die Schutzregeln der EU, zum Beispiel Standardvertragsklauseln.</p>
   <h2>Speicherung auf deinem Gerät</h2><p>Die App speichert Einstellungen, Fortschritt und dein Anmelde-Token zusätzlich in deinem Browser (lokaler Speicher), damit sie auch offline funktioniert und du angemeldet bleibst. Dazu gehört bei der Registrierung als Verein auch der Vereinswunsch (Vereinsname, Paket und E-Mail-Adresse), den die App bis zur Bestätigung des Pakets merkt. Beim Abmelden werden diese Daten auf dem Gerät gelöscht.</p>
   <h2>Wie lange?</h2><p>Bis du dein Konto löschst. Das geht jederzeit in den Einstellungen („Konto löschen“). Dabei werden Konto und alle gesicherten Daten in der Datenbank gelöscht. Sicherungskopien und Protokolle des Anbieters können noch eine begrenzte Zeit weiter bestehen.</p>
   <h2>Deine Rechte</h2><p>Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerruf deiner Einwilligung (mit Wirkung für die Zukunft) sowie Beschwerde bei der zuständigen Datenschutz-Aufsichtsbehörde. Wende dich dazu an die oben genannte Stelle.</p>`;
@@ -4421,7 +4421,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 157;
+const APP_BUILD = 158;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
@@ -4460,7 +4460,8 @@ function showNewsNote() {
 setTimeout(showNewsNote, 2500);
 // Hinweis für zu alte Versionen (nur iPhone-App): Die App fragt eine kleine Datei im Web (img/mindestversion.json), welche Version mindestens nötig ist.
 // Ist die eigene Version älter, kommt ein Hinweis mit Knopf zum App Store. Zum Auslösen in der Datei "min" erhöhen, z. B. auf "1.2".
-const MINVER_URL = 'https://aozcorap.github.io/airbike/img/mindestversion.json';
+// Die Datei liegt auf der Domain der Info-Seite (nonstop-boxing-info/mindestversion.json). Die alte Adresse auf GitHub Pages bleibt für Version 1.0 bestehen.
+const MINVER_URL = 'https://www.nonstop-boxing.de/mindestversion.json';
 const STORE_URL = 'https://apps.apple.com/app/id6836837991';
 const verParts = (v) => String(v || '0').split('.').map((n) => Number(n) || 0);
 function verLess(a, b) {
