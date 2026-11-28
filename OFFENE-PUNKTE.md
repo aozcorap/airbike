@@ -21,7 +21,6 @@ Regel: Wird ein technischer Punkt erledigt, hier löschen und im Archiv des priv
 - **Echter In-App-Kauf** nicht gebaut: StoreKit, Play Billing, Prüfung auf dem Server, Käufe wiederherstellen, Ablaufdatum für Vereinspakete, Testfunktionen (`abo_test_kaufen`, `gym_test_paket`) vor dem Start entfernen, `PAYWALL_FUER_ALLE = true`.
 - **Admin: Verein löschen** und Verein selbst auflösen oder umbenennen fehlt.
 - **Konto sperren statt löschen** fehlt (relevant mit Bezahlung).
-- **App-Logo** zeigt einen Tacho, soll ein Airbike zeigen (`icons/`, `ios-assets/`), vor der Einreichung 1.1.
 - **Unbestätigte Registrierungen** aufräumen: `docs/DB-AUFRAEUMEN.sql`, optional per `pg_cron`.
 - **Supabase-Gratis-Plan:** Projekte mit wenig Aktivität werden pausiert. E-Mail-Versand (Supabase 30 Mails pro Stunde) vor Werbung prüfen.
 - **Fachliche Annahmen** (Jugendwerte, Regeln für Rundenzahl und Alter, Wattwerte nach Alter) sind nicht von einem Trainer geprüft.
