@@ -1,5 +1,7 @@
 # Higgsfield-Prompts, 30 Sekunden, englische Stimme
 
+**VERALTET (29.11.2026):** Diese Fassung enthält alte Zeilen („On the air bike“, „That's how you walk into the last round“) und die ruhige Endkarte. Gültig ist `trailer-prompt.md`. Diese Datei nicht mehr verwenden.
+
 Stand: 29.11.2026. Übersetzung der deutschen Fassung (`higgsfield-prompts-30s.md`). Die Erzählerzeilen sind auf Englisch, die Stimme kommt aus dem Modell. Die Element-Namen und die Referenznummern bleiben gleich.
 
 **Veröffentlichung:** Erst, wenn die App im jeweiligen Store erhältlich ist. Bis dahin unveröffentlicht.

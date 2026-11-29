@@ -5,7 +5,6 @@ Stand: 29.11.2026. Dieser Prompt ist der aktuelle Stand für die Generierung in 
 **Veröffentlichung:** Erst, wenn die App im jeweiligen Store erhältlich ist. Bis dahin unveröffentlicht.
 
 **Offen:** Die Abzeichen `@badge_appstore_v1` und `@badge_googleplay_v1` sind noch nicht als Elemente angelegt. Die Sprache der Abzeichen (deutsch oder englisch) ist noch nicht entschieden.
-
 ---
 
 ```
@@ -35,7 +34,7 @@ Narrator: "He trains like a machine."
 6.5–10 s: @szene_airbike_v1 is central in this scene and must be fully visible.
 6.5–8.5 s: Wide side shot at hip height, the entire air bike in frame, the handles moving back and forth. @char_held_v1 sits on it in profile, all-out effort, legs and arms pumping, sweat flying sideways.
 8.5–10 s: Close-up of the handles and the console of the air bike, the hero's straining face behind them.
-Narrator: "You need a gas tank like a machine. On the air bike."
+Narrator: "You need a gas tank like a machine. The air bike helps you build it."
 
 10–20 s: App screens, three separate scenes one after another, about 3 seconds each. Each scene shows exactly one phone screen as a full frame in vertical format, without a border. No split screen, no collage, no tiles, never two screens at the same time. Reproduce each screen exactly and unchanged, sharp and readable, no redrawn text, no changed numbers, only a very slow push-in.
 10–13 s: The fitness test screen, @app_fitnesstest_v1, full frame. Narrator: "Your fitness test shows where you stand."
@@ -46,10 +45,9 @@ Narrator: "You need a gas tank like a machine. On the air bike."
 20–22 s: Close-up of both boxers facing each other. The hero throws a fast combination, the opponent's head snaps back.
 22–24 s: Slow motion, close-up: the hero's black glove lands a hard hook directly on the opponent's head, sweat and drops flying. The opponent is knocked out: his legs give out instantly, he collapses backward onto the canvas, out cold, not moving. Then a medium shot of the referee stepping in and waving the fight off.
 24–25 s: Medium close-up of the hero: he stands upright, wearing both black gloves the whole time, and raises both gloved fists into the air in victory, arms fully raised. The gloves stay on his hands, nothing is taken off or thrown away. Golden light, dust in the air, the crowd cheering behind him.
-Narrator: "That's how you walk into the last round."
 
-25–30 s: End card on a dark background, calm. The heartbeat fades out. @app_icon_v1 is centered at the top, large and sharp. Below it the large title "NONSTOP BOXING", then in smaller text "Endurance until the last round.", then in bold orange text "Download Now". Below that the two badges side by side, @badge_appstore_v1 on the left and @badge_googleplay_v1 on the right, both fully visible and unchanged.
-Narrator: "Download now, on the App Store and on Google Play."
+25–30 s: End card on a dark background. The dramatic cinematic music and the crowd cheering from the knockout carry on underneath, no calm piano, the energy of the fight stays. The heartbeat fades out at the very end. @app_icon_v1 is centered at the top, large and sharp. Below it the large title "NONSTOP BOXING", then in smaller text "Endurance until the last round.", then in bold orange text "Download Now". Below that the two badges side by side, @badge_appstore_v1 on the left and @badge_googleplay_v1 on the right, both fully visible and unchanged.
+Narrator: "Nonstop Boxing. Download now."
 
 Avoid: collage, split screen, several screens at once, bicycle, road bike, other faces, two heroes, bald hero, hero exhausted on the ropes, air bike cropped or out of frame, close-up only of the air bike, extra logos, subtitles, watermark, cartoon, 3D render, plastic skin, garbled text, changed app text, changed icon, redrawn badges, gloves taken off or thrown away.
 ```
