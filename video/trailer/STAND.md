@@ -2,7 +2,43 @@
 
 Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Ort. Die Prompts selbst stehen in `higgsfield-prompts.md` (Abschnitt „Ein-Prompt-Fassung"), der Ablauf in `storyboard.md`.
 
-## Wo wir stehen
+## Aktueller Stand (29.11.2026, neuer Abschnitt, geht vor dem alten Stand unten)
+
+- **Aktueller Prompt:** `trailer-prompt.md` (englische Erzählung, Abspann mit App-Icon und zwei Store-Abzeichen, „Download Now“). Vorlage für das Generieren in Higgsfield.
+- **Element `app_icon_v1`** (Requisit) ist in Higgsfield angelegt. Die Abzeichen `badge_appstore_v1` und `badge_googleplay_v1` sind noch **nicht** angelegt.
+- **Abspann-Vorschau** (nur Layout, lokal gebaut): `abspann-vorschau.png`. Die Abzeichen darin sind deutsch.
+- **Deutsche Sprechzeilen** mit Zeitangaben: `sprechzeilen-deutsch.md`.
+- **Deutsche Stimmen in Higgsfield (Text to Speech, ElevenLabs-Engine), vom Betreiber erzeugt:**
+  - **Vlad**
+  - **Gideon**
+  - Entscheidung, welche Stimme in den Schnitt kommt, ist noch offen.
+- **Trailer-Teil ist damit für den Betreiber abgeschlossen.** Offen bleibt der Schnitt: Herzschlag lauter, deutsche Zeilen auf das fertige Video legen, Abspann-Clip bauen, Abzeichen-Entscheidung.
+- **Credits:** Guthaben am 29.11. laut Anschluss: 2087,5 (Ultra-Tarif). Die Zahl oben im alten Stand (3010 am 18.11.) ist überholt.
+
+## Trainer-Trailer (29.11., nur Konzept, nichts erzeugt)
+
+- Konzept mit Szenen, Features und offenen Fragen: `trainer-trailer-konzept.md`.
+- Trainer-Screens (`t1_deine_boxer`, `t2_uebersicht`, `t3_einheiten`) sind zu klein, müssen neu aufgenommen werden (1440 × 2560).
+
+## Offene Punkte (Stand 29.11., für morgen)
+
+**Boxer-Trailer**
+1. Schnitt: Herzschlag lauter (CapCut), deutsche Stimme (Vlad oder Gideon) auf das fertige Video legen, Zeiten an das Video anpassen.
+2. Abzeichen als Elemente `badge_appstore_v1` und `badge_googleplay_v1` anlegen. Das App-Store-Abzeichen vorher zuschneiden. Sprache (deutsch oder englisch) entscheiden.
+3. Abspann-Clip (5 s oder Teil des Videos) bauen, Layout nach `abspann-vorschau.png`.
+4. Musik-Prüfung und Lizenz, Untertitel, Export.
+
+**Trainer-Trailer**
+5. Fragen aus `trainer-trailer-konzept.md` beantworten (Figur, Sprache, Preise, Namen, Abspann).
+6. Trainer-Screens neu aufnehmen (1440 × 2560).
+7. Prompt schreiben, Elemente anlegen, generieren.
+
+**Rechtliches und allgemein (aus dem alten Stand, weiter offen)**
+8. Rechte am Plan (gekauftes PDF), Marke „Nonstop Boxing“, Airbike-Foto (Herstellermarke), KI-Kennzeichnung prüfen.
+9. Webadresse für den Abspann festlegen (`aozcorap.github.io/airbike` ist nur der aktuelle Test).
+10. Store-Veröffentlichung: App muss in beiden Stores sein, bevor Abzeichen und „Download Now“ öffentlich laufen.
+
+## Wo wir stehen (alter Stand, 18.11.)
 
 - **Story-Video (25 s) ist in Higgsfield erzeugt** (Entwurf, 480p). Ablauf, Held, Gegner, App-Bilder und Airbike gefallen dem Betreiber.
 - **Offen am fertigen Video:** der Herzschlag am Anfang ist zu leise. Lösung: in **CapCut** eine eigene Herzschlag-Tonspur lauter darüberlegen (Betreiber hat CapCut eingerichtet).
