@@ -10,7 +10,7 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 - **Deutsche Sprechzeilen** mit Zeitangaben: `sprechzeilen-deutsch.md`.
 - **Endkarte geändert (29.11.):** Die Musik und der Jubel aus dem K.o. laufen unter dem Abspann weiter, kein ruhiges Klavier. Der Herzschlag klingt erst am Ende aus. Prompt: `trailer-prompt.md`.
 - **Zeile 8,5 bis 10 s:** „You need a gas tank like a machine. The air bike helps you build it.“ Die deutsche Übersetzung „Ausdauer wie eine Maschine“ für „gas tank“ ist noch nicht entschieden.
-- **Deutsche Stimme in Higgsfield:** Laut Betreiber liegt dort eine Version des Trailers mit deutscher Stimme vor, die er übernehmen will. Weg (Dubbing oder neu erzeugt), Stimme und Länge sind hier noch nicht erfasst. Die Datei liegt im Higgsfield-Konto des Betreibers, nicht im Repo.
+- **Deutsche Version in Higgsfield:** Der Betreiber hat die englische Version in Higgsfield ins Deutsche übersetzen lassen (Dubbing, nicht neu erzeugt). Die Datei liegt in seinem Konto, nicht im Repo. Aus dem früheren Test bekannt: Lippen bewegen sich bei sichtbaren Gesichtern, die Übersetzung ist wörtlich. Die Zeilen in `sprechzeilen-deutsch.md` sind dann nicht die Sprache im Video, deshalb gegen das fertige Video prüfen. Stimme noch nicht erfasst.
 - **Die englische Prompt-Datei `higgsfield-prompts-30s-englisch.md` ist veraltet** und wird nicht mehr verwendet. Gültig ist `trailer-prompt.md`.
 - **Deutsche Stimmen in Higgsfield (Text to Speech, ElevenLabs-Engine), vom Betreiber erzeugt:**
   - **Vlad**
@@ -27,7 +27,7 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 ## Offene Punkte (Stand 29.11., für morgen)
 
 **Boxer-Trailer**
-1. Schnitt: Herzschlag lauter (CapCut). Deutsche Version aus Higgsfield übernehmen (laut Betreiber vorhanden, Weg und Stimme noch erfassen). Zeiten an das Video anpassen.
+1. Schnitt: Herzschlag lauter (CapCut). Deutsche Dubbing-Version aus Higgsfield übernehmen (Lippen und Wortwahl prüfen, Stimme erfassen). Zeiten an das Video anpassen.
 2. Abzeichen als Elemente `badge_appstore_v1` und `badge_googleplay_v1` anlegen. Das App-Store-Abzeichen vorher zuschneiden. Sprache (deutsch oder englisch) entscheiden.
 3. Abspann-Clip (5 s oder Teil des Videos) bauen, Layout nach `abspann-vorschau.png`.
 4. Musik-Prüfung und Lizenz, Untertitel, Export.
