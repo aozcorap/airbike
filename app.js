@@ -3290,6 +3290,8 @@ let authView = 'login';
 let authPrev = 'login';
 let authMsg = '';
 let authEmail = '';
+let authClubCode = ''; // Vereinscode im Feld der Anmeldeseite
+let pendingClubCode = ''; // Code, der nach der ersten Bestätigung mit dem E-Mail-Code eingelöst wird
 
 const readSync = () => {
   try {
@@ -3759,6 +3761,9 @@ function clubSignupHtml() {
 function renderAuth(view = 'login') {
   const prevEmail = document.getElementById('aEmail')?.value;
   if (prevEmail !== undefined) authEmail = prevEmail.trim();
+  const prevClubCode = document.getElementById('aClubCode')?.value;
+  if (prevClubCode !== undefined) authClubCode = prevClubCode;
+  if (view !== 'confirm' && view !== 'privacy' && view !== 'imprint') pendingClubCode = '';
   const prevYear = document.getElementById('aYear')?.value;
   if (prevYear !== undefined) authYear = prevYear;
   const prevClub = document.getElementById('aClub')?.value;
@@ -3771,9 +3776,10 @@ function renderAuth(view = 'login') {
   let body = '';
   if (view === 'login') {
     body = `${authBrand()}${authTabs('login')}${authMessage()}
-      <p class="muted" style="margin:0 0 4px">Wir schicken dir einen Code per E-Mail. Damit meldest du dich an.</p>
+      <p class="muted" style="margin:0 0 4px">Mit einem Vereinscode meldest du dich direkt an. Ohne Vereinscode schicken wir dir einen Code per E-Mail.</p>
       <label for="aEmail">E-Mail</label><input id="aEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" value="${em}">
-      <button class="primary block" style="margin-top:16px" data-act="auth-code">Code senden</button>
+      <label for="aClubCode">Vereinscode (nur wenn du einen hast)</label><input id="aClubCode" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" value="${esc(authClubCode)}">
+      <button class="primary block" style="margin-top:16px" data-act="auth-code">Weiter</button>
       <p class="muted small center" style="margin-top:18px"><a href="#" data-act="auth-view" data-v="pw">Anmeldung mit Passwort (App-Prüfung)</a></p>
 ${legalLinks(6)}`;
   } else if (view === 'pw') {
@@ -3794,7 +3800,7 @@ ${legalLinks(6)}`;
       <button class="primary block" style="margin-top:14px" data-act="auth-register">Code senden</button>
       ${isClub ? `<p class="muted small center" style="margin-top:10px">${paketUi() ? `Danach: Code eingeben, die Testwoche mit dem Paket für ${authPkg} Boxer starten (danach ${(PAKETE.find((x) => x.n === authPkg) || PAKETE[1]).preis} im Jahr), dann legst du deine Boxer an und gibst ihnen ihre Codes.` : 'Danach: Code eingeben und deinen Verein anlegen. Wir schalten ihn frei, dann legst du deine Boxer an und gibst ihnen ihre Codes.'}</p>` : ''}${legalLinks()}`;
   } else if (view === 'confirm') {
-    body = `${authBrand()}<h1 style="font-size:28px">Code eingeben</h1><p>${authPrev === 'register' ? `Wir haben einen Code an <b>${em}</b> geschickt.` : `Wir haben einen Code an <b>${em}</b> geschickt.`} Gib ihn hier ein, dann bist du angemeldet.</p>${authMessage()}
+    body = `${authBrand()}<h1 style="font-size:28px">Code eingeben</h1><p>${authPrev === 'register' ? `Wir haben einen Code an <b>${em}</b> geschickt.` : `Wir haben einen Code an <b>${em}</b> geschickt.`} Gib ihn hier ein, dann bist du angemeldet.</p>${pendingClubCode ? '<p class="muted small">Dein Vereinscode ist gültig. Beim ersten Mal bestätigen wir deine E-Mail-Adresse einmal mit diesem Code. Danach meldest du dich nur noch mit dem Vereinscode an.</p>' : ''}${authMessage()}
       <label for="aCode">Code aus der E-Mail</label><input id="aCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*">
       <button class="primary block" style="margin-top:16px" data-act="auth-verify">Anmelden</button>
       <p class="muted small">Keine Mail da? Schau im Spam-Ordner nach oder fordere einen neuen Code an.</p>
@@ -3857,6 +3863,9 @@ async function doCode(btn) {
     authMsg = 'Bitte gib eine gültige E-Mail-Adresse ein.';
     return renderAuth('login');
   }
+  const clubCode = (document.getElementById('aClubCode')?.value || '').trim();
+  authClubCode = clubCode;
+  if (clubCode) return doClubLogin(btn, email, clubCode);
   await withBusy(btn, async () => {
     const { error } = await cloud.sendCode(email, false);
     // Gibt es kein Konto, schickt der Server keine Mail. Das sagen wir dem Nutzer ehrlich.
@@ -3869,7 +3878,47 @@ async function doCode(btn) {
     renderAuth('confirm');
   });
 }
-const NO_ACCOUNT_MSG = 'Zu dieser E-Mail-Adresse gibt es kein Konto. Prüfe die Schreibweise oder registriere dich.';
+// Anmeldung mit Vereinscode: Der Server prüft Code und E-Mail. Gehört der Platz schon zu diesem Konto, meldet der Schlüssel des Servers an.
+// Ist der Platz noch frei (erstes Mal), gibt es einmal den normalen E-Mail-Code, danach wird der Vereinscode eingelöst (doVerify).
+const CLUBLOGIN_MSG = 'Die Anmeldung mit Vereinscode ist gerade nicht möglich. Bitte versuche es später noch einmal.';
+async function doClubLogin(btn, email, code) {
+  await withBusy(btn, async () => {
+    const { data, error } = await cloud.vereinLogin(email, code);
+    if (error || !data) {
+      authMsg = CLUBLOGIN_MSG;
+      return renderAuth('login');
+    }
+    if (data.fehler) {
+      authMsg = data.fehler;
+      return renderAuth('login');
+    }
+    if (data.erstmals) {
+      const { error: e2 } = await cloud.sendCode(email, false);
+      if (e2) {
+        authMsg = noAccountError(e2) ? NO_ACCOUNT_MSG : authError(e2);
+        return renderAuth('login');
+      }
+      pendingClubCode = code;
+      authMsg = '';
+      authPrev = 'login';
+      return renderAuth('confirm');
+    }
+    if (data.token_hash) {
+      const r = await cloud.verifyHash(data.token_hash);
+      if (r.error || !r.data?.session?.user) {
+        authMsg = CLUBLOGIN_MSG;
+        return renderAuth('login');
+      }
+      authMsg = '';
+      authClubCode = '';
+      await startSession(r.data.session.user);
+      return;
+    }
+    authMsg = CLUBLOGIN_MSG;
+    renderAuth('login');
+  });
+}
+const NO_ACCOUNT_MSG ='Zu dieser E-Mail-Adresse gibt es kein Konto. Prüfe die Schreibweise oder registriere dich.';
 const noAccountError = (e) => /signups? not allowed|otp_disabled/i.test(String((e && (e.message || e.code)) || ''));
 async function doResend(btn) {
   await withBusy(btn, async () => {
@@ -3891,7 +3940,21 @@ async function doVerify(btn) {
       return renderAuth('confirm');
     }
     authMsg = '';
+    // Erstes Mal mit Vereinscode: Konto ist jetzt bestätigt, nun den Platz im Verein einlösen
+    let clubNote = '';
+    if (pendingClubCode) {
+      const rc = pendingClubCode;
+      pendingClubCode = '';
+      authClubCode = '';
+      try {
+        const { data: rd, error: re } = await cloud.gymRedeem(rc);
+        if (re || (rd && rd.fehler)) clubNote = (rd && rd.fehler) || 'Der Vereinscode konnte nicht eingelöst werden. Du kannst ihn später unter Profil, Verein eingeben.';
+      } catch {
+        clubNote = 'Der Vereinscode konnte nicht eingelöst werden. Du kannst ihn später unter Profil, Verein eingeben.';
+      }
+    }
     await startSession(data.session.user);
+    if (clubNote) toast(clubNote);
   });
 }
 // Anmeldung mit Passwort: nur für das Demo-Konto der App-Prüfung bei Apple
@@ -4664,12 +4727,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 171;
+const APP_BUILD = 172;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'Anmeldung: Mit einem Vereinscode meldest du dich direkt an, ohne Code per E-Mail.',
     'Vereine: Trainer legen Plätze für ihre Boxer an, jeder Boxer bekommt einen eigenen Code, und der Trainer sieht, wer trainiert hat.',
     'Plan: Die Belastung jeder Woche hat eine Farbe, erledigte Wochen sind grün. Den Plan gibt es mit Kampftermin und Fitness-Test.',
     'Erinnerungen: Die App erinnert dich zur Trainingszeit und meldet sich, wenn du ein paar Tage nicht da warst.',
