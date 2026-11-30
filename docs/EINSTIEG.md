@@ -5,7 +5,7 @@ Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf
 ## Zuerst lesen
 
 1. **Offene Punkte (seit 28.11.2026 im privaten Repo):** `/Users/Ahmet/nonstop-boxing-planung/offene-punkte.md` (nur Offenes, kurz), Archiv `archiv.md` und eingefrorener Wortlaut der alten Liste `snapshot-2026-11-28.md` im selben Ordner. Das Repo ist privat (`aozcorap/nonstop-boxing-planung`), die Listen verweisen nur aufeinander (`[S 151]` = Zeile 151 im Snapshot). `OFFENE-PUNKTE.md` hier im Projekt ist nur noch die öffentliche Technik-Kurzliste. Fehlt der Ordner auf dem Mac: `gh repo clone aozcorap/nonstop-boxing-planung`.
-2. `video/trailer/STAND.md`: Arbeitsstand des Werbetrailers (Prompts, Einstellungen, was morgen offen ist). Die Prompts selbst: `video/trailer/higgsfield-prompts.md`, der Ablauf: `video/trailer/storyboard.md`.
+2. `video/trailer/STAND.md`: Arbeitsstand des Werbetrailers (Prompts, Einstellungen, was morgen offen ist). Die Prompts selbst: `video/trailer/higgsfield-prompts/higgsfield-prompts.md`, der Ablauf: `video/trailer/storyboard.md`.
 3. `CLAUDE.md`: Regeln für Änderungen an der App.
 4. `docs/ORDNUNG.md`: Wo liegen die Dateien des Projekts, Vorschlag für eine zentrale Ablage, Liste „behalten, verschieben oder löschen“. **Bei jeder neuen Datei oder jedem neuen Ordner (Mac, Repo, Higgsfield, Stores) dort mitpflegen.**
 
