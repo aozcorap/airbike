@@ -10,7 +10,7 @@
 5. Held gewinnt durch die Vorbereitung (20–25 s)
 6. Abspann (25–30 s, separat gebaut, Logo und Adresse)
 **Nicht im Trailer:** Ahmet. Keine Szene „Runde 3, Held erschöpft an den Seilen" (Betreiber hat sie ausdrücklich gestrichen).
-Modell: Seedance 2.5, Modus „Omni Reference", 9:16, **25 Sekunden**, Ton an, zuerst Entwurf (480p). Deutsche Fassung später mit „Dubbing".
+Modell: Seedance 2.5, Modus „Omni Reference", 9:16, **25 Sekunden**, Ton an, zuerst Entwurf (480p). Stimme: deutsch, direkt in Higgsfield erzeugt (Sprechzeilen unten im Prompt).
 App-Bilder: `b2_fitnesstest`, `b3_plan`, `b5_timer` (echte Aufnahmen, 1080×1920). Die Startseite wird nicht verwendet (iStock-Wasserzeichen).
 Referenzbilder in dieser Reihenfolge: 1 Airbike (Foto), 2 Held (Gesicht aus der Umkleide-Szene), 3 Gegner (Standbild Sandsack), 4 Fitness-Test, 5 Timer, 6 Plan. Die Nummern im Prompt müssen zur Reihenfolge in Higgsfield passen.
 
@@ -21,16 +21,16 @@ Sound design: the film opens on a black screen with three very loud, deep, heavy
 
 References: reference image 1 is the exact stationary air bike (large black fan wheel with metal blades in a cage, two long push-pull handles, small console, heavy steel frame, not a bicycle). Reference image 2 is the hero boxer: keep his face identical in every shot, short dark hair, short stubble, strong jaw, lean athletic build, white hand wraps. Reference image 3 is the opponent: tall, extremely muscular, bald, shaved head, brutal and terrifying, face mostly in shadow. Reference images 4, 5 and 6 are screenshots of a mobile app, in German.
 
-0-3.5 s: Black screen with three loud heartbeats, then the quiet locker room fades in, flickering fluorescent light. The hero from reference image 2 sits on a bench and slowly wraps his hands with white tape, sweat on his skin, close-up on his hands, then slow tilt up to his focused, tense face. In the blurred background the bald opponent stands in the doorway as a dark silhouette. The heartbeat is very loud and clear. Narrator: "Fight night is coming."
-3.5-6.5 s: Dark empty boxing gym at night. The bald, extremely muscular opponent from reference image 3, backlit, hammers a heavy bag with brutal, machine-like power, the bag jerking on its chain with every punch, sweat flying, steam and dust in a single beam of light, face in deep shadow, terrifying and unstoppable. Narrator: "He trains like a machine."
-6.5-10 s: The air bike is the star of this scene and must be fully visible. 6.5-8.5 s: a wide side-on shot from the side at hip height showing the ENTIRE air bike from reference image 1, the big spinning fan wheel in its cage at the front, the long push-pull handles moving back and forth, the pedals, the frame, the console, with the hero from reference image 2 on it in full profile, all-out maximum effort, legs and arms pumping, sweat dripping and spraying sideways from his body and the fan wheel, in a dark gym with embers, orange backlight and a red glow. 8.5-10 s: a low-angle close-up of the spinning fan wheel and handles with the hero's straining face behind them, sweat flying through the wind of the fan. The machine is clearly recognizable and as prominent as the hero. Narrator: "Beat a machine with a machine. The air bike."
+0-3.5 s: Black screen with three loud heartbeats, then the quiet locker room fades in, flickering fluorescent light. The hero from reference image 2 sits on a bench and slowly wraps his hands with white tape, sweat on his skin, close-up on his hands, then slow tilt up to his focused, tense face. In the blurred background the bald opponent stands in the doorway as a dark silhouette. The heartbeat is very loud and clear. Narrator (deutsche Stimme): "Der Kampftag kommt."
+3.5-6.5 s: Dark empty boxing gym at night. The bald, extremely muscular opponent from reference image 3, backlit, hammers a heavy bag with brutal, machine-like power, the bag jerking on its chain with every punch, sweat flying, steam and dust in a single beam of light, face in deep shadow, terrifying and unstoppable. Narrator (deutsche Stimme): "Er trainiert wie eine Maschine."
+6.5-10 s: The air bike is the star of this scene and must be fully visible. 6.5-8.5 s: a wide side-on shot from the side at hip height showing the ENTIRE air bike from reference image 1, the big spinning fan wheel in its cage at the front, the long push-pull handles moving back and forth, the pedals, the frame, the console, with the hero from reference image 2 on it in full profile, all-out maximum effort, legs and arms pumping, sweat dripping and spraying sideways from his body and the fan wheel, in a dark gym with embers, orange backlight and a red glow. 8.5-10 s: a low-angle close-up of the spinning fan wheel and handles with the hero's straining face behind them, sweat flying through the wind of the fan. The machine is clearly recognizable and as prominent as the hero. Narrator (deutsche Stimme): "Schlage eine Maschine mit einer Maschine. Das Airbike."
 
 10-20 s, APP: Three slow vertical full-frame shots of a phone screen, about 3 seconds each. Each shows the given reference image EXACTLY and UNCHANGED, sharp and fully readable, no redrawn or invented text, no changed numbers, only a very slow push-in and a thin glow on the edges.
-10-13 s: reference image 4 (fitness test). Narrator: "Three sprints show where you stand."
-13-16 s: reference image 6 (training plan with days until the fight). Narrator: "Your plan, week by week, to your fight date."
-16-20 s: reference image 5 (timer with large watt target). Narrator: "Every interval in watts. Built for your age."
+10-13 s: reference image 4 (fitness test). Narrator (deutsche Stimme): "Drei Sprints zeigen, wo du stehst."
+13-16 s: reference image 6 (training plan with days until the fight). Narrator (deutsche Stimme): "Dein Plan, Woche für Woche, bis zu deinem Kampf."
+16-20 s: reference image 5 (timer with large watt target). Narrator (deutsche Stimme): "Jedes Intervall in Watt. Zugeschnitten auf dein Alter."
 
-20-25 s: Final round in the ring. Both boxers wear full boxing gloves: the hero from reference image 2 wears black boxing gloves, the bald opponent from reference image 3 wears red boxing gloves, no logos on the gloves. The hero, strong and composed, lands fast clean combinations with his black gloves, the bald opponent is exhausted and stumbles back. The hero stands upright with his black gloves raised in victory, golden light, dust in the air, epic slow motion. Narrator: "That's how you walk into the last round."
+20-25 s: Final round in the ring. Both boxers wear full boxing gloves: the hero from reference image 2 wears black boxing gloves, the bald opponent from reference image 3 wears red boxing gloves, no logos on the gloves. The hero, strong and composed, lands fast clean combinations with his black gloves, the bald opponent is exhausted and stumbles back. The hero stands upright with his black gloves raised in victory, golden light, dust in the air, epic slow motion. Narrator (deutsche Stimme): "So gehst du in die letzte Runde."
 
 Only one dark-haired hero in the film. The bald man is always the opponent and always loses. Avoid: bicycle, road bike, different faces, two heroes, bald hero, hero exhausted on the ropes, air bike cropped or out of frame, portrait close-up only on the air bike, bare fists in the ring, only hand wraps in the ring, quiet or faint heartbeat, cartoon, illustration, 3D render, animation, comic style, plastic skin, garbled text, changed app text, invented screens, subtitles, logos, watermark.
 ```
@@ -137,7 +137,7 @@ Optional (2–3 s): Ahmet am Ende, ruhig im warmen Licht, leichtes Nicken in die
 - Higgsfield-Clips sind kurz. Wenn eine Szene länger sein muss, zwei Clips mit unterschiedlichen Einstellungen schneiden.
 - Marke auf dem Airbike: nicht im Prompt verlangen, sondern bei Bedarf im Schnitt einblenden. Rechte an Herstellerfotos und Markenname nicht geprüft.
 
-## Deutsche Sprechzeilen (für Dubbing oder Neuaufnahme)
+## Deutsche Sprechzeilen (stehen so in den Prompts oben)
 
 1. „Der Kampftag kommt."
 2. „Er trainiert wie eine Maschine."
