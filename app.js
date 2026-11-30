@@ -400,7 +400,7 @@ const trainerOnlyHome = () => Boolean(account && clubInfo.loaded && clubInfo.tra
 function viewHome() {
   if (trainerOnlyHome()) {
     return `${brandBar()}<h1 class="sr">Heute</h1>${clubHomeHtml()}
-    <p class="muted small center" style="margin-top:16px">Du trainierst auch selbst? Dann richte dein eigenes Training ein. Dafür brauchst du kein Abo, es ist in deinem Paket enthalten.</p>
+    <p class="muted small center" style="margin-top:16px">Du trainierst auch selbst? Dann richte dein eigenes Training ein. ${paketUi() ? 'Dafür brauchst du kein Abo, es ist in deinem Paket enthalten.' : 'Dafür brauchst du kein Abo.'}</p>
     <button class="ghost block" data-act="ob-replay">Eigenes Training einrichten</button>`;
   }
   const p = plan();
@@ -1011,9 +1011,9 @@ function gymHtml() {
       allowed && !redeemed
         ? `<div class="card"><h2 style="margin-top:0;font-size:20px">So geht es weiter</h2><ul class="fsteps">${step(false, 'Boxer anlegen', 'Schreibe den Namen und tippe auf „Boxer anlegen“.')}${step(false, 'Einladung schicken', 'Tippe neben dem Namen auf „Einladung kopieren“ und schicke den Text an den Boxer.')}${step(false, 'Boxer löst den Code ein', 'Er meldet sich als Privatperson an und trägt den Code ein. Dann siehst du seinen Stand.')}</ul></div>`
         : '';
-    return `${msg}<div class="card"><div class="row between"><b>${esc(d.name)}</b><span class="chip ${total || probe === 'laeuft' ? 'ok' : 'amber'}">${total ? `Paket: ${total} Boxer` : probe === 'laeuft' ? (frei ? `Freigeschaltet bis ${freiTxt.slice(0, 6)}` : `Testwoche: ${testDaysText(testMs)}`) : probe === 'vorbei' ? (frei ? 'Freischaltung vorbei' : 'Testwoche vorbei') : 'Noch kein Paket'}</span></div>
-    <p class="muted small" style="margin:8px 0 0">${total ? `${seats.length} von ${total} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren ohne Werbung.${gym.paket && gym.paket.quelle === 'apple' && gym.paket.bis ? ` Dein Paket gilt bis ${esc(new Date(gym.paket.bis).toLocaleDateString('de-DE'))}.` : ''}` : probe === 'laeuft' ? `${seats.length} von ${tplaetze} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. ${frei ? `Du und deine Boxer trainieren bis zum ${freiTxt} ohne Werbung und ohne Bezahlen. Danach brauchst du ein Paket, sonst trainiert ihr mit Werbung oder Abo weiter.` : 'Du und deine Boxer trainieren in der Testwoche ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter.'} Die Codes bleiben gültig.` : probe === 'vorbei' ? `${frei ? 'Die Freischaltung ist vorbei.' : 'Die Testwoche ist vorbei.'} Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung, auch mit den bisherigen Codes. Bis dahin trainiert ihr mit Werbung oder Abo. Der Kauf der Pakete kommt mit der iPhone-App.` : 'Du hast noch keine Testwoche gestartet. Wähle ein Paket und teste es sieben Tage ohne Bezahlung.'}</p></div>
-    ${probe === 'keine' ? `<div class="card"><h2 style="margin-top:0">Testwoche starten</h2><p class="muted small">Du und deine Boxer trainieren sieben Tage ohne Werbung. Danach brauchst du das Paket.</p><div class="btn-row">${[3, 5, 10].map((n) => `<button class="primary" data-act="gym-week" data-n="${n}" ${gym.busy ? 'disabled' : ''}>${n} Boxer</button>`).join('')}</div></div>` : ''}
+    return `${msg}<div class="card"><div class="row between"><b>${esc(d.name)}</b><span class="chip ${total || probe === 'laeuft' ? 'ok' : 'amber'}">${total ? `Paket: ${total} Boxer` : probe === 'laeuft' ? (frei ? `Freigeschaltet bis ${freiTxt.slice(0, 6)}` : `Testwoche: ${testDaysText(testMs)}`) : probe === 'vorbei' ? (frei ? 'Freischaltung vorbei' : paketUi() ? 'Testwoche vorbei' : 'Zugang abgelaufen') : paketUi() ? 'Noch kein Paket' : 'Noch nicht freigeschaltet'}</span></div>
+    <p class="muted small" style="margin:8px 0 0">${total ? `${seats.length} von ${total} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren ohne Werbung.${gym.paket && gym.paket.quelle === 'apple' && gym.paket.bis ? ` Dein Paket gilt bis ${esc(new Date(gym.paket.bis).toLocaleDateString('de-DE'))}.` : ''}` : probe === 'laeuft' ? `${seats.length} von ${tplaetze} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. ${frei ? `Du und deine Boxer trainieren bis zum ${freiTxt} ohne Werbung und ohne Bezahlen. ${paketUi() ? 'Danach brauchst du ein Paket, sonst trainiert ihr mit Werbung oder Abo weiter.' : 'Danach trainiert ihr kostenlos weiter.'}` : `Du und deine Boxer trainieren in der Testwoche ohne Werbung. ${paketUi() ? 'Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter.' : 'Danach trainiert ihr kostenlos weiter.'}`} Die Codes bleiben gültig.` : probe === 'vorbei' ? (paketUi() ? `${frei ? 'Die Freischaltung ist vorbei.' : 'Die Testwoche ist vorbei.'} Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung, auch mit den bisherigen Codes. Bis dahin trainiert ihr mit Werbung oder Abo. Der Kauf der Pakete kommt mit der iPhone-App.` : `${frei ? 'Die Freischaltung ist vorbei.' : 'Der Zugang ist abgelaufen.'} Du und deine Boxer trainieren kostenlos weiter, die Codes bleiben gültig. Für eine Verlängerung schreibe an ${SUPPORT_MAIL}.`) : paketUi() ? 'Du hast noch keine Testwoche gestartet. Wähle ein Paket und teste es sieben Tage ohne Bezahlung.' : `Dein Verein ist angelegt. Wir schalten ihn für dich frei, danach kannst du deine Boxer anlegen. Schreibe dazu kurz an ${SUPPORT_MAIL}.`}</p></div>
+    ${probe === 'keine' && paketUi() ? `<div class="card"><h2 style="margin-top:0">Testwoche starten</h2><p class="muted small">Du und deine Boxer trainieren sieben Tage ohne Werbung. Danach brauchst du das Paket.</p><div class="btn-row">${[3, 5, 10].map((n) => `<button class="primary" data-act="gym-week" data-n="${n}" ${gym.busy ? 'disabled' : ''}>${n} Boxer</button>`).join('')}</div></div>` : ''}
     ${guide}
     ${seats.length ? `<div class="card seats">${rows}</div>` : ''}
     ${!total && payUi() ? `<div class="card"><h2 style="margin-top:0">Paket wählen</h2>${pkgBlockHtml('gym-pkg-buy', false)}</div>` : ''}
@@ -1023,13 +1023,13 @@ function gymHtml() {
     <input id="gymSeatName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Lena" ${allowed && !full ? '' : 'disabled'}>
     <button class="primary block" style="margin-top:10px" data-act="gym-add" ${allowed && !full && !gym.busy ? '' : 'disabled'}>Boxer anlegen</button>
     ${total && full ? '<p class="muted small" style="margin-bottom:0">Alle Plätze im Paket sind vergeben. Lösche einen Boxer oder nimm ein größeres Paket.</p>' : ''}
-    ${!total && probe === 'vorbei' ? `<p class="muted small" style="margin-bottom:0">${frei ? 'Die Freischaltung ist vorbei.' : 'Die Testwoche ist vorbei.'} Für weitere Boxer brauchst du das Paket.</p>` : ''}
-    ${!total && probe === 'keine' ? '<p class="muted small" style="margin-bottom:0">Starte zuerst die Testwoche.</p>' : ''}
+    ${!total && probe === 'vorbei' ? `<p class="muted small" style="margin-bottom:0">${frei ? 'Die Freischaltung ist vorbei.' : 'Die Testwoche ist vorbei.'} ${paketUi() ? 'Für weitere Boxer brauchst du das Paket.' : `Für weitere Boxer schreibe an ${SUPPORT_MAIL}.`}</p>` : ''}
+    ${!total && probe === 'keine' ? `<p class="muted small" style="margin-bottom:0">${paketUi() ? 'Starte zuerst die Testwoche.' : 'Sobald dein Verein freigeschaltet ist, kannst du Boxer anlegen.'}</p>` : ''}
     ${!total && probe === 'laeuft' && full ? '<p class="muted small" style="margin-bottom:0">Alle Plätze im Testpaket sind vergeben.</p>' : ''}</div>
     ${account && account.isAdmin ? `<div class="card"><h2 style="margin-top:0">Test-Paket (nur für dich)</h2><p class="muted small">Ersetzt den Kauf, solange es ihn noch nicht gibt.</p><div class="btn-row">${[0, 3, 5, 10].map((n) => `<button class="ghost" data-act="gym-pkg" data-n="${n}" ${n === total ? 'aria-pressed="true"' : ''}>${n ? n + ' Boxer' : 'Kein Paket'}</button>`).join('')}</div><p class="muted small">Testwoche verschieben (nur ohne Paket). „Kein Paket“ setzt die Testwoche zurück.</p><div class="btn-row"><button class="ghost" data-act="gym-weekset" data-d="-1">Testwoche beenden</button><button class="ghost" data-act="gym-weekset" data-d="7">Neue 7 Tage</button></div></div>` : ''}`;
   }
   if (gym.access && gym.access.art === 'probe_vorbei') {
-    return `${msg}<div class="card"><div class="row between"><b>${esc(gym.access.verein)}</b><span class="chip amber">Testwoche vorbei</span></div><p class="muted small" style="margin:8px 0 0">Die Testwoche deines Vereins ist vorbei. Du trainierst jetzt mit Werbung oder Abo, bis dein Trainer das Paket gekauft hat. Dein Code bleibt gültig und dein Fortschritt bleibt.</p></div>
+    return `${msg}<div class="card"><div class="row between"><b>${esc(gym.access.verein)}</b><span class="chip amber">${paketUi() ? 'Testwoche vorbei' : 'Zugang abgelaufen'}</span></div><p class="muted small" style="margin:8px 0 0">${paketUi() ? 'Die Testwoche deines Vereins ist vorbei. Du trainierst jetzt mit Werbung oder Abo, bis dein Trainer das Paket gekauft hat.' : 'Der Zugang deines Vereins ist abgelaufen. Du trainierst kostenlos weiter.'} Dein Code bleibt gültig und dein Fortschritt bleibt.</p></div>
     <div class="card"><h2 style="margin-top:0">Verein verlassen</h2><p class="muted small">Dein Trainer sieht dich danach nicht mehr. Dein Konto und dein Fortschritt bleiben. Du kannst später einen neuen Code einlösen.</p><button class="ghost block" data-act="gym-leave" ${gym.busy ? 'disabled' : ''}>Verein verlassen</button></div>`;
   }
   if (gym.access) {
@@ -1042,7 +1042,7 @@ function gymHtml() {
   <input id="gymCode" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
   <button class="main block" style="margin-top:10px" data-act="gym-redeem" ${gym.busy ? 'disabled' : ''}>Code einlösen</button></div>
   <div class="card"><h2 style="margin-top:0">Ich bin Trainer</h2>
-  <p class="muted small">Lege deinen Verein an und gib deinen Boxern je einen eigenen Code. Pakete gibt es für 3, 5 oder 10 Boxer.</p>
+  <p class="muted small">Lege deinen Verein an und gib deinen Boxern je einen eigenen Code. ${paketUi() ? 'Pakete gibt es für 3, 5 oder 10 Boxer.' : 'Wir schalten deinen Verein nach dem Anlegen für dich frei.'}</p>
   ${
     payUi() && !(vorschau() && !testPay())
       ? pkgBlockHtml('gym-create-pkg', true)
@@ -1288,6 +1288,9 @@ const PAYWALL_FUER_ALLE = false;
 // die Produkte in App Store Connect angelegt sind, die Datenbank (docs/DB-KAUF.sql) und die Edge Function kauf-pruefen veröffentlicht sind.
 // Dann auch PAYWALL_FUER_ALLE auf true. Die Web-Version bleibt unverändert (dort gibt es keinen echten Kauf).
 const KAUF_AKTIV = false;
+// Version 1.1 hat keinen Kauf: Texte zu Paket, Preis und Testwoche sind dann aus, die Vereine schaltet der Betreiber frei (Entscheidung 30.11.2026). Mit KAUF_AKTIV = true (1.2) sind sie wieder da.
+const paketUi = () => KAUF_AKTIV;
+const SUPPORT_MAIL = 'support@nonstop-boxing.de';
 const IAP_ID = { monat: 'de.ozcorapci.nonstopboxing.abo.monat', jahr: 'de.ozcorapci.nonstopboxing.abo.jahr' };
 const IAP_VEREIN = { 3: 'de.ozcorapci.nonstopboxing.verein3', 5: 'de.ozcorapci.nonstopboxing.verein5', 10: 'de.ozcorapci.nonstopboxing.verein10' }; // Jahresabo, eigene Abo-Gruppe „Vereinspaket“
 const iap = () => (KAUF_AKTIV ? nativePlugin('NativePurchases') : null);
@@ -1305,13 +1308,13 @@ let adChoiceId = ''; // Einheit, für die „Weiter mit Werbung“ gewählt wurd
 // („noch nicht freigeschaltet“), gespielte Käufe gibt es nur für Testkonten.
 const vorschau = () => !isNativeApp() && Boolean(account && (account.isAdmin || account.isTester));
 const testPay = () => Boolean(account && account.isTester && !account.isAdmin); // nur Testkonten (z. B. das Vereinskonto des Betreibers, siehe docs/DB-VEREINSKONTEN.sql); der Admin sieht wie jede Privatperson die Vorschau
-const payUi = () => Boolean(account && (testPay() || (PAYWALL_FUER_ALLE && isNativeApp()) || vorschau()));
+const payUi = () => Boolean(KAUF_AKTIV && account && (testPay() || (PAYWALL_FUER_ALLE && isNativeApp()) || vorschau()));
 const kaufHint = () => (isNativeApp() ? '' : testPay() ? '<p class="testhint">Zum Testen in der Web-Version: der Kauf wird nur gespielt.</p>' : '<div class="notice" style="margin-top:10px"><b>Vorschau:</b> Bezahlen ist noch nicht freigeschaltet. Du nutzt alles vorerst kostenlos.</div>');
 const kaufVorschauAlert = () => alert('Bezahlen ist noch nicht freigeschaltet. Das ist eine Vorschau, du trainierst vorerst kostenlos weiter.');
 // Werbefrei: Abo, Boxer mit Vereinsplatz, Trainer (Admin nicht, damit man den Ablauf testen kann)
 const werbefrei = () => Boolean(abo.aktiv || (clubInfo.access && clubInfo.access.art === 'verein') || (clubInfo.trainer && (clubInfo.seatsTotal > 0 || clubInfo.probe === 'laeuft') && !(account && account.isAdmin))); // access.art ist auch bei Trainern gesetzt ('trainer'), nur 'verein' ist ein Boxer mit Platz; ein Trainer ist nur mit Paket werbefrei
 const adDue = (id) => Boolean(account) && id !== 'test' && !werbefrei() && Object.keys(state.done || {}).length >= 1 && (!payUi() || adChoiceId === id);
-const adPlaceholderOn = () => !nativePlugin('AdMob') && Boolean(account && (testPay() || vorschau()));
+const adPlaceholderOn = () => AD_ENABLED && !nativePlugin('AdMob') && Boolean(account && (testPay() || vorschau())); // ohne Werbung (1.1) auch kein Platzhalter
 async function loadAbo() {
   if (!account) return;
   pushResync();
@@ -2723,13 +2726,13 @@ function clubHomeHtml() {
     if (!t && clubInfo.probe === 'laeuft') {
       const left = clubInfo.frei ? `Freigeschaltet bis ${new Date(clubInfo.testBis).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}.` : `Testwoche: ${testDaysText(clubInfo.testBis)}.`;
       head = c ? (clubInfo.seatsRedeemed ? left : 'Nächster Schritt: Codes weitergeben') : 'Nächster Schritt: Boxer anlegen';
-      sub = c ? (clubInfo.seatsRedeemed ? 'Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo.' : `${left} Noch hat niemand seinen Code eingelöst.`) : `${left} Lege deinen ersten Boxer an und schicke ihm den Code.`;
+      sub = c ? (clubInfo.seatsRedeemed ? (paketUi() ? 'Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo.' : 'Danach trainiert ihr kostenlos weiter.') : `${left} Noch hat niemand seinen Code eingelöst.`) : `${left} Lege deinen ersten Boxer an und schicke ihm den Code.`;
     } else if (!t && clubInfo.probe === 'vorbei') {
-      head = clubInfo.frei ? 'Freischaltung vorbei' : 'Testwoche vorbei';
-      sub = 'Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung. Die Codes bleiben gültig.';
+      head = clubInfo.frei ? 'Freischaltung vorbei' : paketUi() ? 'Testwoche vorbei' : 'Zugang abgelaufen';
+      sub = paketUi() ? 'Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung. Die Codes bleiben gültig.' : `Du und deine Boxer trainieren kostenlos weiter, die Codes bleiben gültig. Für eine Verlängerung: ${SUPPORT_MAIL}.`;
     } else if (!t) {
-      head = 'Testwoche starten';
-      sub = 'Wähle ein Paket und teste es sieben Tage ohne Bezahlung.';
+      head = paketUi() ? 'Testwoche starten' : 'Noch nicht freigeschaltet';
+      sub = paketUi() ? 'Wähle ein Paket und teste es sieben Tage ohne Bezahlung.' : `Schreibe an ${SUPPORT_MAIL}, dann schalten wir deinen Verein frei.`;
     } else if (!c) {
       head = 'Nächster Schritt: Boxer anlegen';
       sub = `0 von ${t} Boxern angelegt. Lege den ersten Boxer an und schicke ihm den Code.`;
@@ -2740,7 +2743,7 @@ function clubHomeHtml() {
     return `<a class="card link accent row" href="#/verein"><span class="grow"><span class="kicker">Dein Verein</span><br><b>${head}</b><br><span class="muted small">${sub}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
   }
   if (!clubInfo.loaded) return '';
-  if (clubInfo.access && clubInfo.access.art === 'probe_vorbei') return `<a class="card link row" href="#/verein"><span class="grow"><span class="chip amber">Testwoche vorbei</span> <b>${esc(clubInfo.access.verein)}</b><br><span class="muted small">Du trainierst jetzt mit Werbung oder Abo, bis dein Trainer das Paket gekauft hat.</span></span><span class="chev" aria-hidden="true">›</span></a>`;
+  if (clubInfo.access && clubInfo.access.art === 'probe_vorbei') return `<a class="card link row" href="#/verein"><span class="grow"><span class="chip amber">${paketUi() ? 'Testwoche vorbei' : 'Zugang abgelaufen'}</span> <b>${esc(clubInfo.access.verein)}</b><br><span class="muted small">${paketUi() ? 'Du trainierst jetzt mit Werbung oder Abo, bis dein Trainer das Paket gekauft hat.' : 'Du trainierst kostenlos weiter.'}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
   if (clubInfo.access) return `<a class="card link row" href="#/verein"><span class="grow"><span class="chip ok">Dein Verein</span> <b>${esc(clubInfo.access.verein)}</b><br><span class="muted small">Du trainierst ohne Werbung.</span></span><span class="chev" aria-hidden="true">›</span></a>`;
   let hidden = false;
   try {
@@ -2847,6 +2850,13 @@ function viewPaket() {
   if (!account || !p) return '<a href="#/" class="back">← Zurück</a><h1>Testwoche starten</h1><div class="notice">Es gibt keinen offenen Vereinswunsch.</div>';
   const pk = PAKETE.find((x) => x.n === p.pkg) || PAKETE[1];
   const feat = '<ul class="feat"><li>Ein Platz mit eigenem Code für jeden Boxer</li><li>Traineransicht: Stand, Aufmerksamkeit, letzte Einheiten</li><li>Alle Boxer trainieren ohne Werbung</li><li><b>Dazu für dich:</b> Du als Trainer trainierst selbst auch ohne Werbung und ohne eigenes Abo mit</li></ul>';
+  if (!paketUi()) {
+    return `<h1>Verein anlegen</h1><p class="muted">Dein Verein „${esc(p.name)}“ wird angelegt.</p>
+  <div class="card">${feat}</div>
+  <div class="notice"><b>Wir schalten deinen Verein für dich frei.</b><br>Schreibe uns danach kurz an ${SUPPORT_MAIL}. Dann trainieren du und deine Boxer kostenlos und ohne Werbung.</div>
+  <button class="primary block" style="margin-top:6px" data-act="clubbuy-go">Verein anlegen</button>
+  <button class="ghost block" style="margin-top:14px" data-act="clubbuy-later">Später</button>`;
+  }
   return `<h1>Testwoche starten</h1><p class="muted">Dein Verein „${esc(p.name)}“ wird angelegt. Teste dein Paket eine Woche kostenlos.</p>
   <div class="card"><div class="row between"><b>Paket mit ${pk.n} Boxern und dir</b><b>${pk.preis}</b></div><span class="muted small">${pk.je} je Boxer, Jahresabo, jederzeit kündbar. Die erste Woche ist kostenlos.</span>${feat}</div>
   <div class="notice"><b>Du und deine Boxer trainieren sieben Tage ohne Werbung.</b><br>Danach brauchst du das Paket. Ohne Paket trainiert ihr mit Werbung oder Abo weiter. Der Kauf kommt mit der iPhone-App.</div>
@@ -2862,12 +2872,14 @@ async function clubBuyGo() {
     const r = await withTimeout(cloud.gymCreate(p.name), 12000);
     if (r.error) throw r.error;
     if (r.data && r.data.fehler) throw new Error(String(r.data.fehler));
-    const r2 = await withTimeout(cloud.gymTestWeek(p.pkg), 12000);
-    if (r2.error) throw r2.error;
+    if (paketUi()) {
+      const r2 = await withTimeout(cloud.gymTestWeek(p.pkg), 12000);
+      if (r2.error) throw r2.error;
+    }
     dropPendClub();
     clubInfo = { loaded: false, access: null, trainer: false };
     await loadClubInfo();
-    toast('Testwoche gestartet');
+    toast(paketUi() ? 'Testwoche gestartet' : 'Verein angelegt');
     location.hash = '#/verein';
     route();
   } catch (e) {
@@ -3738,9 +3750,9 @@ const kindSwitch = () => `<div class="kindsw" role="tablist"><button class="${au
 function clubSignupHtml() {
   const cards = PAKETE.map((x) => `<button class="pk ${x.n === authPkg ? 'sel' : ''}" data-act="auth-pkg" data-n="${x.n}"><div class="top"><b>${x.n} Boxer</b><span class="pr">${x.preis}</span></div><span class="muted small">${x.je} je Boxer im Jahr${x.tag ? ` <span class="tag">${x.tag}</span>` : ''}</span></button>`).join('');
   return `<h2 style="font-size:22px;margin:4px 0 4px">Dein Verein mit Nonstop Boxing</h2>
-    <div class="notice" style="margin:0 0 10px"><b>Die erste Woche ist kostenlos.</b><br>Du wählst dein Paket und testest es sieben Tage ohne Bezahlung. Du und deine Boxer trainieren in dieser Zeit ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter.</div>
-    <p class="muted small" style="margin:0 0 6px">Für Vereine gibt es drei Jahrespakete. Du wählst deines jetzt und startest nach der Anmeldung die Testwoche.</p>
-    <ul class="feat"><li>Ein Platz mit eigenem Code für jeden Boxer</li><li>Traineransicht: Stand, Aufmerksamkeit, letzte Einheiten</li><li>Alle Boxer trainieren ohne Werbung</li><li><b>Dazu für dich:</b> Du als Trainer trainierst selbst auch ohne Werbung und ohne eigenes Abo mit</li><li>Plätze jederzeit neu vergeben</li><li>Jahresabo, jederzeit kündbar</li></ul>${cards}`;
+    ${paketUi() ? `<div class="notice" style="margin:0 0 10px"><b>Die erste Woche ist kostenlos.</b><br>Du wählst dein Paket und testest es sieben Tage ohne Bezahlung. Du und deine Boxer trainieren in dieser Zeit ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter.</div>
+    <p class="muted small" style="margin:0 0 6px">Für Vereine gibt es drei Jahrespakete. Du wählst deines jetzt und startest nach der Anmeldung die Testwoche.</p>` : `<div class="notice" style="margin:0 0 10px"><b>Wir schalten deinen Verein für dich frei.</b><br>Lege deinen Verein an und schreibe uns danach kurz an ${SUPPORT_MAIL}. Dann trainierst du mit deinen Boxern kostenlos und ohne Werbung.</div>`}
+    <ul class="feat"><li>Ein Platz mit eigenem Code für jeden Boxer</li><li>Traineransicht: Stand, Aufmerksamkeit, letzte Einheiten</li><li>Alle Boxer trainieren ohne Werbung</li><li><b>Dazu für dich:</b> Du als Trainer trainierst selbst auch ohne Werbung und ohne eigenes Abo mit</li><li>Plätze jederzeit neu vergeben</li>${paketUi() ? '<li>Jahresabo, jederzeit kündbar</li>' : ''}</ul>${paketUi() ? cards : ''}`;
 }
 function renderAuth(view = 'login') {
   const prevEmail = document.getElementById('aEmail')?.value;
@@ -3778,7 +3790,7 @@ ${legalLinks(6)}`;
       <p class="muted small" style="margin:10px 0 0">Du meldest dich immer mit einem Code per E-Mail an, ein Passwort gibt es nicht.</p>
       <label class="chk"><input id="aConsent" type="checkbox"><span>Ich habe die <a href="#" data-act="auth-view" data-v="privacy">Datenschutzerklärung</a> gelesen und willige in die Verarbeitung meiner Daten (E-Mail, Geburtsjahr, Trainingsdaten) zur Sicherung meines Fortschritts ein.</span></label>
       <button class="primary block" style="margin-top:14px" data-act="auth-register">Code senden</button>
-      ${isClub ? `<p class="muted small center" style="margin-top:10px">Danach: Code eingeben, die Testwoche mit dem Paket für ${authPkg} Boxer starten (danach ${(PAKETE.find((x) => x.n === authPkg) || PAKETE[1]).preis} im Jahr), dann legst du deine Boxer an und gibst ihnen ihre Codes.</p>` : ''}${legalLinks()}`;
+      ${isClub ? `<p class="muted small center" style="margin-top:10px">${paketUi() ? `Danach: Code eingeben, die Testwoche mit dem Paket für ${authPkg} Boxer starten (danach ${(PAKETE.find((x) => x.n === authPkg) || PAKETE[1]).preis} im Jahr), dann legst du deine Boxer an und gibst ihnen ihre Codes.` : 'Danach: Code eingeben und deinen Verein anlegen. Wir schalten ihn frei, dann legst du deine Boxer an und gibst ihnen ihre Codes.'}</p>` : ''}${legalLinks()}`;
   } else if (view === 'confirm') {
     body = `${authBrand()}<h1 style="font-size:28px">Code eingeben</h1><p>${authPrev === 'register' ? `Wir haben einen Code an <b>${em}</b> geschickt.` : `Wir haben einen Code an <b>${em}</b> geschickt.`} Gib ihn hier ein, dann bist du angemeldet.</p>${authMessage()}
       <label for="aCode">Code aus der E-Mail</label><input id="aCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*">
@@ -4650,7 +4662,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 168;
+const APP_BUILD = 169;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
