@@ -4650,14 +4650,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 167;
+const APP_BUILD = 168;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
-    'Ohne Werbung: Das erste Training ist gratis. Danach trainierst du mit Werbung oder wählst ein Abo ohne Werbung (Monat 1,99 €, Jahr 14,99 €).',
-    'Vereine: Trainer legen Plätze für ihre Boxer an, jeder Boxer bekommt einen eigenen Code. Das Paket (3, 5 oder 10 Boxer) testest du eine Woche kostenlos und siehst, wer trainiert hat.',
+    'Vereine: Trainer legen Plätze für ihre Boxer an, jeder Boxer bekommt einen eigenen Code, und der Trainer sieht, wer trainiert hat.',
     'Plan: Die Belastung jeder Woche hat eine Farbe, erledigte Wochen sind grün. Den Plan gibt es mit Kampftermin und Fitness-Test.',
     'Erinnerungen: Die App erinnert dich zur Trainingszeit und meldet sich, wenn du ein paar Tage nicht da warst.',
     'Profil: Oben rechts findest du dein Konto, deine Einstellungen und deinen Verein.',
