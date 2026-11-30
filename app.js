@@ -1641,6 +1641,29 @@ function notFound() {
 
 /* ---------------- Router ---------------- */
 let cleanup = null;
+/* ---------------- Web-Version gesperrt (Entscheidung des Betreibers, 30.11.2026) ---------------- */
+// Wer sich in der Web-Version anmeldet, wird in den App Store geschickt. Ausgenommen sind Admin und Testkonten (dort stehen der Betreiber und das Vereinskonto,
+// siehe docs/DB-VEREINSKONTEN.sql). Die Store-App ist nicht betroffen. Keine E-Mail-Adressen im Code: Die Datenbank entscheidet.
+const WEBFREI_KEY = 'nb.webfrei'; // merkt sich nur die Konto-Kennung, damit Admin und Testkonten beim Start nicht warten
+const webFreiMerk = (id) => { try { return localStorage.getItem(WEBFREI_KEY) === id; } catch { return false; } };
+function webGate() {
+  if (isNativeApp() || !account) return '';
+  if (account.webChecked) return account.webFrei ? '' : 'sperre';
+  return webFreiMerk(account.id) ? '' : 'pruefen';
+}
+function showWebGate(kind) {
+  document.getElementById('onboard')?.remove();
+  document.body.classList.add('webgate');
+  setChrome('idle');
+  $app.innerHTML = kind === 'pruefen'
+    ? '<p class="muted center" style="margin-top:40vh">Wird geprüft …</p>'
+    : `<h1>Jetzt als App</h1><div class="card"><p style="margin-top:0">Nonstop Boxing gibt es jetzt als App für das iPhone. Lade sie im App Store und melde dich dort mit derselben E-Mail-Adresse an, dann ist dein Stand wieder da.</p>
+    <a class="btn primary block" style="display:block;text-align:center" href="${STORE_URL}" target="_blank" rel="noopener">Im App Store laden</a>
+    <p class="muted small" style="margin-bottom:0">Du hast ein Android-Handy? Für Android folgt die App später.</p></div>
+    <button class="ghost block" data-act="logout">Abmelden</button>
+    <p class="muted small center" style="margin-top:18px"><a href="#/impressum">Impressum</a> · <a href="#/datenschutz">Datenschutz</a></p>`;
+  window.scrollTo(0, 0);
+}
 function route() {
   if (enforceProfile()) save();
   closeModalCal();
@@ -1652,6 +1675,9 @@ function route() {
   setChrome('idle');
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const [view, arg] = parts;
+  document.body.classList.remove('webgate');
+  const gate = webGate();
+  if (gate && view !== 'impressum' && view !== 'datenschutz') { showWebGate(gate); return; }
   if (view !== 'admin') {
     adminData = null; // Nutzerdaten nicht im Speicher behalten, wenn man die Admin-Ansicht verlässt
     adminState = 'idle';
@@ -3550,6 +3576,18 @@ async function startSession(user, quick = false) {
     account.isTester = v;
     if (v && ['#/profile', '#/verein', '#/paket'].includes(location.hash) && !document.querySelector('.timer')) route();
   });
+  Promise.all([cloud.isAdmin(), cloud.isTestAccount()]).then(([a, t]) => {
+    if (!account || !navigator.onLine) return; // ohne Netz bleibt der gemerkte Stand
+    account.webFrei = Boolean(a || t);
+    account.webChecked = true;
+    try {
+      if (account.webFrei) localStorage.setItem(WEBFREI_KEY, account.id);
+      else if (localStorage.getItem(WEBFREI_KEY) === account.id) localStorage.removeItem(WEBFREI_KEY);
+    } catch {
+      /* ohne Speicher wird beim nächsten Start neu geprüft */
+    }
+    if (!isNativeApp() && !document.querySelector('.timer')) route();
+  });
   const pendClub = readPendClub() || adoptMetaClub(user);
   if (pendClub) setTimeout(() => openClubSignup(), 800); // Verein: keine Einrichtung für Privatpersonen, sondern gleich das Paket bestätigen
   if (!account.birthYear) setTimeout(retryBirthYear, 8000);
@@ -4612,7 +4650,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 164;
+const APP_BUILD = 165;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
