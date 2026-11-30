@@ -1,3 +1,6 @@
 node_modules/
 www/
 build/
+
+# Lokale Ablage (Videos, Audio, Originale): bleibt auf dem Mac, geht nie zu GitHub
+/ablage/
