@@ -1,5 +1,5 @@
 -- Freischaltung für ausgewählte Vereine (30.11.2026, Wunsch des Betreibers).
--- STATUS: NICHT ausgeführt. Läuft erst nach dem ausdrücklichen "Ja, ausführen" des Betreibers.
+-- STATUS: ausgeführt in Supabase (last-round) am 30.11.2026, nach dem "Ja, ausführen" des Betreibers. Spalte, drei Funktionen und gym_laden() geprüft.
 --
 -- Regel: Der Admin schaltet einen Verein frei. Der Trainer und 3 Boxer trainieren dann ohne Werbung und ohne Bezahlen,
 -- so lange, wie der Admin es bestimmt (Datum). Die Freischaltung ersetzt für diesen Verein die Standard-Testwoche.
