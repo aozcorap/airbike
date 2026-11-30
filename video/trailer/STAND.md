@@ -28,8 +28,8 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 
 **Boxer-Trailer**
 1. Schnitt: Herzschlag lauter (CapCut). Deutsche Dubbing-Version aus Higgsfield übernehmen (Lippen und Wortwahl prüfen, Stimme erfassen). Zeiten an das Video anpassen.
-2. Abzeichen als Elemente `badge_appstore_v1` und `badge_googleplay_v1` anlegen. Das App-Store-Abzeichen vorher zuschneiden. Sprache (deutsch oder englisch) entscheiden.
-3. Abspann-Clip (5 s oder Teil des Videos) bauen, Layout nach `abspann-vorschau.png`.
+2. **Abzeichen (30.11., entschieden):** Die Abzeichen entstehen nicht in Higgsfield, sondern werden im Schnitt als Bild auf die Endkarte gelegt (ab 25,6 s, unter „Download Now“, Ton unverändert). Dateien: `abzeichen/app-store-deutsch.png`, `abzeichen/google-play-deutsch.png` (Original: `abzeichen-original.jpg`). Entwürfe `Trailer_Englisch_Entwurf_mit_Abzeichen.mp4` und `Trailer_Deutsch_Entwurf_mit_Abzeichen.mp4` im Download-Ordner des Betreibers, vom Betreiber abgenommen. Offen: Auf der Endkarte des deutschen Videos steht noch englischer Text („Endurance until the last round.“, „Download Now“). Abzeichen erst veröffentlichen, wenn die App in DE/AT erhältlich ist (Google Play geparkt).
+3. Abspann-Clip: nicht mehr nötig, die Endkarte kommt aus Higgsfield.
 4. Musik-Prüfung und Lizenz, Untertitel, Export.
 
 **Trainer-Trailer**
