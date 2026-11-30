@@ -63,6 +63,10 @@ export const gymRedeem = (code) => client.rpc('gym_code_einloesen', { p_code: co
 // Nur für Admins (die Datenbank prüft das): alle Vereine und der Stand der Boxer eines Vereins (siehe docs/DB-ADMIN-VEREINE.sql)
 export const adminClubs = () => client.rpc('admin_vereine');
 export const adminClubOverview = (id) => client.rpc('admin_verein_uebersicht', { p_gym: id });
+// Freischaltung eines Vereins (nur Admin, siehe docs/DB-FREISCHALTUNG.sql): Stand, bis zu einem Zeitpunkt freischalten (Trainer und 3 Boxer ohne Werbung), beenden
+export const adminClubFree = (id) => client.rpc('admin_verein_frei_status', { p_gym: id });
+export const adminClubFreeSet = (id, bis) => client.rpc('admin_verein_freischalten', { p_gym: id, p_bis: bis });
+export const adminClubFreeEnd = (id) => client.rpc('admin_verein_frei_beenden', { p_gym: id });
 // Abo „Ohne Werbung“ (siehe docs/DB-ABO.sql). Testkauf nur für Admins, bis es den In-App-Kauf gibt.
 export const aboStatus = () => client.rpc('abo_status');
 export const aboTestBuy = (art) => client.rpc('abo_test_kaufen', { p_art: art });

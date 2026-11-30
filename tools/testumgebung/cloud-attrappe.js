@@ -5,6 +5,7 @@
 //   admin: true        → Konto ist Admin
 //   tester: true       → Konto ist Testkonto (gespielter Kauf)
 //   abo: true          → „Ohne Werbung“-Abo ist aktiv
+//   trFrei: true       → (mit club: 'trainer') der Verein ist vom Admin freigeschaltet; testBis: ISO-Datum des Endes
 //   club: 'trainer'    → Konto ist Trainer eines Vereins „Testverein“ (ohne Paket); probe: 'laeuft' | 'keine' | 'vorbei'
 // Zähler zum Prüfen: window.__buyCalls (Testkäufe), window.__gymCreate (Verein angelegt), window.__push (Push-Aufrufe, anmErr: true lässt die Anmeldung scheitern).
 // Hilfe: boxer: true zeigt drei Beispiel-Boxer in der Trainer-Ansicht (Deine Boxer) und Beispieldaten zum Fortschritt (Profil).
@@ -30,7 +31,7 @@ export const adminOverview = () => ok([]);
 export const adminDeleteUser = () => ok();
 // Beispiel-Boxer (fiktiv) nur mit Schalter boxer: true, für Screenshots der Trainer-Ansicht
 const BEISPIEL = [{ name:'Max Muster', code:'MAX-7K2Q', belegt:true }, { name:'Lena Beispiel', code:'LENA-4PXR', belegt:false }, { name:'Jonas Probe', code:'JONAS-9TMW', belegt:true }];
-const TR = () => ({ name:'Testverein', plaetze_gesamt:(cfg().boxer?3:0), plaetze_erlaubt:3, probe:(cfg().probe||'laeuft'), plaetze:(cfg().boxer?BEISPIEL:[]), trainer:true, ist_trainer:true, rolle:'trainer', verein:true, id:'00000000-0000-0000-0000-000000000001', gym_id:'00000000-0000-0000-0000-000000000001' });
+const TR = () => ({ name:'Testverein', plaetze_gesamt:(cfg().boxer?3:0), plaetze_erlaubt:3, probe:(cfg().probe||'laeuft'), test_bis:(cfg().testBis||null), frei:!!cfg().trFrei, plaetze:(cfg().boxer?BEISPIEL:[]), trainer:true, ist_trainer:true, rolle:'trainer', verein:true, id:'00000000-0000-0000-0000-000000000001', gym_id:'00000000-0000-0000-0000-000000000001' });
 window.__gymCreate = 0;
 export const gymLoad = () => ok(cfg().club==='trainer' ? TR() : null);
 export const gymCreate = () => { window.__gymCreate++; return ok(); };
@@ -39,6 +40,12 @@ export const gymDeleteSeat = () => ok();
 export const gymRedeem = () => ok();
 export const adminClubs = () => ok([]);
 export const adminClubOverview = () => ok();
+// Freischaltung (Admin): Stand liegt in stub.cfg.frei; Schalter frei: {aktiv, bis} lässt auch die Trainer-Ansicht „freigeschaltet“ zeigen
+const FREI0 = { name: 'Boxring Wetterau', paket: 0, frei: false, bis: null, aktiv: false, testwoche: false, plaetze_angelegt: 1 };
+const freiSave = (f) => { const c = cfg(); c.frei = f; localStorage.setItem('stub.cfg', JSON.stringify(c)); return ok(f); };
+export const adminClubFree = () => ok({ ...FREI0, ...(cfg().frei || {}) });
+export const adminClubFreeSet = (id, bis) => (window.__rpc.push(['frei-set', bis]), freiSave({ ...FREI0, frei: true, bis, aktiv: true }));
+export const adminClubFreeEnd = () => (window.__rpc.push(['frei-end']), freiSave({ ...FREI0, frei: true, bis: new Date(Date.now() - 1000).toISOString(), aktiv: false }));
 export const aboStatus = () => ok(cfg().abo ? { aktiv: true, art: 'jahr', bis: '2027-11-27T00:00:00Z' } : { aktiv: false });
 export const aboTestBuy = (art) => { window.__buyCalls++; return ok(); };
 export const aboApple = () => ok();

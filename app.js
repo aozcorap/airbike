@@ -857,10 +857,78 @@ function viewAdmin() {
 // Vereinsprofil eines Vereins, nur lesend (Admin)
 function viewClub(id) {
   if (!account || !account.isAdmin) return '<a href="#/profile" class="back">← Profil</a><h1>Vereinsprofil</h1><div class="notice">Kein Zugriff. Diese Ansicht ist nur für Admins.</div>';
-  return `<a href="#/admin" class="back">← Admin</a><h1>Vereinsprofil</h1><p class="muted small" style="margin-top:-4px">Nur lesend, so sieht der Trainer seine Boxer.</p><div id="trBody">${trainerHtml()}</div>`;
+  return `<a href="#/admin" class="back">← Admin</a><h1>Vereinsprofil</h1><p class="muted small" style="margin-top:-4px">Nur lesend, so sieht der Trainer seine Boxer.</p><div id="frBody">${freiHtml()}</div><div id="trBody">${trainerHtml()}</div>`;
+}
+/* ---------------- Freischaltung eines Vereins (nur Admin, docs/DB-FREISCHALTUNG.sql) ---------------- */
+// Der Admin schaltet einen Verein bis zu einem Datum frei: Trainer und 3 Boxer trainieren ohne Werbung und ohne Bezahlen. Ersetzt für diesen Verein die Standard-Testwoche.
+let fr = { id: '', state: 'idle', data: null, date: '', busy: false, msg: '' };
+const frDate = (ms) => new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const frEnd = (days) => { const d = new Date(Date.now() + days * DAY); d.setHours(23, 59, 0, 0); return d; }; // Ende des Tages
+function frParse(txt) {
+  const m = /^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*$/.exec(String(txt || ''));
+  if (!m) return null;
+  const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59, 0);
+  return d.getDate() === Number(m[1]) ? d : null; // fängt unmögliche Tage wie 31.02. ab
+}
+function freiHtml() {
+  const head = '<div class="card"><h2 style="margin-top:0">Freischaltung (nur für dich)</h2>';
+  if (fr.state === 'loading' || fr.state === 'idle') return `${head}<p class="muted small" style="margin:0">Wird geladen …</p></div>`;
+  const d = fr.data;
+  if (fr.state === 'error' || !d) return `${head}<p class="muted small" style="margin:0">Der Stand konnte nicht geladen werden. Prüfe deine Verbindung.</p></div>`;
+  const msg = fr.msg ? `<div class="notice" style="margin-bottom:10px">${esc(fr.msg)}</div>` : '';
+  if (Number(d.paket) > 0) return `${head}<p class="muted small" style="margin:0">Dieser Verein hat ein Paket mit ${Number(d.paket)} Boxern. Eine Freischaltung ist nicht nötig.</p></div>`;
+  const bis = d.bis ? new Date(d.bis).getTime() : 0;
+  const dis = fr.busy ? 'disabled' : '';
+  const dateRow = (label) => `<label for="frDate" class="small" style="margin:12px 0 4px">${label}</label><input id="frDate" type="text" inputmode="numeric" autocomplete="off" placeholder="TT.MM.JJJJ" value="${esc(fr.date)}">`;
+  if (d.aktiv) {
+    return `${head}${msg}<p class="muted small">Dieser Verein ist <b>freigeschaltet bis ${frDate(bis)}</b> (${testDaysText(bis)}). Der Trainer und 3 Boxer trainieren ohne Werbung und ohne Geld.</p>
+    <div class="btn-row"><button class="ghost" data-act="frei-add" data-d="7" ${dis}>+ 7 Tage</button><button class="ghost" data-act="frei-add" data-d="30" ${dis}>+ 30 Tage</button><button class="ghost" data-act="frei-end" ${dis}>Beenden</button></div>
+    ${dateRow('Anderes Datum')}<button class="primary block" style="margin-top:10px" data-act="frei-date" ${dis}>Datum übernehmen</button></div>`;
+  }
+  const state = d.frei ? `Die Freischaltung ist <b>abgelaufen</b> (${frDate(bis)}).` : d.testwoche ? 'Dieser Verein ist <b>nicht freigeschaltet</b>. Er hat seine Testwoche schon gestartet. Die Freischaltung ersetzt sie.' : 'Dieser Verein ist <b>nicht freigeschaltet</b>. Er hat die normale Testwoche mit dem Paket seiner Wahl.';
+  return `${head}${msg}<p class="muted small">${state}</p>
+  <p class="muted small" style="margin-bottom:4px">Freischalten: Trainer und 3 Boxer, ohne Werbung und ohne Geld, für</p>
+  <div class="btn-row">${[7, 14, 30, 90].map((n) => `<button class="ghost" data-act="frei-pick" data-d="${n}" ${dis}>${n} Tage</button>`).join('')}</div>
+  ${dateRow('Oder bis zum Datum')}<button class="primary block" style="margin-top:10px" data-act="frei-date" ${dis}>Freischalten</button></div>`;
+}
+function frRender() {
+  if (!location.hash.startsWith('#/club/')) return;
+  const el = document.getElementById('frBody');
+  if (el) el.innerHTML = freiHtml();
+}
+async function loadFrei(id) {
+  if (!account || !account.isAdmin || !/^[0-9a-f-]{36}$/i.test(String(id || ''))) return;
+  if (fr.id !== id) fr = { id, state: 'loading', data: null, date: '', busy: false, msg: '' };
+  try {
+    const { data, error } = await withTimeout(cloud.adminClubFree(id), 12000);
+    if (error) throw error;
+    fr.data = data || null;
+    fr.state = 'ok';
+    if (!fr.date) fr.date = frDate(frEnd(14).getTime());
+  } catch {
+    fr.state = 'error';
+  }
+  frRender();
+}
+async function freiDo(bisDate) { // bisDate: Date oder null (null = beenden)
+  if (fr.busy || !fr.id) return;
+  if (bisDate && (bisDate.getTime() <= Date.now() || bisDate.getTime() > Date.now() + 730 * DAY)) { fr.msg = 'Bitte ein Datum in der Zukunft wählen, höchstens zwei Jahre voraus.'; frRender(); return; }
+  fr.busy = true;
+  fr.msg = '';
+  frRender();
+  try {
+    const { data, error } = await withTimeout(bisDate ? cloud.adminClubFreeSet(fr.id, bisDate.toISOString()) : cloud.adminClubFreeEnd(fr.id), 12000);
+    if (error) fr.msg = gymErr(error);
+    else { fr.data = data || fr.data; toast(bisDate ? `Freigeschaltet bis ${frDate(bisDate.getTime())}` : 'Freischaltung beendet'); }
+  } catch {
+    fr.msg = gymErr(null);
+  }
+  fr.busy = false;
+  frRender();
 }
 async function loadClubView(id) {
   if (!account || !account.isAdmin || !/^[0-9a-f-]{36}$/i.test(String(id || ''))) return;
+  loadFrei(id);
   if (!tr.data) tr.state = 'loading';
   try {
     const { data, error } = await withTimeout(cloud.adminClubOverview(id), 12000);
@@ -930,6 +998,8 @@ function gymHtml() {
     const testMs = d.test_bis ? new Date(d.test_bis).getTime() : 0;
     const tplaetze = Number(d.test_plaetze) || 0;
     const full = seats.length >= allowed;
+    const frei = Boolean(d.frei); // vom Admin freigeschaltet (docs/DB-FREISCHALTUNG.sql): statt der Standard-Testwoche
+    const freiTxt = testMs ? new Date(testMs).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
     const rows = seats
       .map(
         (s) => `<div class="seat"><div class="seathead"><b>${esc(s.name)}</b><span class="chip ${s.belegt ? 'ok' : ''}">${s.belegt ? 'Eingelöst' : 'Noch nicht eingelöst'}</span></div><div class="coderow"><span class="code">${esc(s.code)}</span><button class="copybtn" data-act="gym-copy" data-code="${esc(s.code)}" aria-label="Code von ${esc(s.name)} kopieren"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 5.5v-.3A1.7 1.7 0 0 0 13.8 3.5H6.2A1.7 1.7 0 0 0 4.5 5.2v9.6a1.7 1.7 0 0 0 1.7 1.7h.3"/></svg></button><button class="ghost seat-del" data-act="gym-del" data-id="${esc(s.id)}" data-name="${esc(s.name)}" aria-label="${esc(s.name)} löschen">Löschen</button></div>${s.belegt ? '' : `<button class="ghost block" style="margin-top:8px" data-act="gym-invite" data-code="${esc(s.code)}" data-name="${esc(s.name)}">Einladung kopieren</button>`}</div>`,
@@ -941,8 +1011,8 @@ function gymHtml() {
       allowed && !redeemed
         ? `<div class="card"><h2 style="margin-top:0;font-size:20px">So geht es weiter</h2><ul class="fsteps">${step(false, 'Boxer anlegen', 'Schreibe den Namen und tippe auf „Boxer anlegen“.')}${step(false, 'Einladung schicken', 'Tippe neben dem Namen auf „Einladung kopieren“ und schicke den Text an den Boxer.')}${step(false, 'Boxer löst den Code ein', 'Er meldet sich als Privatperson an und trägt den Code ein. Dann siehst du seinen Stand.')}</ul></div>`
         : '';
-    return `${msg}<div class="card"><div class="row between"><b>${esc(d.name)}</b><span class="chip ${total || probe === 'laeuft' ? 'ok' : 'amber'}">${total ? `Paket: ${total} Boxer` : probe === 'laeuft' ? `Testwoche: ${testDaysText(testMs)}` : probe === 'vorbei' ? 'Testwoche vorbei' : 'Noch kein Paket'}</span></div>
-    <p class="muted small" style="margin:8px 0 0">${total ? `${seats.length} von ${total} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren ohne Werbung.${gym.paket && gym.paket.quelle === 'apple' && gym.paket.bis ? ` Dein Paket gilt bis ${esc(new Date(gym.paket.bis).toLocaleDateString('de-DE'))}.` : ''}` : probe === 'laeuft' ? `${seats.length} von ${tplaetze} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren in der Testwoche ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter. Die Codes bleiben gültig.` : probe === 'vorbei' ? 'Die Testwoche ist vorbei. Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung, auch mit den bisherigen Codes. Bis dahin trainiert ihr mit Werbung oder Abo. Der Kauf der Pakete kommt mit der iPhone-App.' : 'Du hast noch keine Testwoche gestartet. Wähle ein Paket und teste es sieben Tage ohne Bezahlung.'}</p></div>
+    return `${msg}<div class="card"><div class="row between"><b>${esc(d.name)}</b><span class="chip ${total || probe === 'laeuft' ? 'ok' : 'amber'}">${total ? `Paket: ${total} Boxer` : probe === 'laeuft' ? (frei ? `Freigeschaltet bis ${freiTxt.slice(0, 6)}` : `Testwoche: ${testDaysText(testMs)}`) : probe === 'vorbei' ? (frei ? 'Freischaltung vorbei' : 'Testwoche vorbei') : 'Noch kein Paket'}</span></div>
+    <p class="muted small" style="margin:8px 0 0">${total ? `${seats.length} von ${total} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren ohne Werbung.${gym.paket && gym.paket.quelle === 'apple' && gym.paket.bis ? ` Dein Paket gilt bis ${esc(new Date(gym.paket.bis).toLocaleDateString('de-DE'))}.` : ''}` : probe === 'laeuft' ? `${seats.length} von ${tplaetze} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. ${frei ? `Du und deine Boxer trainieren bis zum ${freiTxt} ohne Werbung und ohne Bezahlen. Danach brauchst du ein Paket, sonst trainiert ihr mit Werbung oder Abo weiter.` : 'Du und deine Boxer trainieren in der Testwoche ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter.'} Die Codes bleiben gültig.` : probe === 'vorbei' ? `${frei ? 'Die Freischaltung ist vorbei.' : 'Die Testwoche ist vorbei.'} Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung, auch mit den bisherigen Codes. Bis dahin trainiert ihr mit Werbung oder Abo. Der Kauf der Pakete kommt mit der iPhone-App.` : 'Du hast noch keine Testwoche gestartet. Wähle ein Paket und teste es sieben Tage ohne Bezahlung.'}</p></div>
     ${probe === 'keine' ? `<div class="card"><h2 style="margin-top:0">Testwoche starten</h2><p class="muted small">Du und deine Boxer trainieren sieben Tage ohne Werbung. Danach brauchst du das Paket.</p><div class="btn-row">${[3, 5, 10].map((n) => `<button class="primary" data-act="gym-week" data-n="${n}" ${gym.busy ? 'disabled' : ''}>${n} Boxer</button>`).join('')}</div></div>` : ''}
     ${guide}
     ${seats.length ? `<div class="card seats">${rows}</div>` : ''}
@@ -953,7 +1023,7 @@ function gymHtml() {
     <input id="gymSeatName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Lena" ${allowed && !full ? '' : 'disabled'}>
     <button class="primary block" style="margin-top:10px" data-act="gym-add" ${allowed && !full && !gym.busy ? '' : 'disabled'}>Boxer anlegen</button>
     ${total && full ? '<p class="muted small" style="margin-bottom:0">Alle Plätze im Paket sind vergeben. Lösche einen Boxer oder nimm ein größeres Paket.</p>' : ''}
-    ${!total && probe === 'vorbei' ? '<p class="muted small" style="margin-bottom:0">Die Testwoche ist vorbei. Für weitere Boxer brauchst du das Paket.</p>' : ''}
+    ${!total && probe === 'vorbei' ? `<p class="muted small" style="margin-bottom:0">${frei ? 'Die Freischaltung ist vorbei.' : 'Die Testwoche ist vorbei.'} Für weitere Boxer brauchst du das Paket.</p>` : ''}
     ${!total && probe === 'keine' ? '<p class="muted small" style="margin-bottom:0">Starte zuerst die Testwoche.</p>' : ''}
     ${!total && probe === 'laeuft' && full ? '<p class="muted small" style="margin-bottom:0">Alle Plätze im Testpaket sind vergeben.</p>' : ''}</div>
     ${account && account.isAdmin ? `<div class="card"><h2 style="margin-top:0">Test-Paket (nur für dich)</h2><p class="muted small">Ersetzt den Kauf, solange es ihn noch nicht gibt.</p><div class="btn-row">${[0, 3, 5, 10].map((n) => `<button class="ghost" data-act="gym-pkg" data-n="${n}" ${n === total ? 'aria-pressed="true"' : ''}>${n ? n + ' Boxer' : 'Kein Paket'}</button>`).join('')}</div><p class="muted small">Testwoche verschieben (nur ohne Paket). „Kein Paket“ setzt die Testwoche zurück.</p><div class="btn-row"><button class="ghost" data-act="gym-weekset" data-d="-1">Testwoche beenden</button><button class="ghost" data-act="gym-weekset" data-d="7">Neue 7 Tage</button></div></div>` : ''}`;
@@ -2589,6 +2659,7 @@ const clubSeats = (d) => ({
   seatsRedeemed: d && Array.isArray(d.plaetze) ? d.plaetze.filter((s) => s.belegt).length : 0,
   probe: d && d.probe ? String(d.probe) : '', // Verein ohne Paket: 'keine' (Testwoche nicht gestartet), 'laeuft' oder 'vorbei'
   testBis: d && d.test_bis ? new Date(d.test_bis).getTime() : 0,
+  frei: Boolean(d && d.frei), // vom Admin freigeschaltet
 });
 // Tage bis zum Ende der Testwoche (angefangene Tage zählen)
 const testDays = (ms) => Math.max(0, Math.ceil((ms - Date.now()) / DAY));
@@ -2624,11 +2695,11 @@ function clubHomeHtml() {
     let head = '';
     let sub = '';
     if (!t && clubInfo.probe === 'laeuft') {
-      const left = `Testwoche: ${testDaysText(clubInfo.testBis)}.`;
+      const left = clubInfo.frei ? `Freigeschaltet bis ${new Date(clubInfo.testBis).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}.` : `Testwoche: ${testDaysText(clubInfo.testBis)}.`;
       head = c ? (clubInfo.seatsRedeemed ? left : 'Nächster Schritt: Codes weitergeben') : 'Nächster Schritt: Boxer anlegen';
       sub = c ? (clubInfo.seatsRedeemed ? 'Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo.' : `${left} Noch hat niemand seinen Code eingelöst.`) : `${left} Lege deinen ersten Boxer an und schicke ihm den Code.`;
     } else if (!t && clubInfo.probe === 'vorbei') {
-      head = 'Testwoche vorbei';
+      head = clubInfo.frei ? 'Freischaltung vorbei' : 'Testwoche vorbei';
       sub = 'Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung. Die Codes bleiben gültig.';
     } else if (!t) {
       head = 'Testwoche starten';
@@ -4057,6 +4128,28 @@ document.addEventListener('click', (e) => {
     case 'gym-week':
       gymDo(() => cloud.gymTestWeek(Number(t.dataset.n)), 'Testwoche gestartet');
       break;
+    case 'frei-pick':
+      fr.date = frDate(frEnd(Number(t.dataset.d)).getTime());
+      frRender();
+      break;
+    case 'frei-add': { // verlängern: ab dem heutigen Ende der Freischaltung
+      const base = fr.data && fr.data.bis ? Math.max(Date.now(), new Date(fr.data.bis).getTime()) : Date.now();
+      const d = new Date(base + Number(t.dataset.d) * DAY);
+      d.setHours(23, 59, 0, 0);
+      freiDo(d);
+      break;
+    }
+    case 'frei-date': {
+      const inp = document.getElementById('frDate');
+      fr.date = inp ? inp.value : fr.date;
+      const d = frParse(fr.date);
+      if (!d) { fr.msg = 'Bitte das Datum so eingeben: TT.MM.JJJJ, zum Beispiel 14.12.2026.'; frRender(); break; }
+      freiDo(d);
+      break;
+    }
+    case 'frei-end':
+      if (confirm('Freischaltung jetzt beenden? Der Trainer und die Boxer trainieren danach mit Werbung oder Abo, bis ein Paket gekauft ist.')) freiDo(null);
+      break;
     case 'gym-weekset':
       gymDo(() => cloud.gymTestWeekSet(Number(t.dataset.d)), 'Testwoche verschoben');
       break;
@@ -4519,12 +4612,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 162;
+const APP_BUILD = 163;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
-  { v: '1.1', datum: '21.11.2026', punkte: ['Plan: Die Belastung jeder Woche hat jetzt eine Farbe, von grün (niedrig) über gelb und orange bis rot (hoch).', 'Plan: Erledigte Wochen sind jetzt grün mit „Erledigt“-Zeichen, und pro Einheit gibt es einen Balken, der sich füllt. Die Balken zur Belastung sind weg, die Belastung steht nur noch als Text.', 'Werbung: Unter 18 gibt es nur nicht-personalisierte Werbung. In der iPhone-App kannst du deine Auswahl zur Werbung unter „Einstellungen“, „Werbe-Einstellungen“ ändern. In der Web-Version gibt es Werbung und „Ohne Werbung“ nur noch für Testkonten.', 'Trainingsplan: Den Plan gibt es nur mit Kampftermin und Fitness-Test. Ein Startdatum allein reicht nicht mehr, das Feld in den Einstellungen ist weg.', 'Neu in der Web-Version: Mitteilungen direkt aufs Gerät, auch wenn die App geschlossen ist. Schalte unter „Einstellungen“, „Erinnerungen“ die Hinweise ein. Du bekommst eine Erinnerung zur Trainingszeit und einen Hinweis, wenn du ein paar Tage nicht da warst. Trainer erfahren, wenn Boxer ein paar Tage nicht trainiert haben. Auf dem iPhone geht das nur, wenn du die Seite zum Home-Bildschirm hinzufügst.', 'Vorschau: Auch die Vereinspakete sind ausgegraut. Darunter steht der Knopf „Kostenlos weitermachen (Werbung wird nur simuliert)“. „Weiter mit Werbung (Simulation)“ ist jetzt als roter Knopf gut zu sehen.', 'Vorschau: Die Preise bei „Ohne Werbung“ sind ausgegraut und nicht anklickbar. Nur „Weiter mit Werbung (Simulation)“ funktioniert.', 'Der Admin sieht bei „Ohne Werbung“ und bei den Vereinspaketen dieselbe Vorschau wie alle anderen. Den gespielten Kauf gibt es nur noch für Testkonten.', 'Vorschau: Ab dem zweiten Training siehst du jetzt auch in der Web-Version die Auswahl „Ohne Werbung“ und die Werbung (ein Platzhalter mit Countdown). Bezahlen ist noch nicht freigeschaltet, du nutzt alles vorerst kostenlos.', 'Neu starten: Hast du keinen Kampftermin (zum Beispiel nach „Ich habe keinen Kampftermin mehr“), bekommt der Schritt „Kampftermin“ auf der Startseite und im Plan kein Häkchen mehr. Der Knopf führt zum Eintragen, der Fitness-Test geht auch ohne Termin.', 'Verein: Auch auf der Seite „Registrieren“ steht jetzt, dass die erste Woche kostenlos ist.', 'Verein: Eine Woche kostenlos testen. Du wählst bei der Registrierung dein Paket (3, 5 oder 10 Boxer) und testest es sieben Tage ohne Bezahlung. Du und deine Boxer trainieren in dieser Zeit ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter. Die Codes bleiben gültig.', 'Neu starten: Solange Kampftermin oder Fitness-Test fehlen, zeigt die App eine Karte „So startest du“ mit den zwei Schritten und einem Knopf zum nächsten.', 'Verein: Die Schritte unter „So geht es weiter“ haben keine Häkchen mehr, und die Seite heißt auch beim ersten Öffnen „Deine Boxer“.', 'Plan zurücksetzen: Ist der Kampf abgesagt oder willst du neu anfangen, setzt du den Plan unter „Einstellungen“ zurück. Kampftermin, Test-Watt und erledigte Einheiten werden gelöscht, danach legst du alles neu an.', 'Trainingsplan: Den Plan gibt es erst, wenn du deinen Kampftermin eingetragen und den Fitness-Test gemacht hast. Vorher zeigt die App, was noch fehlt. Das gilt für alle, auch für Trainer, die selbst trainieren.', 'Verein: Als Trainer trainierst du zusätzlich zu deinen Boxern selbst ohne Werbung und ohne eigenes Abo mit. Das steht jetzt bei der Registrierung und beim Paket.', 'Einheiten: Die Blöcke eines Satzes (zum Beispiel 20 s Arbeit, 20 s Pause, 20 s Arbeit, 3 min Pause) stehen jetzt sauber in zwei Spalten untereinander.', 'Verein: Nach der Registrierung gibt es keine Einrichtung für Privatpersonen mehr, sondern gleich „Paket bestätigen“. Danach legst du unter „Deine Boxer“ deine Boxer an, kopierst eine Einladung mit dem Code und schickst sie ab. Die Startseite zeigt dir den nächsten Schritt.', 'Neu: Du kannst dich jetzt als Verein registrieren. Du siehst die drei Pakete (3, 5 oder 10 Boxer) mit allem, was dabei ist, und bestätigst dein Paket nach der Anmeldung. Admin: Auswertung der Vereine mit Paketen und Nutzung.', 'Fehlerbehebung: Wer selbst einen Verein besitzt und Admin ist, galt fälschlich als werbefrei und sah die Auswahl „Ohne Werbung“ nicht.', 'Neu: „Ohne Werbung“. Das erste Training ist gratis. Ab dem zweiten wählst du ein Abo (Monat 1,99 €, Jahr 14,99 €) oder trainierst mit Werbung. Vereine wählen beim Anlegen ein Paket (3, 5 oder 10 Boxer). Zum Testen wird der Kauf nur gespielt.', 'Anmelden mit einer E-Mail-Adresse ohne Konto: Die App sagt jetzt gleich, dass es kein Konto gibt, statt so zu tun, als wäre ein Code unterwegs.', 'Neu: Oben rechts gibt es das Profil (Mensch-Symbol). Dort sind dein Konto, Abmelden, Einstellungen und der Verein. Trainer sehen dort gleich ihre Boxer. Unter „Mehr“ stehen Einführung, Fehler melden, Meine Meldungen und „Das ist neu“.', 'Boxer können den Verein jetzt selbst verlassen (unter „Profil“, „Verein“). Der Trainer sieht sie dann nicht mehr, Konto und Fortschritt bleiben.', 'Der Datenschutztext erklärt jetzt, was dein Trainer im Verein von dir sieht und dass auch der Betreiber der App den Stand der Vereine einsehen kann.', 'Trainer: „Aufmerksamkeit nötig“ erkennt jetzt auch Boxer, die die App gar nicht mehr öffnen, und meldet neue Boxer nicht mehr gleich als „nicht trainiert“.', 'Ist deine Anmeldung abgelaufen, zeigt die App einen Hinweis mit Knopf zum neuen Anmelden. Beim Abmelden werden auch alle geplanten Erinnerungen entfernt.', 'Neu für Trainer: Im Profil siehst du, wer von deinen Boxern trainiert, in welcher Phase er ist und ob er die Einheit wirklich voll durchgezogen hat. Dafür misst die App jetzt bei jeder Einheit die gelaufene Zeit.', 'Das Klopfen vor dem Ende einer Pause und der Piepton in den letzten drei Sekunden sind lauter.', 'Fitness-Test: Auch nach dem dritten Sprint fragt die App sofort nach dem höchsten Wert. Danach siehst du alle drei Werte und kannst sie noch ändern.', 'Neu angemeldet und noch nicht eingerichtet? Die App erinnert dich einmal nach 24 Stunden.', 'Zweimal schnell tippen zoomt die App nicht mehr hinein.', 'Der Datenschutztext zeigt keinen Entwurf-Hinweis mehr.', 'Eingabefelder sind besser lesbar.', 'Neu: Verein. Trainer legen Plätze für ihre Boxer an, jeder Boxer bekommt einen eigenen Code. Den Code gibst du nach der Einrichtung, auf der Startseite oder unter „Profil“, „Verein“ ein.', 'Die App fragt, wann du trainierst, und erinnert dich rechtzeitig: abends Trainierende morgens, morgens und mittags Trainierende am Vorabend.', 'Rote Zahl auf dem App-Symbol, wenn eine Einheit wartet.', 'Ein Hinweis, wenn du ein paar Tage nicht da warst.', 'Ein Hinweis, wenn deine App zu alt ist und im App Store aktualisiert werden sollte.'] },
+  { v: '1.1', datum: '21.11.2026', punkte: ['Verein: Ausgewählte Vereine können freigeschaltet werden. Trainer und 3 Boxer trainieren dann für die vereinbarte Zeit ohne Werbung und ohne Bezahlen.', 'Plan: Die Belastung jeder Woche hat jetzt eine Farbe, von grün (niedrig) über gelb und orange bis rot (hoch).', 'Plan: Erledigte Wochen sind jetzt grün mit „Erledigt“-Zeichen, und pro Einheit gibt es einen Balken, der sich füllt. Die Balken zur Belastung sind weg, die Belastung steht nur noch als Text.', 'Werbung: Unter 18 gibt es nur nicht-personalisierte Werbung. In der iPhone-App kannst du deine Auswahl zur Werbung unter „Einstellungen“, „Werbe-Einstellungen“ ändern. In der Web-Version gibt es Werbung und „Ohne Werbung“ nur noch für Testkonten.', 'Trainingsplan: Den Plan gibt es nur mit Kampftermin und Fitness-Test. Ein Startdatum allein reicht nicht mehr, das Feld in den Einstellungen ist weg.', 'Neu in der Web-Version: Mitteilungen direkt aufs Gerät, auch wenn die App geschlossen ist. Schalte unter „Einstellungen“, „Erinnerungen“ die Hinweise ein. Du bekommst eine Erinnerung zur Trainingszeit und einen Hinweis, wenn du ein paar Tage nicht da warst. Trainer erfahren, wenn Boxer ein paar Tage nicht trainiert haben. Auf dem iPhone geht das nur, wenn du die Seite zum Home-Bildschirm hinzufügst.', 'Vorschau: Auch die Vereinspakete sind ausgegraut. Darunter steht der Knopf „Kostenlos weitermachen (Werbung wird nur simuliert)“. „Weiter mit Werbung (Simulation)“ ist jetzt als roter Knopf gut zu sehen.', 'Vorschau: Die Preise bei „Ohne Werbung“ sind ausgegraut und nicht anklickbar. Nur „Weiter mit Werbung (Simulation)“ funktioniert.', 'Der Admin sieht bei „Ohne Werbung“ und bei den Vereinspaketen dieselbe Vorschau wie alle anderen. Den gespielten Kauf gibt es nur noch für Testkonten.', 'Vorschau: Ab dem zweiten Training siehst du jetzt auch in der Web-Version die Auswahl „Ohne Werbung“ und die Werbung (ein Platzhalter mit Countdown). Bezahlen ist noch nicht freigeschaltet, du nutzt alles vorerst kostenlos.', 'Neu starten: Hast du keinen Kampftermin (zum Beispiel nach „Ich habe keinen Kampftermin mehr“), bekommt der Schritt „Kampftermin“ auf der Startseite und im Plan kein Häkchen mehr. Der Knopf führt zum Eintragen, der Fitness-Test geht auch ohne Termin.', 'Verein: Auch auf der Seite „Registrieren“ steht jetzt, dass die erste Woche kostenlos ist.', 'Verein: Eine Woche kostenlos testen. Du wählst bei der Registrierung dein Paket (3, 5 oder 10 Boxer) und testest es sieben Tage ohne Bezahlung. Du und deine Boxer trainieren in dieser Zeit ohne Werbung. Danach brauchst du das Paket, sonst trainiert ihr mit Werbung oder Abo weiter. Die Codes bleiben gültig.', 'Neu starten: Solange Kampftermin oder Fitness-Test fehlen, zeigt die App eine Karte „So startest du“ mit den zwei Schritten und einem Knopf zum nächsten.', 'Verein: Die Schritte unter „So geht es weiter“ haben keine Häkchen mehr, und die Seite heißt auch beim ersten Öffnen „Deine Boxer“.', 'Plan zurücksetzen: Ist der Kampf abgesagt oder willst du neu anfangen, setzt du den Plan unter „Einstellungen“ zurück. Kampftermin, Test-Watt und erledigte Einheiten werden gelöscht, danach legst du alles neu an.', 'Trainingsplan: Den Plan gibt es erst, wenn du deinen Kampftermin eingetragen und den Fitness-Test gemacht hast. Vorher zeigt die App, was noch fehlt. Das gilt für alle, auch für Trainer, die selbst trainieren.', 'Verein: Als Trainer trainierst du zusätzlich zu deinen Boxern selbst ohne Werbung und ohne eigenes Abo mit. Das steht jetzt bei der Registrierung und beim Paket.', 'Einheiten: Die Blöcke eines Satzes (zum Beispiel 20 s Arbeit, 20 s Pause, 20 s Arbeit, 3 min Pause) stehen jetzt sauber in zwei Spalten untereinander.', 'Verein: Nach der Registrierung gibt es keine Einrichtung für Privatpersonen mehr, sondern gleich „Paket bestätigen“. Danach legst du unter „Deine Boxer“ deine Boxer an, kopierst eine Einladung mit dem Code und schickst sie ab. Die Startseite zeigt dir den nächsten Schritt.', 'Neu: Du kannst dich jetzt als Verein registrieren. Du siehst die drei Pakete (3, 5 oder 10 Boxer) mit allem, was dabei ist, und bestätigst dein Paket nach der Anmeldung. Admin: Auswertung der Vereine mit Paketen und Nutzung.', 'Fehlerbehebung: Wer selbst einen Verein besitzt und Admin ist, galt fälschlich als werbefrei und sah die Auswahl „Ohne Werbung“ nicht.', 'Neu: „Ohne Werbung“. Das erste Training ist gratis. Ab dem zweiten wählst du ein Abo (Monat 1,99 €, Jahr 14,99 €) oder trainierst mit Werbung. Vereine wählen beim Anlegen ein Paket (3, 5 oder 10 Boxer). Zum Testen wird der Kauf nur gespielt.', 'Anmelden mit einer E-Mail-Adresse ohne Konto: Die App sagt jetzt gleich, dass es kein Konto gibt, statt so zu tun, als wäre ein Code unterwegs.', 'Neu: Oben rechts gibt es das Profil (Mensch-Symbol). Dort sind dein Konto, Abmelden, Einstellungen und der Verein. Trainer sehen dort gleich ihre Boxer. Unter „Mehr“ stehen Einführung, Fehler melden, Meine Meldungen und „Das ist neu“.', 'Boxer können den Verein jetzt selbst verlassen (unter „Profil“, „Verein“). Der Trainer sieht sie dann nicht mehr, Konto und Fortschritt bleiben.', 'Der Datenschutztext erklärt jetzt, was dein Trainer im Verein von dir sieht und dass auch der Betreiber der App den Stand der Vereine einsehen kann.', 'Trainer: „Aufmerksamkeit nötig“ erkennt jetzt auch Boxer, die die App gar nicht mehr öffnen, und meldet neue Boxer nicht mehr gleich als „nicht trainiert“.', 'Ist deine Anmeldung abgelaufen, zeigt die App einen Hinweis mit Knopf zum neuen Anmelden. Beim Abmelden werden auch alle geplanten Erinnerungen entfernt.', 'Neu für Trainer: Im Profil siehst du, wer von deinen Boxern trainiert, in welcher Phase er ist und ob er die Einheit wirklich voll durchgezogen hat. Dafür misst die App jetzt bei jeder Einheit die gelaufene Zeit.', 'Das Klopfen vor dem Ende einer Pause und der Piepton in den letzten drei Sekunden sind lauter.', 'Fitness-Test: Auch nach dem dritten Sprint fragt die App sofort nach dem höchsten Wert. Danach siehst du alle drei Werte und kannst sie noch ändern.', 'Neu angemeldet und noch nicht eingerichtet? Die App erinnert dich einmal nach 24 Stunden.', 'Zweimal schnell tippen zoomt die App nicht mehr hinein.', 'Der Datenschutztext zeigt keinen Entwurf-Hinweis mehr.', 'Eingabefelder sind besser lesbar.', 'Neu: Verein. Trainer legen Plätze für ihre Boxer an, jeder Boxer bekommt einen eigenen Code. Den Code gibst du nach der Einrichtung, auf der Startseite oder unter „Profil“, „Verein“ ein.', 'Die App fragt, wann du trainierst, und erinnert dich rechtzeitig: abends Trainierende morgens, morgens und mittags Trainierende am Vorabend.', 'Rote Zahl auf dem App-Symbol, wenn eine Einheit wartet.', 'Ein Hinweis, wenn du ein paar Tage nicht da warst.', 'Ein Hinweis, wenn deine App zu alt ist und im App Store aktualisiert werden sollte.'] },
   { v: '1.0', datum: '21.11.2026', punkte: ['Die App ist jetzt im App Store.', 'Training, Plan, Fortschritt und Kampftermin an einem Ort.', 'Erinnerungen, Sichern und Kalender-Export.'] },
 ];
 async function checkForUpdate() {
