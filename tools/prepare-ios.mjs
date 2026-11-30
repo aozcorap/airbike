@@ -69,7 +69,7 @@ try {
   // 2c. Tracking-Abfrage (App Tracking Transparency): Version 1.0 hat keine Werbung und fragt nicht nach Tracking.
   // Der Schlüssel NSUserTrackingUsageDescription verlangt bei App Store Connect eine Tracking-Angabe im App-Datenschutz (sonst scheitert das Einreichen).
   // Deshalb wird er entfernt, solange ATT_AKTIV false ist. Für Version 1.1 mit Werbung (AD_ENABLED = true in app.js) hier auf true setzen.
-  const ATT_AKTIV = true;
+  const ATT_AKTIV = false; // Version 1.1 ohne Werbung: keine Tracking-Abfrage. Mit 1.2 (Werbung) wieder auf true.
   const ATT_TEXT = 'Mit deiner Erlaubnis zeigt dir die App Werbung, die besser zu dir passt. Ohne Erlaubnis läuft trotzdem Werbung, nur nicht auf dich zugeschnitten.';
   if (ATT_AKTIV && !plist.includes('NSUserTrackingUsageDescription')) {
     plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>NSUserTrackingUsageDescription</key>\n\t<string>${ATT_TEXT}</string>\n</dict>\n</plist>\n`);

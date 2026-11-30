@@ -1846,7 +1846,7 @@ function unlockScreen() {
 const AD_REWARDED_ID = 'ca-app-pub-6801495414031100/2952160370';
 // AD_ENABLED = true: Werbung für Version 1.1 (Entscheidung des Betreibers 28.11.2026), vorerst mit Googles Test-Anzeigen (AD_TESTING). Bei false ist die Werbung ganz abgeschaltet (Version 1.0), der Datenschutztext passt sich an.
 // Erst auf true stellen, wenn echte Werbung kommt: App im Store, in AdMob den Shop hinzugefügt, Google hat die App geprüft, AD_TESTING dann auf false. Auch img/datenschutz.html von Hand anpassen.
-const AD_ENABLED = true;
+const AD_ENABLED = false; // Version 1.1 kommt ohne Werbung (Entscheidung des Betreibers, 30.11.2026), Werbung kommt mit 1.2
 const AD_TESTING = true;
 let adInit = null;
 let adInitMode = ''; // für welche Altersstufe die Werbe-Bibliothek eingerichtet wurde (bei Kontowechsel neu einrichten)
@@ -4650,7 +4650,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 166;
+const APP_BUILD = 167;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
