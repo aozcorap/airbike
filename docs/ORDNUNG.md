@@ -33,7 +33,8 @@ Diese Datei wird bei jeder neuen Datei oder jedem neuen Ordner **mitgepflegt**: 
 **Im Repo bleiben (öffentlich, darf jeder sehen):**
 - Code und Anleitungen (`docs/`, `tools/`, `supabase/`, `OFFENE-PUNKTE.md`)
 - App-Symbol und Töne (`icons/`, `ios-assets/`, `img/ton/`), Intro-Video (`video/start.mp4`, wird von der App geladen)
-- Trailer-Texte: Prompts, Ablauf, Stand (`video/trailer/*.md`) und das Aufnahmeskript
+- Trailer-Texte: Prompts (`video/trailer/higgsfield-prompts/`, seit 30.11.2026 ein eigener Ordner mit Prompts, Sprechzeilen, Setting und Referenzbildern), Ablauf, Stand (`video/trailer/*.md`) und das Aufnahmeskript
+- Lokale Ablage `ablage/` (nicht im Repo, in `.gitignore`): Videos, Stimmen, Icons und Originale, z. B. `ablage/Nonstop Boxing Trailer`
 - Vorschlag neu: Store-Texte, Stichwörter und Screenshots für beide Stores in einem Ordner `store/` (öffentlich unkritisch, mit Verlauf)
 
 **Sicherung:** GitHub sichert nur das Repo. Die Ordner 02 bis 07 sollten zusätzlich in Dropbox oder iCloud Drive liegen oder über Time Machine gesichert sein (offen, welche Variante). Das Repo selbst nicht in einen Cloud-Ordner legen, es hat viele Hilfsdateien (`node_modules`).
