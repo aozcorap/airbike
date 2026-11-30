@@ -13,7 +13,8 @@
 // Hilfe: window.__setze(cfg, state) setzt Schalter und Stand (localStorage 'redline.v1'), räumt eine unterbrochene Einheit weg und lädt neu.
 const cfg = () => { try { return JSON.parse(localStorage.getItem('stub.cfg') || '{}'); } catch { return {}; } };
 window.__buyCalls = 0; window.__rpc = [];
-const ok = (data = null) => Promise.resolve({ data, error: null });
+// wie die echte Supabase-Abfrage: nur then, kein catch (so fällt .catch auf einer Abfrage auch hier auf)
+const ok = (data = null) => ({ then: (res, rej) => Promise.resolve({ data, error: null }).then(res, rej) });
 export const INITIAL_HASH = '';
 const chain = { select(){return this;}, eq(){return this;}, insert(){return ok();}, update(){return this;}, maybeSingle(){return ok(null);}, single(){return ok(null);}, then(r){return r({data:null,error:null});} };
 export const client = { from: () => chain, rpc: () => ok(null), auth: { getSession: () => Promise.resolve({data:{session:null}}), getUser: () => Promise.resolve({data:{user:{id:'stub-user',user_metadata:{birth_year:1990}}}}) } };
@@ -39,7 +40,8 @@ const TR = () => ({ name:'Testverein', plaetze_gesamt:(cfg().boxer?3:0), plaetze
 window.__gymCreate = 0;
 export const gymLoad = () => ok(cfg().club==='trainer' ? TR() : null);
 export const gymCreate = () => { window.__gymCreate++; return ok(); };
-export const gymAddSeat = () => ok();
+window.__gymAdd = [];
+export const gymAddSeat = (name) => { window.__gymAdd.push(name); return ok(); };
 export const gymDeleteSeat = () => ok();
 export const gymRedeem = () => ok();
 export const adminClubs = () => ok([]);
