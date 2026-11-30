@@ -6,6 +6,7 @@
 //   tester: true       → Konto ist Testkonto (gespielter Kauf)
 //   abo: true          → „Ohne Werbung“-Abo ist aktiv
 //   trFrei: true       → (mit club: 'trainer') der Verein ist vom Admin freigeschaltet; testBis: ISO-Datum des Endes
+//   abgemeldet: true   → Anmeldeseite statt Konto; vereinAntwort: Antwort der Anmeldung mit Vereinscode ({erstmals:true}, {token_hash:'x'}, {fehler:'…'}), Aufrufe in window.__vereinCalls
 //   club: 'trainer'    → Konto ist Trainer eines Vereins „Testverein“ (ohne Paket); probe: 'laeuft' | 'keine' | 'vorbei'
 // Zähler zum Prüfen: window.__buyCalls (Testkäufe), window.__gymCreate (Verein angelegt), window.__push (Push-Aufrufe, anmErr: true lässt die Anmeldung scheitern).
 // Hilfe: boxer: true zeigt drei Beispiel-Boxer in der Trainer-Ansicht (Deine Boxer) und Beispieldaten zum Fortschritt (Profil).
@@ -17,12 +18,15 @@ export const INITIAL_HASH = '';
 const chain = { select(){return this;}, eq(){return this;}, insert(){return ok();}, update(){return this;}, maybeSingle(){return ok(null);}, single(){return ok(null);}, then(r){return r({data:null,error:null});} };
 export const client = { from: () => chain, rpc: () => ok(null), auth: { getSession: () => Promise.resolve({data:{session:null}}), getUser: () => Promise.resolve({data:{user:{id:'stub-user',user_metadata:{birth_year:1990}}}}) } };
 export const redirectUrl = () => location.origin + location.pathname;
-export const hasStoredSession = () => true;
+export const hasStoredSession = () => !cfg().abgemeldet; // abgemeldet: true zeigt die Anmeldeseite
 const user = { id: 'stub-user', email: 'stub@example.invalid', user_metadata: { birth_year: 1990 }, created_at: '2020-01-01T00:00:00Z' };
-export const currentUser = async () => user;
+export const currentUser = async () => (cfg().abgemeldet ? null : user);
 export const signOut = async () => {};
 export const sendCode = async () => ({ error: null });
 export const verifyCode = async () => ({ data: null, error: { message: 'stub' } });
+window.__vereinCalls = [];
+export const vereinLogin = async (email, code) => { window.__vereinCalls.push({ email, code }); return { data: cfg().vereinAntwort || { fehler: 'Der Code passt nicht zu dieser E-Mail-Adresse.' }, error: null }; }; // vereinAntwort: {erstmals:true} | {token_hash:'x'} | {fehler:'…'}
+export const verifyHash = async () => ({ data: null, error: { message: 'stub' } });
 export const signInPassword = async () => ({ data: null, error: { message: 'stub' } });
 export const onAuth = () => ({ data: { subscription: { unsubscribe(){} } } });
 export const isAdmin = async () => !!cfg().admin;

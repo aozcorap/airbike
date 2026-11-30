@@ -28,6 +28,9 @@ export async function currentUser() {
 export const signOut = (scope) => client.auth.signOut(scope ? { scope } : undefined);
 export const sendCode = (email, create, data) => client.auth.signInWithOtp({ email, options: { shouldCreateUser: create, ...(data ? { data } : {}) } });
 export const verifyCode = (email, token, type) => client.auth.verifyOtp({ email, token, type });
+// Anmeldung mit Vereinscode (docs/DB-VEREINSCODE-LOGIN.sql, Edge Function verein-anmelden): der Server prüft Code und E-Mail und gibt einen Schlüssel zurück, den die App einlöst
+export const vereinLogin = (email, code) => client.functions.invoke('verein-anmelden', { body: { email, code } });
+export const verifyHash = (token_hash) => client.auth.verifyOtp({ token_hash, type: 'magiclink' });
 // Anmeldung mit Passwort: nur für das Demo-Konto der App-Prüfung bei Apple (alle anderen melden sich mit dem Code an)
 export const signInPassword = (email, password) => client.auth.signInWithPassword({ email, password });
 export const onAuth = (cb) => client.auth.onAuthStateChange(cb);
