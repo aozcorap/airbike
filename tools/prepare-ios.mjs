@@ -4,6 +4,7 @@
 //  2. Verschlüsselungsangabe setzen (die App nutzt nur Standard-HTTPS), damit TestFlight nicht danach fragt
 //  3. Nur Hochformat (die App ist ein Handy-Timer im Hochformat)
 //  4. Nur iPhone (kein iPad), das spart iPad-Screenshots und iPad-Prüfung im Store
+//  5. Sprache Deutsch (Version 1.1): Entwicklungssprache und Lokalisierung auf Deutsch, sonst zeigt der App Store „Englisch“
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,7 +69,7 @@ try {
   // 2c. Tracking-Abfrage (App Tracking Transparency): Version 1.0 hat keine Werbung und fragt nicht nach Tracking.
   // Der Schlüssel NSUserTrackingUsageDescription verlangt bei App Store Connect eine Tracking-Angabe im App-Datenschutz (sonst scheitert das Einreichen).
   // Deshalb wird er entfernt, solange ATT_AKTIV false ist. Für Version 1.1 mit Werbung (AD_ENABLED = true in app.js) hier auf true setzen.
-  const ATT_AKTIV = true;
+  const ATT_AKTIV = false; // Version 1.1 ohne Werbung: keine Tracking-Abfrage. Mit 1.2 (Werbung) wieder auf true.
   const ATT_TEXT = 'Mit deiner Erlaubnis zeigt dir die App Werbung, die besser zu dir passt. Ohne Erlaubnis läuft trotzdem Werbung, nur nicht auf dich zugeschnitten.';
   if (ATT_AKTIV && !plist.includes('NSUserTrackingUsageDescription')) {
     plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>NSUserTrackingUsageDescription</key>\n\t<string>${ATT_TEXT}</string>\n</dict>\n</plist>\n`);
@@ -84,6 +85,15 @@ try {
     plist = plist.replace(re, portrait);
     say('Hochformat festgelegt');
   }
+  // 2d. Sprache Deutsch: der App Store zeigt die Sprachen aus der App selbst (nicht aus App Store Connect)
+  if (/<key>CFBundleDevelopmentRegion<\/key>\s*<string>en<\/string>/.test(plist)) {
+    plist = plist.replace(/(<key>CFBundleDevelopmentRegion<\/key>\s*<string>)en(<\/string>)/, '$1de$2');
+    say('Entwicklungssprache auf Deutsch gestellt (CFBundleDevelopmentRegion = de)');
+  }
+  if (!plist.includes('CFBundleLocalizations')) {
+    plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, '\t<key>CFBundleLocalizations</key>\n\t<array>\n\t\t<string>de</string>\n\t</array>\n</dict>\n</plist>\n');
+    say('Lokalisierung Deutsch ergänzt (CFBundleLocalizations = de)');
+  }
   if (plist !== before) writeFileSync(plistPath, plist);
   else say('Info.plist war schon angepasst');
 } catch (e) {
@@ -93,13 +103,23 @@ try {
 // 4. Nur iPhone
 try {
   let pbx = readFileSync(pbxPath, 'utf8');
+  const pbxBefore = pbx;
   if (/TARGETED_DEVICE_FAMILY = "1,2";/.test(pbx)) {
     pbx = pbx.replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, 'TARGETED_DEVICE_FAMILY = 1;');
-    writeFileSync(pbxPath, pbx);
     say('Nur iPhone festgelegt');
   } else {
     say('Gerätefamilie schon angepasst oder anders gesetzt');
   }
+  // 5. Sprache Deutsch im Xcode-Projekt
+  if (/developmentRegion = en;/.test(pbx)) {
+    pbx = pbx.replace(/developmentRegion = en;/, 'developmentRegion = de;');
+    say('Xcode-Projekt: Entwicklungssprache Deutsch');
+  }
+  if (/knownRegions = \(\s*en,\s*Base,\s*\);/.test(pbx)) {
+    pbx = pbx.replace(/knownRegions = \(\s*en,\s*Base,\s*\);/, 'knownRegions = (\n\t\t\t\tde,\n\t\t\t\tBase,\n\t\t\t);');
+    say('Xcode-Projekt: bekannte Sprachen Deutsch und Base');
+  }
+  if (pbx !== pbxBefore) writeFileSync(pbxPath, pbx);
 } catch (e) {
   warn(`Gerätefamilie nicht angepasst (${e.message}).`);
 }
