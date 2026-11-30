@@ -1289,7 +1289,8 @@ const PAYWALL_FUER_ALLE = false;
 // Dann auch PAYWALL_FUER_ALLE auf true. Die Web-Version bleibt unverändert (dort gibt es keinen echten Kauf).
 const KAUF_AKTIV = false;
 // Version 1.1 hat keinen Kauf: Texte zu Paket, Preis und Testwoche sind dann aus, die Vereine schaltet der Betreiber frei (Entscheidung 30.11.2026). Mit KAUF_AKTIV = true (1.2) sind sie wieder da.
-const paketUi = () => KAUF_AKTIV;
+// Gilt nur für die iPhone-App: Die Web-Version bleibt der neueste Stand für Admin und Testkonten (mit Werbe-Vorschau, Paketen und Preisen), siehe auch AD_ENABLED.
+const paketUi = () => KAUF_AKTIV || !isNativeApp();
 const SUPPORT_MAIL = 'support@nonstop-boxing.de';
 const IAP_ID = { monat: 'de.ozcorapci.nonstopboxing.abo.monat', jahr: 'de.ozcorapci.nonstopboxing.abo.jahr' };
 const IAP_VEREIN = { 3: 'de.ozcorapci.nonstopboxing.verein3', 5: 'de.ozcorapci.nonstopboxing.verein5', 10: 'de.ozcorapci.nonstopboxing.verein10' }; // Jahresabo, eigene Abo-Gruppe „Vereinspaket“
@@ -1308,13 +1309,13 @@ let adChoiceId = ''; // Einheit, für die „Weiter mit Werbung“ gewählt wurd
 // („noch nicht freigeschaltet“), gespielte Käufe gibt es nur für Testkonten.
 const vorschau = () => !isNativeApp() && Boolean(account && (account.isAdmin || account.isTester));
 const testPay = () => Boolean(account && account.isTester && !account.isAdmin); // nur Testkonten (z. B. das Vereinskonto des Betreibers, siehe docs/DB-VEREINSKONTEN.sql); der Admin sieht wie jede Privatperson die Vorschau
-const payUi = () => Boolean(KAUF_AKTIV && account && (testPay() || (PAYWALL_FUER_ALLE && isNativeApp()) || vorschau()));
+const payUi = () => Boolean((KAUF_AKTIV || !isNativeApp()) && account && (testPay() || (PAYWALL_FUER_ALLE && isNativeApp()) || vorschau()));
 const kaufHint = () => (isNativeApp() ? '' : testPay() ? '<p class="testhint">Zum Testen in der Web-Version: der Kauf wird nur gespielt.</p>' : '<div class="notice" style="margin-top:10px"><b>Vorschau:</b> Bezahlen ist noch nicht freigeschaltet. Du nutzt alles vorerst kostenlos.</div>');
 const kaufVorschauAlert = () => alert('Bezahlen ist noch nicht freigeschaltet. Das ist eine Vorschau, du trainierst vorerst kostenlos weiter.');
 // Werbefrei: Abo, Boxer mit Vereinsplatz, Trainer (Admin nicht, damit man den Ablauf testen kann)
 const werbefrei = () => Boolean(abo.aktiv || (clubInfo.access && clubInfo.access.art === 'verein') || (clubInfo.trainer && (clubInfo.seatsTotal > 0 || clubInfo.probe === 'laeuft') && !(account && account.isAdmin))); // access.art ist auch bei Trainern gesetzt ('trainer'), nur 'verein' ist ein Boxer mit Platz; ein Trainer ist nur mit Paket werbefrei
 const adDue = (id) => Boolean(account) && id !== 'test' && !werbefrei() && Object.keys(state.done || {}).length >= 1 && (!payUi() || adChoiceId === id);
-const adPlaceholderOn = () => AD_ENABLED && !nativePlugin('AdMob') && Boolean(account && (testPay() || vorschau())); // ohne Werbung (1.1) auch kein Platzhalter
+const adPlaceholderOn = () => AD_ENABLED && !nativePlugin('AdMob') && Boolean(account && (testPay() || vorschau())); // ohne Werbung in der App (1.1) auch kein Platzhalter; in der Web-Version bleibt er für Admin und Testkonten
 async function loadAbo() {
   if (!account) return;
   pushResync();
@@ -1849,7 +1850,8 @@ function unlockScreen() {
 const AD_REWARDED_ID = 'ca-app-pub-6801495414031100/2952160370';
 // AD_ENABLED = true: Werbung für Version 1.1 (Entscheidung des Betreibers 28.11.2026), vorerst mit Googles Test-Anzeigen (AD_TESTING). Bei false ist die Werbung ganz abgeschaltet (Version 1.0), der Datenschutztext passt sich an.
 // Erst auf true stellen, wenn echte Werbung kommt: App im Store, in AdMob den Shop hinzugefügt, Google hat die App geprüft, AD_TESTING dann auf false. Auch img/datenschutz.html von Hand anpassen.
-const AD_ENABLED = false; // Version 1.1 kommt ohne Werbung (Entscheidung des Betreibers, 30.11.2026), Werbung kommt mit 1.2
+const AD_APP_AKTIV = false; // Die iPhone-App 1.1 kommt ohne Werbung (Entscheidung des Betreibers, 30.11.2026), Werbung kommt mit 1.2: dann auf true
+const AD_ENABLED = AD_APP_AKTIV || !isNativeApp(); // Web-Version: immer der neueste Stand (Werbe-Vorschau für Admin und Testkonten)
 const AD_TESTING = true;
 let adInit = null;
 let adInitMode = ''; // für welche Altersstufe die Werbe-Bibliothek eingerichtet wurde (bei Kontowechsel neu einrichten)
@@ -4662,7 +4664,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 169;
+const APP_BUILD = 170;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
