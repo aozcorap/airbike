@@ -1,6 +1,17 @@
-# Einstieg für eine neue Sitzung (Stand 23.11.2026, Build 141; ältere Abschnitte weiter unten)
+# Einstieg für eine neue Sitzung (Stand 30.11.2026, Build 171; ältere Abschnitte weiter unten)
 
 Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf früherer Sitzungen steht nicht zur Verfügung, hier ist das Wichtigste.
+
+## Stand 30.11.2026 abends (Web-Build 171, Store-Build 169 eingereicht)
+
+- **Version 1.1 ist bei Apple eingereicht und wartet auf Prüfung.** Build 2611301529. Nichts mehr an 1.1 ändern, bis Apple antwortet. Offene Punkte stehen oben in `/Users/Ahmet/nonstop-boxing-planung/offene-punkte.md` (Abschnitt 1).
+- **Plan:** 1.1 ist kostenlos, ohne Werbung, ohne Kauf (`AD_APP_AKTIV = false`, `KAUF_AKTIV = false`, `ATT_AKTIV = false`). **1.2 bringt Werbung und Kauf** zusammen, sobald Google die App in AdMob bestätigt hat und Apples Vertrag, Bankkonto und fünf Abos stehen. Mit 1.2 die Info-Seite aus `fassung-1.2/` (Repo `nonstop-boxing-info`) zurückkopieren.
+- **Web-Version** (GitHub Pages, immer der neueste Stand): Nur Admin und Testkonten dürfen sie nutzen, alle anderen sehen „Jetzt als App“ mit dem Store-Link. Dort sind Werbe-Vorschau, Pakete und Preise an (`!isNativeApp()`), in der iPhone-App sind sie aus. Das Vereinskonto steht in `testkonten`.
+- **Vereine in 1.1:** Der Trainer legt den Verein an, der Admin schaltet ihn im Vereinsprofil frei (3 Boxer, Dauer nach Wahl). Datenbank-Skript `docs/DB-FREISCHALTUNG.sql` ist ausgeführt. Die Standard-Testwoche mit Paketwahl gibt es nur in der Web-Version.
+- **Nächster Build** (Pull Request 240, Build 171): Datenschutz der App ohne Abo und Paket, Verbraucherschlichtung im Impressum. Nicht im eingereichten Build 169.
+- **Was in dieser Sitzung neu im App Store Connect steht:** Version 1.1, Support- und Marketing-URL `https://www.nonstop-boxing.de`, Untertitel „Airbike-Training für Boxer“, Datenschutz-URL `https://www.nonstop-boxing.de/datenschutz.html`, aktualisierte Prüfer-Hinweise. Händler-E-Mail ist noch die private Adresse (Umstellung nur mit Okay).
+- **Arbeitsregeln neu (Betreiber, 30.11.2026):** Für App-Änderungen über mehrere Dateien, Rechtstexte, Store-Einträge, Datenbank, Server und Geld das Modell **Sonnet** nutzen, vorher auf den Wechsel hinweisen. In App Store Connect nichts einreichen, das macht der Betreiber selbst. Keine Passwörter eintragen. Änderungen an Branches auf GitHub nur nach Okay.
+- **Werkzeuge:** Testumgebung `python3 tools/testumgebung/server.py 8140`. Store-Build: `npm run ios:testflight` (der Betreiber startet ihn, die Datenschutz-Sperre blockiert `npm run sync` für die KI). Lokal liegt `ablage/` (nicht im Repo) und `video/trailer/Nonstop Boxing Trailer/` (nicht im Repo).
 
 ## Zuerst lesen
 
