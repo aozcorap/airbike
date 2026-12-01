@@ -1,5 +1,5 @@
 -- Testzeit für Vereine in Version 1.2: 14 Tage mit dem vollen Paket (Regel des Betreibers, 01.12.2026).
--- STATUS: NOCH NICHT AUSGEFÜHRT. Läuft erst nach dem ausdrücklichen „Ja, ausführen“ des Betreibers.
+-- STATUS: ausgeführt in Supabase am 01.12.2026 (nach „Ja, ausführen“ des Betreibers, Migration test14_vereine).
 --
 -- Regel: Ein Verein testet 14 Tage das volle Paket (bis zu 10 Boxer), Trainer und Boxer trainieren in dieser Zeit ohne Werbung.
 --   - Keine Grenze bei den Einheiten. Es zählt nur die Zeit.
