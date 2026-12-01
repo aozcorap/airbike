@@ -1621,7 +1621,7 @@ function viewSettings() {
   <label for="roundMin">Länge einer Runde</label>
   <select id="roundMin" data-set="roundMin">${[2, 3].map((m) => `<option value="${m}" ${fmtRoundSecs() === m * 60 ? 'selected' : ''}>${m} Minuten</option>`).join('')}</select>
   <p class="muted small">${esc(planSummary())} Daran richten sich auch die Kampfrunden und der Umfang aus. Die Zuordnung ist eine Annahme und noch nicht von einem Fachtrainer geprüft.</p>
-  ${state.fightDate || state.startDate || state.maxW || Object.keys(state.done || {}).length ? '<div class="card"><b>Kampf abgesagt oder neu anfangen?</b><p class="muted small" style="margin:6px 0 10px">Mit „Plan zurücksetzen“ beginnst du wieder von vorn: Kampftermin, Test-Watt und erledigte Einheiten werden gelöscht. Danach trägst du einen neuen Kampftermin ein und machst den Fitness-Test neu. Dein Konto und deine übrigen Einstellungen bleiben.</p><button class="ghost block" data-act="plan-reset">Plan zurücksetzen</button></div>' : ''}
+  ${state.fightDate || state.startDate || state.maxW || Object.keys(state.done || {}).length ? '<div class="card"><b>Kampf abgesagt oder neu anfangen?</b><p class="muted small" style="margin:6px 0 10px">Mit „Plan zurücksetzen“ beginnst du wieder von vorn: Kampftermin, Test-Watt und erledigte Einheiten werden gelöscht. Danach trägst du einen neuen Kampftermin ein und machst den Fitness-Test neu. Dein Konto und deine übrigen Einstellungen bleiben.</p><button class="danger block" data-act="plan-reset">Plan zurücksetzen</button></div>' : ''}
 
   <h2>Dein Training</h2>
   <label for="profile">Altersklasse</label>
@@ -1629,7 +1629,8 @@ function viewSettings() {
   ${profileSettingsInfo()}
   <label for="maxW">Test-Watt (Durchschnitt deiner 3 Sprints)</label>
   <input id="maxW" type="number" inputmode="numeric" min="0" max="3000" step="5" value="${state.maxW || ''}" data-set="maxW" placeholder="z. B. 1000">
-  <p class="muted small">Daraus berechnet die App alle Watt-Ziele. Am besten ermittelst du ihn mit dem geführten <a href="#/test"><u>Fitness-Test</u></a>.</p>
+  <p class="muted small">Daraus berechnet die App alle Watt-Ziele. Am besten ermittelst du ihn mit dem geführten Fitness-Test.</p>
+  <a class="btn ghost block fitlink" href="#/test">Zum Fitness-Test →</a>
   <label for="freq">Training am Air Bike pro Woche</label>
   <select id="freq" data-set="freq">${[1, 2, 3].map((n) => `<option value="${n}" ${Number(state.freq) === n ? 'selected' : ''}>${n}× pro Woche</option>`).join('')}</select>
   <div class="field-row">
@@ -4764,7 +4765,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 174;
+const APP_BUILD = 175;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).

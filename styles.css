@@ -126,6 +126,8 @@ button:active, .btn:active { transform: scale(.98); }
 .btn.block, button.block { display: block; width: 100%; }
 .btn.ghost, button.ghost { background: transparent; border: 1px solid var(--line); }
 .btn.danger, button.danger { background: rgba(255, 45, 70, .12); color: #ff8b99; }
+button.danger.block, .btn.danger.block { border: 1px solid rgba(255, 45, 70, .6); font-weight: 700; }
+.btn.fitlink { color: var(--data); border-color: var(--data); font-weight: 700; margin-top: 4px; }
 .btn-row { display: flex; gap: 10px; margin: 12px 0; }
 .btn-row > * { flex: 1; }
 
