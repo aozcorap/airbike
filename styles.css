@@ -561,3 +561,6 @@ button.ghost.logout, .btn.ghost.logout { color: #fff; background: linear-gradien
 .fsteps li.done:before { content: "✓"; background: #1f7a4a; }
 /* Web-Version gesperrt: keine Menüleiste auf der Seite „Jetzt als App“ */
 body.webgate #nav{display:none}
+
+.paketinfo { margin: 14px 0 4px; padding-top: 6px; border-top: 1px solid var(--line); }
+.paketinfo .row { padding: 4px 0; }
