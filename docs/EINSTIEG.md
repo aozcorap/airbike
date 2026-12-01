@@ -1,6 +1,14 @@
-# Einstieg für eine neue Sitzung (Stand 30.11.2026, Build 171; ältere Abschnitte weiter unten)
+# Einstieg für eine neue Sitzung (Stand 01.12.2026, Web-Build 174; ältere Abschnitte weiter unten)
 
 Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf früherer Sitzungen steht nicht zur Verfügung, hier ist das Wichtigste.
+
+## Stand 01.12.2026 (Web-Build 174, Pull Requests bis 244 gemergt, Store-Version 1.1 ist live)
+
+- **Version 1.1 ist live** (Apple hat am 30.11.2026 freigegeben, Store-Build 169). Bekannter Fehler darin: „Deine Boxer“ lädt nicht, Trainer können keine Boxer anlegen. Behoben nur in der Web-Version (Build 173), in der Store-App erst mit 1.2.
+- **AdMob-Bestätigung hängt.** Google meldet „App konnte nicht bestätigt werden“, obwohl `https://www.nonstop-boxing.de/app-ads.txt` online ist (200, Text, richtige Zeile) und die Store-ID 6836837991 stimmt. Der App-Store-Eintrag zeigt als Entwickler-Website `https://www.nonstop-boxing.de`. Die Verknüpfung wurde neu angelegt, derselbe Fehler. Der Link in AdMob führt in den US-Store, dort gibt es die App nicht (nur DE, AT, CH eingereicht). Vermutung, nicht belegt: `nonstop-boxing.de/app-ads.txt` leitet per 301 auf `www` weiter. Der Betreiber hat eine Anfrage an AdMob geschickt (Nummer 7-2718000042364), bisher nur die automatische Antwort. Vorschlag „Datei auch ohne `www` direkt ausliefern“ hat der Betreiber abgelehnt. Der Eintrag in AdMob wird nicht gelöscht (die Anzeigen-IDs werden für 1.2 gebraucht). Ich komme nicht in das AdMob-Konto des Betreibers, die Chrome-Verbindung der KI ist dort nicht angemeldet.
+- **Testzeit in 1.2 (Betreiber, 01.12.2026, Pull Request 244, Build 174, Datenbank `docs/DB-TEST14.sql` ausgeführt).** Privatpersonen: 14 Tage oder zwei freie Einheiten, die dritte gestartete Einheit kommt mit Werbung oder Abo (Zähler und Start in `state.test`). Eine Einheit zählt, sobald sie gestartet wurde. Vereine: 14 Tage mit dem vollen Paket (10 Plätze), keine Einheiten-Grenze, Paketwahl bei der Registrierung entfällt. Danach muss der Verein kaufen, sonst trainieren die Boxer mit Werbung oder über ihr eigenes Konto (dort beginnt ihre eigene Testzeit). Gilt nur in der iPhone-App und in der Web-Vorschau (`paketUi()`/`payUi()`), nicht in 1.1. Nicht geprüft: echter Ablauf mit Datenbank und echter Werbung (Test mit einem neuen Vereinskonto steht aus).
+- **Entschieden:** Die Mail an die bisherigen Web-Nutzer ist nicht notwendig (mehrfach gesagt, nicht mehr vorschlagen).
+- **Arbeitsstil:** Der Betreiber will Lösungen statt Problemen und kurze Antworten, keine Wiederholungen. Nur auf Anweisung löschen oder in AdMob ändern.
 
 ## Stand 30.11.2026 abends (Web-Build 171, Store-Build 169 eingereicht)
 
