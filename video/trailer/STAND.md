@@ -22,6 +22,7 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 ## Trainer-Trailer (29.11., nur Konzept, nichts erzeugt)
 
 - Konzept mit Szenen, Features und offenen Fragen: `trainer-trailer-konzept.md`.
+- **Version 3 (01.12.2026, Boxtrainer-Sicht, Sprechtext):** `trainer-trailer-v3-sprechtext.md`. Nächster Schritt: Higgsfield-Prompt, erst nach Okay.
 - Trainer-Screens (`t1_deine_boxer`, `t2_uebersicht`, `t3_einheiten`) sind zu klein, müssen neu aufgenommen werden (1440 × 2560).
 
 ## Offene Punkte (Stand 29.11., für morgen)
