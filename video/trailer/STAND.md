@@ -19,10 +19,13 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 - **Trailer-Teil ist damit für den Betreiber abgeschlossen.** Offen bleibt der Schnitt: Herzschlag lauter, deutsche Zeilen auf das fertige Video legen, Abspann-Clip bauen, Abzeichen-Entscheidung.
 - **Credits:** Guthaben am 29.11. laut Anschluss: 2087,5 (Ultra-Tarif). Die Zahl oben im alten Stand (3010 am 18.11.) ist überholt.
 
-## Trainer-Trailer (29.11., nur Konzept, nichts erzeugt)
+## Trainer-Trailer (Stand 02.12.2026: Higgsfield-Teil abgeschlossen)
 
-- Konzept mit Szenen, Features und offenen Fragen: `trainer-trailer-konzept.md`.
-- **Version 3 (01.12.2026, Boxtrainer-Sicht, Sprechtext):** `trainer-trailer-v3-sprechtext.md`. Nächster Schritt: Higgsfield-Prompt, erst nach Okay.
+- **Fertiger Prompt (freigegeben, Video generiert, vom Betreiber als gut bewertet):** `higgsfield-prompts/trainer-trailer-prompt.md`. Englische Erzählung, 30 s, 9:16. Ablauf: Trainer am Ringrand mit trainierenden Boxern im Hintergrund, Trainingsplan auf dem Handy, Held auf dem Airbike, Traineransicht auf dem Handy mit dem Helden im Hintergrund, K.o. im Ring (der Held gewinnt, der Gegner liegt am Boden), Nicken des Trainers, Abspann „Download Now“.
+- **Elemente in Higgsfield:** `@char_trainer_v1` (Bild `referenzen/trainer-gesicht.jpg`, Jacke mit erfundenem Logo, bleibt so), `@char_held_v1`, `@char_gegner_v1` (`referenzen/gegner-sandsack.jpg`), `@szene_airbike_v1`, `@szene_ring_v1`, `@app_plan_v1`, `@app_profil_v1` (`referenzen/trainer-profil.png`, Testdaten mit fiktiven Namen), `@app_icon_v1`, beide Abzeichen. Die Tabelle mit allen Dateien steht im Prompt.
+- **Vertonung:** Die Higgsfield-Übersetzung (Dubbing) ist verworfen, sie bewegt die Lippen und klingt amerikanisch. Stattdessen wird die deutsche Tonspur des übersetzten Videos über das englische Video gelegt (Betreiber, 02.12.2026). Die englische Erzählung ist dann nicht mehr zu hören.
+- **Offen:** Namen auf dem Screen (`Max Muster`, `Jonas Probe`) so lassen oder unkenntlich machen. Veröffentlichung erst, wenn die Vereinspakete bezahlt werden können und das Verein-Paket in der Store-Version ist.
+- **Ältere Stände:** Konzept `trainer-trailer-konzept.md`, Sprechtext Version 3 `trainer-trailer-v3-sprechtext.md` (dort steht noch der Satz mit der 14-tägigen Testzeit, der im Video nicht mehr vorkommt).
 - Trainer-Screens (`t1_deine_boxer`, `t2_uebersicht`, `t3_einheiten`) sind zu klein, müssen neu aufgenommen werden (1440 × 2560).
 
 ## Offene Punkte (Stand 29.11., für morgen)
