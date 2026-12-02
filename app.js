@@ -510,11 +510,20 @@ function viewPlan() {
   }
   if (p.status !== 'ok') return html;
   let phaseNo = 0;
+  // Die erste Woche, die noch nicht fertig ist, steht oben. Davor liegende erledigte Wochen klappen zu einem Block zusammen.
+  const isWeekDone = (w) => { const l = weekOrder(w); return l.length > 0 && l.every((s) => isDone(s.id)); };
+  const firstOpen = p.weeks.findIndex((w) => !isWeekDone(w));
+  const openFrom = firstOpen > 0 ? firstOpen : 0;
+  const doneCards = [];
+  const openCards = [];
   PHASES.forEach((ph) => {
     const weeks = p.weeks.filter((w) => w.tpl >= ph.weeks[0] && w.tpl <= ph.weeks[1]);
     if (!weeks.length) return;
     phaseNo += 1;
-    html += `<div class="phase-dot"><span class="kicker">Phase ${phaseNo}</span><b>${esc(ph.name)}</b><div class="muted small">${esc(ph.text)}</div></div>`;
+    const dot = `<div class="phase-dot"><span class="kicker">Phase ${phaseNo}</span><b>${esc(ph.name)}</b><div class="muted small">${esc(ph.text)}</div></div>`;
+    const idxs = weeks.map((w) => p.weeks.indexOf(w));
+    if (idxs[0] < openFrom) doneCards.push(dot);
+    if (idxs[idxs.length - 1] >= openFrom) openCards.push(dot);
     weeks.forEach((w) => {
       const list = weekOrder(w);
       const done = list.filter((s) => isDone(s.id)).length;
@@ -522,14 +531,18 @@ function viewPlan() {
       const fertig = alle > 0 && done === alle;
       const chip = !alle ? '' : fertig ? '<span class="chip ok">✓ Erledigt</span>' : done ? `<span class="chip amber">${done} von ${alle}</span>` : '';
       const range = weekRange(w);
-      html += `<a class="card link week ${fertig ? 'week-done' : ''}" href="#/week/${w.n}"><div class="week-head"><h3>Woche ${w.n}</h3>${chip}</div>
+      const card = `<a class="card link week ${fertig ? 'week-done' : ''}" href="#/week/${w.n}"><div class="week-head"><h3>Woche ${w.n}</h3>${chip}</div>
         ${range ? `<div class="muted small">${range}</div>` : ''}
         ${alle ? `<div class="week-prog" role="img" aria-label="${done} von ${alle} Einheiten erledigt">${list.map((x) => `<i class="${isDone(x.id) ? 'on' : ''}"></i>`).join('')}</div>` : ''}
         <div class="muted small" style="margin-top:8px">${alle ? `${done} von ${alle} Einheiten erledigt` : 'Kampfwoche, keine Einheit'}</div>
         <div class="week-load"><span class="muted small">Belastung</span>${loadChip(w.load)}</div></a>`;
+      (p.weeks.indexOf(w) < openFrom ? doneCards : openCards).push(card);
     });
   });
-  return `${html}<p class="muted small center" style="margin-top:22px">Kampf abgesagt oder neu anfangen? <a href="#/settings"><u>Plan zurücksetzen</u></a></p>`;
+  const doneBlock = openFrom > 0
+    ? `<details class="card done-weeks"><summary><b>Erledigte Wochen ${p.weeks[0].n}–${p.weeks[openFrom - 1].n}</b> <span class="muted small">antippen zum Ansehen</span></summary>${doneCards.join('')}</details>`
+    : '';
+  return `${html}${doneBlock}${openCards.join('')}<p class="muted small center" style="margin-top:22px">Kampf abgesagt oder neu anfangen? <a href="#/settings"><u>Plan zurücksetzen</u></a></p>`;
 }
 
 // Plan zurücksetzen (Wunsch des Betreibers, 23.11.2026): Kampf abgesagt oder neu anfangen. Löscht Kampftermin, Startdatum, Test-Watt, erledigte Einheiten und den Stand der Einheiten
@@ -4765,12 +4778,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 175;
+const APP_BUILD = 176;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'Plan: Er öffnet bei deiner aktuellen Woche. Erledigte Wochen davor sind eingeklappt und lassen sich antippen.',
     'Testzeit: Neue Konten trainieren 14 Tage ohne Werbung, oder bis zur dritten Einheit. Vereine testen 14 Tage das volle Paket mit bis zu 10 Boxern.',
     'Vereine: Die Seite „Deine Boxer“ lädt wieder und Boxer lassen sich anlegen.',
     'Anmeldung: Mit einem Vereinscode meldest du dich direkt an, ohne Code per E-Mail.',
