@@ -2,6 +2,15 @@
 
 Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Ort. Die Prompts selbst stehen in `higgsfield-prompts/higgsfield-prompts.md` (Abschnitt „Ein-Prompt-Fassung"), der Ablauf in `storyboard.md`.
 
+## Erklärvideo 2 „Warum Periodisierung?“ (Konzept Entwurf 3, 03.12.2026, nicht freigegeben)
+
+- **Konzept:** `higgsfield-prompts/erklaervideo-2-konzept.md` (30 s, englische Erzählung, 49 Wörter, ca. 2 Wörter pro Sekunde). Noch kein Prompt, keine Erzeugung.
+- **Offen:** Freigabe des Sprechtexts, ob die Timer-Funktion vorkommt, Phasen-Grafik in Szene 2 neu bauen, Plan-Bild für Phase 1 und 4 (Testumgebung), Google-Play-Abzeichen-Pfad.
+
+## Store-Bilder für die Suche (03.12.2026)
+
+- Fünf Querformat-Bilder (3:2, 1920×1280) aus den Store-Originalen 1.0 erstellt, in der Inhalts-Mediathek hochgeladen und zur Prüfung an Apple übermittelt. Die Hochformat-Bilder in `app-bilder/store-1290x2796/` sind für die Suche nicht geeignet, sondern für die Bildschirmfotos.
+
 ## Erklärvideo 1 „Was ist Nonstop Boxing?“ (Stand 03.12.2026)
 
 - **Prompt:** `higgsfield-prompts/erklaervideo-1-prompt.md` (30 s, englische Erzählung, Endkarte mit „Download Now“ und beiden Abzeichen). Die Datei enthält auch die Elemente und den Sprechtext mit deutscher Vorlage.
