@@ -2,6 +2,17 @@
 
 Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Ort. Die Prompts selbst stehen in `higgsfield-prompts/higgsfield-prompts.md` (Abschnitt „Ein-Prompt-Fassung"), der Ablauf in `storyboard.md`.
 
+## Erklärvideo 1 „Was ist Nonstop Boxing?“ (Stand 03.12.2026)
+
+- **Prompt:** `higgsfield-prompts/erklaervideo-1-prompt.md` (30 s, englische Erzählung, Endkarte mit „Download Now“ und beiden Abzeichen). Die Datei enthält auch die Elemente und den Sprechtext mit deutscher Vorlage.
+- **Elemente in Higgsfield:** neu `@app_kampftermin_v1` (`referenzen/app-kampftermin.png`). Ersetzt: `@app_plan_v1` und `@app_timer_v1` (Bilder `app-plan-v2.png` und `app-timer-v2.png`, aufgenommen am 03.12.2026 in 1440 × 2560).
+- **Fertige Videos** (lokal, nicht im Git, liegen in `video/trailer/Trailer - Was ist Nonstop Boxing/`):
+  - `Trailer - Was ist Nonstop Boxing - Englisch.mp4`: Original mit englischer Erzählung.
+  - `Trailer - Was ist Nonstop Boxing - Deutsch.mp4`: deutsche Fassung.
+  - `Trailer - Was ist Nonstop Boxing - Deutsch - Nur Audio verwenden.mp4`: deutsche Tonspur, die über das englische Video gelegt wird. Im Schnitt nur den Ton daraus nehmen.
+- **Bekannter Fehler:** Im Timer-Bild (21 bis 26 s) laufen die Zahlen auf dem Bildschirm zu schnell, Higgsfield bewegt den Bildschirminhalt. Der Prompt verbietet das jetzt. Liegt es im Video trotzdem vor, wird das Bild im Schnitt als Standbild eingesetzt (`referenzen/app-timer-v2.png`).
+- **Offen:** Google-Play-Abzeichen (`nonstop-boxing-info/img/badge-google-play.png` nicht gefunden, Datei hochladen oder `abzeichen/google-play-deutsch.png` nehmen). Prüfen, ob die Abzeichen in Higgsfield unverändert ankommen. Video nach dem Schnitt vom Betreiber abnehmen lassen.
+
 ## Aktueller Stand (29.11.2026, neuer Abschnitt, geht vor dem alten Stand unten)
 
 - **Aktueller Prompt:** `higgsfield-prompts/trailer-prompt.md` (englische Erzählung, Abspann mit App-Icon und zwei Store-Abzeichen, „Download Now“). Vorlage für das Generieren in Higgsfield.

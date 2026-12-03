@@ -51,6 +51,7 @@ Ort „unbekannt“ heißt: Der Betreiber weiß nicht, wo es liegt, und muss es 
 | `aufnehmen.js.bak` | `~/airbike/video/trailer/app-bilder/` | – | löschen (Sicherungskopie der Skriptänderung) |
 | Neue App-Bilder 1440 × 2560 (7 Dateien) | `~/trailer-bilder/app` | `03-Trailer/App-Bilder` | nur `b2_fitnesstest`, `b3_plan`, `b5_timer` werden gebraucht, die übrigen vier später löschen |
 | Alte App-Bilder 1080 × 1920 | im Repo `video/trailer/app-bilder/*.png` | durch die neuen ersetzen oder löschen | nach Abschluss des Trailers entscheiden |
+| Erklärvideo 1 „Was ist Nonstop Boxing?“: drei Fassungen (`Englisch`, `Deutsch`, `Deutsch - Nur Audio verwenden`), je rund 6 bis 13 MB | `video/trailer/Trailer - Was ist Nonstop Boxing/` (lokal, nicht im Git) | `03-Trailer/Erklaervideo` | alle drei behalten, bis das Video fertig geschnitten und abgenommen ist; danach die Tonspur-Datei löschen (Betreiber entscheidet) |
 | Trailer-Schnitte `v1.mp4` (12,6 MB), `v2.mov` (57,3 MB), `v2.MP3`, `v3.mp4` (26,4 MB), `v3_hochformat.mp4` | `~/Downloads/Nonstop Boxing Trailer/` | `03-Trailer/Schnitt` und `Fertig` | `v3_hochformat.mp4` und `v3.mp4` behalten, `v1`, `v2.mov`, `v2.MP3` nach Abschluss löschen (Betreiber entscheidet) |
 | Original der Klopf-Aufnahme (`Neue Aufnahme.m4a`) | Sprachmemos / Chat, Ort unbekannt | `03-Trailer/Audio` | behalten; die drei geschnittenen Schläge liegen im Repo (`img/ton/`) |
 | Herzschlag-Tonspur | unbekannt | `03-Trailer/Audio` | suchen, behalten; Lizenz für kommerzielle Nutzung prüfen |

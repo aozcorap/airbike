@@ -8,3 +8,5 @@ build/
 
 # Trailer-Videos für die Trainer (zu groß für Git, nur lokal)
 video/trailer/trainer-trailer-videos/
+# Erklärvideo 1 (lokal, zu groß für Git)
+/video/trailer/Trailer - Was ist Nonstop Boxing/
