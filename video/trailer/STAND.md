@@ -9,7 +9,7 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 
 ## Store-Bilder für die Suche (03.12.2026)
 
-- Fünf Querformat-Bilder (3:2, 1920×1280) aus den Store-Originalen 1.0 erstellt, in der Inhalts-Mediathek hochgeladen und zur Prüfung an Apple übermittelt. Die Hochformat-Bilder in `app-bilder/store-1290x2796/` sind für die Suche nicht geeignet, sondern für die Bildschirmfotos.
+- Fünf Querformat-Bilder (3:2, 1920×1280) aus den Store-Originalen 1.0 erstellt, in der Inhalts-Mediathek hochgeladen und zur Prüfung an Apple übermittelt. Die Hochformat-Bilder in `app-bilder/store-1290x2796/` sind für die Suche nicht geeignet, sondern für die Bildschirmfotos. Die fertigen Querformat-Bilder liegen in `store-bilder/` (`querformat-1.jpg` bis `querformat-5.jpg`), erzeugt mit `store-bilder/querformat.py`.
 
 ## Erklärvideo 1 „Was ist Nonstop Boxing?“ (Stand 03.12.2026)
 
