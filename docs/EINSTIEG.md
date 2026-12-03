@@ -2,6 +2,12 @@
 
 Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf früherer Sitzungen steht nicht zur Verfügung, hier ist das Wichtigste.
 
+## Stand 03.12.2026 (Anmelde-Codes kamen nicht an, behoben)
+
+- **Fehler:** Code anfordern hing 10 Sekunden, dann „Das hat nicht geklappt“, kein Eingabefeld (Web und Store-App 1.1). **Ursache:** In Supabase stand als Mail-Server `strothmann-hosting.de`. Dessen IPv6-Adresse erreicht Supabase nicht. **Lösung (Betreiber, 03.12.2026):** Host `mail.nonstop-boxing.de` (nur IPv4, gleicher Server). Seitdem geht der Code in unter einer Sekunde raus. App, Datenbank und Vereinscode waren nicht beteiligt. Einzelheiten in `docs/E-MAIL-VORLAGEN.md`.
+- **Zum Eingrenzen:** Auth-Logs in Supabase (Pfad `/otp`, Dauer und Status). Ohne eigenen Mail-Server verschickt Supabase nur an Team-Mitglieder und ohne die eigenen Vorlagen.
+- Die Prüf-Funktion `smtp-pruefen` ist abgeschaltet und kann in Supabase gelöscht werden.
+
 ## Stand 01.12.2026 (Web-Build 174, Pull Requests bis 244 gemergt, Store-Version 1.1 ist live)
 
 - **Version 1.1 ist live** (Apple hat am 30.11.2026 freigegeben, Store-Build 169). Bekannter Fehler darin: „Deine Boxer“ lädt nicht, Trainer können keine Boxer anlegen. Behoben nur in der Web-Version (Build 173), in der Store-App erst mit 1.2.
