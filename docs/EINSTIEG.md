@@ -2,6 +2,13 @@
 
 Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf früherer Sitzungen steht nicht zur Verfügung, hier ist das Wichtigste.
 
+## Stand 03.12.2026 (Nachmittag: Store-Bilder, Verfügbarkeit, Erklärvideo 2)
+
+- **Store-Bilder für die Suche:** Fünf Querformat-Bilder (3:2) sind in der Inhalts-Mediathek hochgeladen und am 03.12.2026 zur Prüfung an Apple übermittelt. Apple prüft bis zu 48 Std. Hochformat-Bilder nimmt der Suchergebnis-Slot nicht. Danach prüfen, ob die Suche Bilder zeigt.
+- **Verfügbarkeit:** Von 3 Ländern (DE, AT, CH) auf alle 175 Länder umgestellt (Betreiber-Okay), bis 24 Std. wirksam. Im US-Store war die App vorher nicht zu finden. Ob das die AdMob-Bestätigung löst, ist offen.
+- **Erklärvideo 2 „Warum Periodisierung?“:** Konzept Entwurf 3 in `video/trailer/higgsfield-prompts/erklaervideo-2-konzept.md`, nicht freigegeben.
+- Listen (privates Repo): `offene-punkte.md`, `archiv.md` und Sitzungsstand sind aktualisiert (PR 2 dort gemergt).
+
 ## Stand 03.12.2026 (Anmelde-Codes kamen nicht an, behoben)
 
 - **Fehler:** Code anfordern hing 10 Sekunden, dann „Das hat nicht geklappt“, kein Eingabefeld (Web und Store-App 1.1). **Ursache:** In Supabase stand als Mail-Server `strothmann-hosting.de`. Dessen IPv6-Adresse erreicht Supabase nicht. **Lösung (Betreiber, 03.12.2026):** Host `mail.nonstop-boxing.de` (nur IPv4, gleicher Server). Seitdem geht der Code in unter einer Sekunde raus. App, Datenbank und Vereinscode waren nicht beteiligt. Einzelheiten in `docs/E-MAIL-VORLAGEN.md`.
