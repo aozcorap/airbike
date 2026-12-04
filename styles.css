@@ -213,6 +213,8 @@ body.running { padding-bottom: 0; }
   display: block; width: 100%; margin-top: 12px; min-height: 54px; padding: 14px; border-radius: 16px;
   background: rgba(0, 0, 0, .28); border: 1.5px solid rgba(255, 45, 70, .85); color: #fff; opacity: 1; font-size: 17px; font-weight: 700;
 }
+.t-exit.t-abort { background: transparent; border: 0; color: rgba(255, 255, 255, .78); font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; min-height: 48px; padding: 10px; margin-top: 6px; }
+.t-exit.t-abort:active { color: #fff; }
 .timer.k-done .t-mid { gap: 14px; justify-content: center; padding-top: 0; }
 /* Fenster für den Sprint-Wert während der Pause im Test */
 .t-entry { position: absolute; left: 14px; right: 14px; z-index: 5; background: rgba(0, 0, 0, .78); border: 1px solid rgba(255, 255, 255, .3); border-radius: 18px; padding: 12px 14px 14px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }

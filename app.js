@@ -2064,7 +2064,7 @@ function runView(id) {
     <div class="t-next" id="t-next"></div>
     <div class="t-bar"><i id="t-bar"></i></div>
     <div class="t-btns"><button data-act="tprev">Zurück</button><button class="main" data-act="tpause" id="t-play">Pause</button><button data-act="tnext">Weiter</button></div>
-    <button class="t-exit" data-act="texit">Abbrechen</button>
+    <button class="t-exit t-abort" data-act="texit">Abbrechen</button>
     ${isTest ? `<div class="t-entry" id="t-entry" hidden role="group" aria-label="Wert des Sprints eintragen">
       <div class="te-head"><span id="te-title"></span><button data-act="te-close" aria-label="Fenster schließen">✕</button></div>
       <div class="te-row"><input id="te-in" type="number" inputmode="numeric" min="100" max="3000" step="1" placeholder="Watt" aria-label="Höchster Wert in Watt"><button class="main" data-act="te-ok">OK</button></div>
@@ -4910,12 +4910,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 184;
+const APP_BUILD = 185;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'Training: „Abbrechen“ ist jetzt ein ruhiger Textknopf und stört den Timer nicht mehr.',
     'Nach der Anmeldung steht die Frage nach dem Vereinscode allein auf dem Bildschirm.',
     'Einheitliches Aussehen: Knöpfe durchgehend rot, Blöcke wie Einstellungen, Jahresabo, Verein und „Gut zu wissen“ sind klar umrandet. Die Einstellungen sind in Abschnitte gegliedert.',
     'So startest du: Die Schritte sind wieder sauber untereinander, die Überschrift überlappt nicht mehr.',
