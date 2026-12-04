@@ -1,0 +1,126 @@
+{
+  "identifier": "1895F1F7-3423-4D59-91A9-184CDD48596C",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_applicationInternalID": "1",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_lastSynchronizedDate": 0,
+    "_locale": "de_DE",
+    "_storefrontID": "DEU",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "DB6E7F88-7A42-4345-B3BA-27DF61647CBB",
+      "localizations": [],
+      "name": "Jahresabo",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "14.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6D26D5C6-C508-400B-9F23-F8CCB47658D1",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Alle Einheiten bis zum Kampf, jederzeit kündbar",
+              "displayName": "Jahresabo",
+              "locale": "de_DE"
+            }
+          ],
+          "productID": "de.ozcorapci.nonstopboxing.abo.jahr",
+          "promotionalOffers": [],
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Jahresabo",
+          "subscriptionGroupID": "DB6E7F88-7A42-4345-B3BA-27DF61647CBB",
+          "subscriptionPeriod": "P1Y",
+          "type": "RecurringSubscription"
+        }
+      ]
+    },
+    {
+      "id": "61526E4D-A17D-4B5C-84EC-09E535F8920F",
+      "localizations": [],
+      "name": "Vereinspaket",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "39.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "01E6C6E5-594A-4A7F-9BE1-D520A7A70C6C",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Paket für 3 Boxer im Verein, ein Jahr",
+              "displayName": "3 Boxer",
+              "locale": "de_DE"
+            }
+          ],
+          "productID": "de.ozcorapci.nonstopboxing.verein3",
+          "promotionalOffers": [],
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "3 Boxer",
+          "subscriptionGroupID": "61526E4D-A17D-4B5C-84EC-09E535F8920F",
+          "subscriptionPeriod": "P1Y",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "49.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "2F428AF6-E1B1-4966-ACE7-2BA82AEAC370",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Paket für 5 Boxer im Verein, ein Jahr",
+              "displayName": "5 Boxer",
+              "locale": "de_DE"
+            }
+          ],
+          "productID": "de.ozcorapci.nonstopboxing.verein5",
+          "promotionalOffers": [],
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "5 Boxer",
+          "subscriptionGroupID": "61526E4D-A17D-4B5C-84EC-09E535F8920F",
+          "subscriptionPeriod": "P1Y",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "69.99",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "F12A97A5-FB0B-4096-916F-DBD42F2E57C9",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Paket für 10 Boxer im Verein, ein Jahr",
+              "displayName": "10 Boxer",
+              "locale": "de_DE"
+            }
+          ],
+          "productID": "de.ozcorapci.nonstopboxing.verein10",
+          "promotionalOffers": [],
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "10 Boxer",
+          "subscriptionGroupID": "61526E4D-A17D-4B5C-84EC-09E535F8920F",
+          "subscriptionPeriod": "P1Y",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}
