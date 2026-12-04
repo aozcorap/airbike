@@ -88,6 +88,8 @@ export const gymAccess = ()=> client.rpc('gym_mein_zugang');
 export const gymTestWeek = (seats) => client.rpc('gym_testwoche_starten', { p_plaetze: seats });
 export const gymTestWeekSet = (days) => client.rpc('gym_test_woche_setzen', { p_tage: days });
 export const gymTestPackage = (seats) => client.rpc('gym_test_paket', { p_plaetze: seats });
+// Geplante Boxerzahl des Vereins (3, 5 oder 10), bevor ein Paket gekauft ist (siehe docs/DB-ZWEI-EINHEITEN.sql)
+export const gymPlan = (seats) => client.rpc('gym_geplant_setzen', { p_plaetze: seats });
 // Traineransicht: Stand der Boxer auf den eigenen Plätzen (die Datenbank gibt nur diese Daten heraus, siehe docs/DB-TRAINER.sql)
 export const gymTrainer = () => client.rpc('gym_trainer_uebersicht');
 

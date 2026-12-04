@@ -7,7 +7,8 @@
 //   abo: true          → „Ohne Werbung“-Abo ist aktiv
 //   trFrei: true       → (mit club: 'trainer') der Verein ist vom Admin freigeschaltet; testBis: ISO-Datum des Endes
 //   abgemeldet: true   → Anmeldeseite statt Konto; vereinAntwort: Antwort der Anmeldung mit Vereinscode ({erstmals:true}, {token_hash:'x'}, {fehler:'…'}), Aufrufe in window.__vereinCalls
-//   club: 'trainer'    → Konto ist Trainer eines Vereins „Testverein“ (ohne Paket); probe: 'laeuft' | 'keine' | 'vorbei'
+//   club: 'trainer'    → Konto ist Trainer eines Vereins „Testverein“ (ohne Paket); probe: 'laeuft' | 'keine' | 'vorbei'; geplant: 3|5|10; zwei: true (ein Boxer hat zwei Einheiten)
+//   club: 'boxer'      → Konto ist Boxer im „Testverein“; art: 'probe_vorbei' (Verein ohne Paket, Standard) | 'verein' (mit Paket)
 // Zähler zum Prüfen: window.__buyCalls (Testkäufe), window.__gymCreate (Verein angelegt), window.__push (Push-Aufrufe, anmErr: true lässt die Anmeldung scheitern).
 // Hilfe: boxer: true zeigt drei Beispiel-Boxer in der Trainer-Ansicht (Deine Boxer) und Beispieldaten zum Fortschritt (Profil).
 // Hilfe: window.__setze(cfg, state) setzt Schalter und Stand (localStorage 'redline.v1'), räumt eine unterbrochene Einheit weg und lädt neu.
@@ -36,7 +37,7 @@ export const adminOverview = () => ok([]);
 export const adminDeleteUser = () => ok();
 // Beispiel-Boxer (fiktiv) nur mit Schalter boxer: true, für Screenshots der Trainer-Ansicht
 const BEISPIEL = [{ name:'Max Muster', code:'MAX-7K2Q', belegt:true }, { name:'Lena Beispiel', code:'LENA-4PXR', belegt:false }, { name:'Jonas Probe', code:'JONAS-9TMW', belegt:true }];
-const TR = () => ({ name:'Testverein', plaetze_gesamt:(cfg().boxer?3:0), plaetze_erlaubt:3, probe:(cfg().probe||'laeuft'), test_bis:(cfg().testBis||null), frei:!!cfg().trFrei, plaetze:(cfg().boxer?BEISPIEL:[]), trainer:true, ist_trainer:true, rolle:'trainer', verein:true, id:'00000000-0000-0000-0000-000000000001', gym_id:'00000000-0000-0000-0000-000000000001' });
+const TR = () => ({ name:'Testverein', plaetze_gesamt:(cfg().boxer?3:0), plaetze_erlaubt:3, probe:(cfg().probe||'laeuft'), test_bis:(cfg().testBis||null), frei:!!cfg().trFrei, geplant:(cfg().geplant||null), zwei_einheiten:!!cfg().zwei, plaetze:(cfg().boxer?BEISPIEL:[]), trainer:true, ist_trainer:true, rolle:'trainer', verein:true, id:'00000000-0000-0000-0000-000000000001', gym_id:'00000000-0000-0000-0000-000000000001' });
 window.__gymCreate = 0;
 export const gymLoad = () => ok(cfg().club==='trainer' ? TR() : null);
 export const gymCreate = () => { window.__gymCreate++; return ok(); };
@@ -58,10 +59,11 @@ export const aboApple = () => ok();
 export const gymPaketStatus = () => ok({ plaetze: 0 });
 export const aboTestEnd = () => ok();
 export const gymLeave = () => ok();
-export const gymAccess = () => ok(cfg().club==='trainer' ? { trainer:true, ist_trainer:true, name:'Testverein', plaetze_gesamt:0, probe:(cfg().probe||'laeuft') } : null);
+export const gymAccess = () => ok(cfg().club==='boxer' ? { art:(cfg().art||'probe_vorbei'), verein:'Testverein' } : cfg().club==='trainer' ? { trainer:true, ist_trainer:true, name:'Testverein', plaetze_gesamt:0, probe:(cfg().probe||'laeuft') } : null);
 export const gymTestWeek = () => ok();
 export const gymTestWeekSet = () => ok();
 export const gymTestPackage = () => ok();
+export const gymPlan = (n) => { window.__rpc.push(['plan', n]); return ok(); };
 // Trainer-Ansicht mit Beispieldaten (fiktiv), nur mit Schalter boxer: true. Zeiten sind relativ zu heute (Berlin), damit die Ampeln stimmen.
 const TRAINER_DATEN = () => {
   const heute = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
