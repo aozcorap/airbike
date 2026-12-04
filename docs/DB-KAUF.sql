@@ -11,7 +11,7 @@
 create table if not exists public.apple_abos (
   original_id text primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
-  art text not null check (art in ('monat', 'jahr')),
+  art text not null check (art in ('jahr')),
   umgebung text not null default '',
   geaendert timestamptz not null default now()
 );

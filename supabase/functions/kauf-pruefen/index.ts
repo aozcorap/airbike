@@ -2,7 +2,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { SignJWT, importPKCS8 } from 'npm:jose@5.9.6';
 import { jwsInhalt, pruefeTransaktion } from './logik.js';
 
-// Prüft einen Kauf der iPhone-App bei Apple und trägt das Abo „Ohne Werbung“ oder das Vereinspaket ein (siehe docs/DB-KAUF.sql, docs/DB-PAKET.sql).
+// Prüft einen Kauf der iPhone-App bei Apple und trägt das Jahresabo oder das Vereinspaket ein (siehe docs/DB-KAUF.sql, docs/DB-PAKET.sql).
 //   Eingabe (angemeldet): { transactionId }  Ausgabe: { typ, aktiv, bis, art | plaetze }
 // Die App schickt nur die Nummer der Transaktion. Der Server fragt sie bei Apple ab (App Store Server API) und glaubt nur dieser Antwort.
 // Geheime Werte (Supabase, Edge Functions, Secrets; nie ins Repo): APPLE_KEY_ID, APPLE_ISSUER_ID, APPLE_PRIVATE_KEY (Inhalt der .p8-Datei).

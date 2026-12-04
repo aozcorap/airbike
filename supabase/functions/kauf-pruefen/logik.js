@@ -1,9 +1,8 @@
 // Reine Logik für die Prüfung eines Apple-Kaufs (ohne Netzwerk, damit sie sich testen lässt). Siehe index.ts.
-// Produkt-IDs: müssen genau so in App Store Connect angelegt sein (Abonnements, eine Abo-Gruppe „Ohne Werbung“).
+// Produkt-IDs: müssen genau so in App Store Connect angelegt sein (Abonnements, zwei Abo-Gruppen: „Jahresabo“ und „Vereinspaket“).
 export const BUNDLE = 'de.ozcorapci.nonstopboxing';
-// typ 'abo' = „Ohne Werbung“ für Privatpersonen, typ 'verein' = Vereinspaket (Jahresabo mit 3, 5 oder 10 Plätzen, eigene Abo-Gruppe „Vereinspaket“).
+// typ 'abo' = Jahresabo für Privatpersonen (ohne Werbung), typ 'verein' = Vereinspaket (Jahresabo mit 3, 5 oder 10 Plätzen, Abo-Gruppe „Vereinspaket“).
 export const PRODUKTE = {
-  'de.ozcorapci.nonstopboxing.abo.monat': { typ: 'abo', art: 'monat' },
   'de.ozcorapci.nonstopboxing.abo.jahr': { typ: 'abo', art: 'jahr' },
   'de.ozcorapci.nonstopboxing.verein3': { typ: 'verein', plaetze: 3 },
   'de.ozcorapci.nonstopboxing.verein5': { typ: 'verein', plaetze: 5 },
