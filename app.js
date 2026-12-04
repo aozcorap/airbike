@@ -2912,7 +2912,7 @@ async function maybeAskClub() {
   box.id = 'clubask';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', 'Vereinscode');
-  box.innerHTML = `<b>Hast du einen Code vom Verein?</b><p class="muted small">Dein Trainer gibt dir den Code. Dann trainierst du über deinen Verein. Ohne Code geht es einfach weiter. Du kannst ihn auch später unter Profil, Verein eingeben.</p><label for="clubCode" class="small" style="margin:0 0 4px">Vereinscode</label><input id="clubCode" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><p id="clubMsg" class="small" role="alert" style="color:#ff8b99;margin:8px 0 0" hidden></p><div class="btn-row"><button class="primary" data-act="club-ask-go">Ja, Code einlösen</button><button class="ghost" data-act="club-ask-later">Nein</button></div>`;
+  box.innerHTML = `<div class="clubask-in"><b>Hast du einen Code vom Verein?</b><p class="muted small">Dein Trainer gibt dir den Code. Dann trainierst du über deinen Verein. Ohne Code geht es einfach weiter. Du kannst ihn auch später unter Profil, Verein eingeben.</p><label for="clubCode" class="small" style="margin:0 0 4px">Vereinscode</label><input id="clubCode" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><p id="clubMsg" class="small" role="alert" style="color:#ff8b99;margin:8px 0 0" hidden></p><div class="btn-row"><button class="primary" data-act="club-ask-go">Ja, Code einlösen</button><button class="ghost" data-act="club-ask-later">Nein</button></div></div>`;
   document.body.appendChild(box);
 }
 async function clubAskGo() {
@@ -4910,12 +4910,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 183;
+const APP_BUILD = 184;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'Nach der Anmeldung steht die Frage nach dem Vereinscode allein auf dem Bildschirm.',
     'Einheitliches Aussehen: Knöpfe durchgehend rot, Blöcke wie Einstellungen, Jahresabo, Verein und „Gut zu wissen“ sind klar umrandet. Die Einstellungen sind in Abschnitte gegliedert.',
     'So startest du: Die Schritte sind wieder sauber untereinander, die Überschrift überlappt nicht mehr.',
     'Einstellungen: Der Knopf „Zum Fitness-Test“ ist jetzt rot wie die anderen Hauptknöpfe.',
