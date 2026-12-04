@@ -1385,10 +1385,11 @@ const privTestHtml = () => {
   if (!payUi() || !account || werbefreiBasis() || !clubInfo.loaded || !abo.loaded) return '';
   if (clubInfo.access && clubInfo.access.art === 'probe_vorbei') return ''; // Boxer im Verein ohne Paket: die Vereinskarte nennt die freien Einheiten schon
   const einh = freiUebrig();
-  const weiter = clubInfo.trainer ? 'Mit dem Paket für deinen Verein trainierst du kostenlos weiter, oder mit dem Jahresabo.' : `Mit dem Jahresabo trainierst du weiter (${PRICE.jahr} im Jahr).`;
   const ziel = clubInfo.trainer ? '#/verein' : '#/abo';
-  if (!einh) return `<a class="card link row" href="${ziel}"><span class="grow"><b>Deine freien Einheiten sind aufgebraucht</b><br><span class="muted small">${weiter}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
-  return `<a class="card link row" href="${ziel}"><span class="grow"><b>${einh === 1 ? 'Noch 1 freie Einheit' : `Noch ${einh} freie Einheiten`}</b><br><span class="muted small">Danach: ${weiter.charAt(0).toLowerCase() + weiter.slice(1)}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
+  const weg = clubInfo.trainer ? 'mit dem Paket für deinen Verein kostenlos weiter, oder mit dem Jahresabo' : `mit dem Jahresabo (${PRICE.jahr} im Jahr) weiter, oder mit dem Code deines Vereins`;
+  const karte = (titel, text) => `<a class="card link row" href="${ziel}"><span class="grow"><b>${titel}</b><br><span class="muted small">${text}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
+  if (!einh) return karte('Deine freien Einheiten sind aufgebraucht', `Du trainierst ${weg}.`);
+  return karte(einh === 1 ? 'Noch 1 freie Einheit' : `Noch ${einh} freie Einheiten`, `Danach trainierst du ${weg}.`);
 };
 const adDue = (id) => Boolean(account) && id !== 'test' && !werbefrei() && (!payUi() || adChoiceId === id);
 const adPlaceholderOn = () => AD_ENABLED && !nativePlugin('AdMob') && Boolean(account && (testPay() || vorschau())); // ohne Werbung in der App (1.1) auch kein Platzhalter; in der Web-Version bleibt er für Admin und Testkonten
@@ -1434,7 +1435,7 @@ function viewAbo(id) {
   <button class="${grey ? 'ghost' : 'primary'} block" style="margin-top:6px${grey ? ';opacity:.4' : ''}" data-act="abo-buy" ${grey ? 'disabled' : ''}>Jahresabo für ${PRICE.jahr} abschließen</button>
   ${kaufHint()}
   ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}`}
-  ${id && clubInfo.trainer ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Paket für meinen Verein</a>' : id && !verein && !clubInfo.access ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Ich habe einen Vereinscode</a>' : ''}
+  ${id && clubInfo.trainer ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Paket für meinen Verein</a>' : !verein && !clubInfo.access && !werbefreiBasis() ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Ich habe einen Vereinscode</a>' : ''}
   ${id && WERBUNG_STATT_ABO ? `<button class="ghost block" style="margin-top:14px" data-act="abo-skip" data-id="${esc(id)}">Weiter mit Werbung</button>` : ''}`;
 }
 // Meldet dem Server die laufenden Apple-Abos dieses Geräts (nach dem Anmelden, nach Verlängerungen, nach „Käufe wiederherstellen“)
@@ -1611,11 +1612,11 @@ function viewInfo() {
   const cur = steps.findIndex((x) => !x.done);
   const stepHtml = steps
     .map((x, i) => {
-      const cls = x.done ? 'done' : i === cur ? 'current' : 'later';
+      const cls = x.done ? 'done' : i === cur ? 'current' : 'spaeter'; // nicht 'later': so heißt schon ein Knopf-Stil
       return `<li class="stepcard ${cls}"><span class="stepnum">${x.done ? '✓' : i + 1}</span><div class="stepbody"><h3>${x.title}${i === cur ? '<span class="steptag">Jetzt</span>' : ''}</h3><p>${x.text}</p>${x.value ? `<p class="stepval">${esc(x.value)}</p>` : ''}${i === cur ? `<div class="stepact">${x.btn}</div>` : x.done ? `<div class="stepact">${x.again}</div>` : ''}</div></li>`;
     })
     .join('');
-  return `<a href="#/more" class="back">← Mehr</a><span class="kicker">Neu hier?</span><h1>So startest du</h1>
+  return `<a href="#/more" class="back">← Mehr</a><div class="kicker" style="margin-top:8px">Neu hier?</div><h1>So startest du</h1>
   <p class="muted">Drei Schritte, dann trainierst du nach deinem Plan.</p>
   <ol class="steps">${stepHtml}</ol>
   ${cur === -1 ? '<div class="notice">Alles eingerichtet. Deine nächste Einheit findest du unter <a href="#/"><u>Heute</u></a>.</div>' : ''}
@@ -1679,7 +1680,7 @@ function viewSettings() {
   <label for="maxW">Test-Watt (Durchschnitt deiner 3 Sprints)</label>
   <input id="maxW" type="number" inputmode="numeric" min="0" max="3000" step="5" value="${state.maxW || ''}" data-set="maxW" placeholder="z. B. 1000">
   <p class="muted small">Daraus berechnet die App alle Watt-Ziele. Am besten ermittelst du ihn mit dem geführten Fitness-Test.</p>
-  <a class="btn ghost block fitlink" href="#/test">Zum Fitness-Test →</a>
+  <a class="btn primary block fitlink" href="#/test">Zum Fitness-Test →</a>
   <label for="freq">Training am Air Bike pro Woche</label>
   <select id="freq" data-set="freq">${[1, 2, 3].map((n) => `<option value="${n}" ${Number(state.freq) === n ? 'selected' : ''}>${n}× pro Woche</option>`).join('')}</select>
   <div class="field-row">
@@ -4909,12 +4910,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 179;
+const APP_BUILD = 182;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'So startest du: Die Schritte sind wieder sauber untereinander, die Überschrift überlappt nicht mehr.',
+    'Einstellungen: Der Knopf „Zum Fitness-Test“ ist jetzt rot wie die anderen Hauptknöpfe.',
+    'Startseite: Nach den zwei freien Einheiten trainierst du mit dem Jahresabo oder mit dem Code deines Vereins weiter.',
     'Anmeldung: Nur noch mit E-Mail-Code. Den Vereinscode gibst du nach der Anmeldung ein.',
     'Erinnerungen zum Start: In der ersten Woche erinnert dich die App an Fitness-Test und Kampftermin, bis beides eingetragen ist. Abschalten unter Einstellungen, Erinnerungen.',
     'Plan: Er öffnet bei deiner aktuellen Woche. Erledigte Wochen davor sind eingeklappt und lassen sich antippen.',

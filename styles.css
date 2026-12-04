@@ -127,7 +127,7 @@ button:active, .btn:active { transform: scale(.98); }
 .btn.ghost, button.ghost { background: transparent; border: 1px solid var(--line); }
 .btn.danger, button.danger { background: rgba(255, 45, 70, .12); color: #ff8b99; }
 button.danger.block, .btn.danger.block { border: 1px solid rgba(255, 45, 70, .6); font-weight: 700; }
-.btn.fitlink { color: var(--data); border-color: var(--data); font-weight: 700; margin-top: 4px; }
+.btn.fitlink { display: block; text-align: center; margin-top: 4px; }
 .btn-row { display: flex; gap: 10px; margin: 12px 0; }
 .btn-row > * { flex: 1; }
 
@@ -407,7 +407,8 @@ body.obopen { overflow: hidden; }
 .stepcard.current .stepnum { background: var(--accent); border-color: var(--accent); color: #fff; }
 .stepcard.current p { color: var(--text); }
 .stepcard.done .stepnum { background: var(--ok); border-color: var(--ok); color: #05210e; }
-.stepcard.later { opacity: .65; }
+.stepcard.spaeter { background: var(--bg, transparent); border-style: dashed; }
+.stepcard.spaeter h3 { color: var(--muted); }
 
 /* Eigener Kalender */
 .datebtn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 17px; font-weight: 600; text-align: left; }
