@@ -22,7 +22,7 @@ export const client = { from: () => chain, rpc: () => ok(null), auth: { getSessi
 export const redirectUrl = () => location.origin + location.pathname;
 export const hasStoredSession = () => !cfg().abgemeldet; // abgemeldet: true zeigt die Anmeldeseite
 const user = { id: 'stub-user', email: 'stub@example.invalid', user_metadata: { birth_year: 1990 }, created_at: '2020-01-01T00:00:00Z' };
-export const currentUser = async () => (cfg().abgemeldet ? null : user);
+export const currentUser = async () => (cfg().abgemeldet ? null : { ...user, ...(cfg().seit ? { email_confirmed_at: cfg().seit } : {}) }); // seit: ISO-Zeit der Kontobestätigung (für die Erinnerungen zum Start)
 export const signOut = async () => {};
 export const sendCode = async () => ({ error: null });
 export const verifyCode = async () => ({ data: null, error: { message: 'stub' } });
