@@ -549,7 +549,9 @@ button.ghost.logout, .btn.ghost.logout { color: #fff; background: linear-gradien
 #gymBody input, #clubask input, #clubbuy input { background: #07090e; border: 1.5px solid #5b6784; font-size: 17px; min-height: 50px; }
 #gymBody input::placeholder, #clubask input::placeholder { color: #8d98b3; opacity: 1; }
 #gymBody input:disabled { opacity: .55; }
-#clubask { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); z-index: 256; padding: 16px; background: #1b1f28; border: 1px solid var(--accent); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); font-size: 15px; line-height: 1.4; }
+#clubask { position: fixed; inset: 0; z-index: 256; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 24px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px); background: var(--bg); font-size: 15px; line-height: 1.4; }
+#clubask .clubask-in { width: 100%; max-width: 460px; margin: auto; padding: 20px 18px; background: #1b1f28; border: 1px solid var(--accent); border-radius: 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); }
+#clubask .clubask-in > b { display: block; font-size: 19px; }
 #clubbuy { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); z-index: 256; padding: 16px; background: #1b1f28; border: 1px solid var(--accent); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); font-size: 15px; line-height: 1.4; }
 #clubask p, #clubbuy p { margin: 6px 0 12px; }
 #clubask .btn-row, #clubbuy .btn-row { display: flex; flex-direction: column; gap: 8px; }
