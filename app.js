@@ -1030,16 +1030,16 @@ function gymHtml() {
         ? `<div class="card"><h2 style="margin-top:0;font-size:20px">So geht es weiter</h2><ul class="fsteps">${step(false, 'Boxer anlegen', 'Schreibe den Namen und tippe auf „Boxer anlegen“.')}${step(false, 'Einladung schicken', 'Tippe neben dem Namen auf „Einladung kopieren“ und schicke den Text an den Boxer.')}${step(false, 'Boxer löst den Code ein', 'Er meldet sich als Privatperson an und trägt den Code ein. Dann siehst du seinen Stand.')}</ul></div>`
         : '';
     return `${msg}<div class="card"><div class="row between"><b>${esc(d.name)}</b><span class="chip ${total || probe === 'laeuft' || (neu && plan && !zwei) ? 'ok' : 'amber'}">${total ? `Paket: ${total} Boxer` : neu ? (zwei ? 'Paket nötig' : plan ? `Geplant: ${plan} Boxer` : 'Noch kein Paket') : probe === 'laeuft' ? (frei ? `Freigeschaltet bis ${freiTxt.slice(0, 6)}` : `Testzeit: ${testDaysText(testMs)}`) : probe === 'vorbei' ? (frei ? 'Freischaltung vorbei' : paketUi() ? 'Testzeit vorbei' : 'Zugang abgelaufen') : paketUi() ? 'Noch kein Paket' : 'Noch nicht freigeschaltet'}</span></div>
-    <p class="muted small" style="margin:8px 0 0">${neu ? (plan ? `${seats.length} von ${plan} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Jeder Boxer hat zwei freie Einheiten. ${zwei ? 'Ein Boxer hat seine zwei Einheiten gemacht. Kaufe jetzt das Paket, damit deine Boxer weiter trainieren.' : 'Sobald der erste Boxer zwei Einheiten gemacht hat, braucht ihr das Paket.'} Du als Trainer trainierst kostenlos.` : 'Gib zuerst an, wie viele Boxer mit der App trainieren sollen. Danach legst du sie an.') : total ? `${seats.length} von ${total} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren ohne Einschränkung.${gym.paket && gym.paket.quelle === 'apple' && gym.paket.bis ? ` Dein Paket gilt bis ${esc(new Date(gym.paket.bis).toLocaleDateString('de-DE'))}.` : ''}` : probe === 'laeuft' ? `${seats.length} von ${tplaetze} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. ${frei ? `Du und deine Boxer trainieren bis zum ${freiTxt} kostenlos. ${paketUi() ? 'Danach brauchst du ein Paket, sonst brauchen deine Boxer ein eigenes Abo.' : 'Danach trainiert ihr kostenlos weiter.'}` : `Du und deine Boxer trainieren in der Testzeit kostenlos. ${paketUi() ? 'Danach brauchst du das Paket, sonst brauchen deine Boxer ein eigenes Abo.' : 'Danach trainiert ihr kostenlos weiter.'}`} Die Codes bleiben gültig.` : probe === 'vorbei' ? (paketUi() ? `${frei ? 'Die Freischaltung ist vorbei.' : 'Die Testzeit ist vorbei.'} Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung, auch mit den bisherigen Codes. Bis dahin trainiert ihr mit Werbung oder Abo. Der Kauf der Pakete kommt mit der iPhone-App.` : `${frei ? 'Die Freischaltung ist vorbei.' : 'Der Zugang ist abgelaufen.'} Du und deine Boxer trainieren kostenlos weiter, die Codes bleiben gültig. Für eine Verlängerung schreibe an ${SUPPORT_MAIL}.`) : paketUi() ? 'Du hast noch keine Testzeit gestartet. Teste das volle Paket 14 Tage ohne Bezahlung.' : `Dein Verein ist angelegt. Wir schalten ihn für dich frei, danach kannst du deine Boxer anlegen. Schreibe dazu kurz an ${SUPPORT_MAIL}.`}</p></div>
+    <p class="muted small" style="margin:8px 0 0">${neu ? (plan ? `${seats.length} von ${plan} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Jeder Boxer hat zwei freie Einheiten. ${zwei ? 'Ein Boxer hat seine zwei Einheiten gemacht. Kaufe jetzt das Paket, damit deine Boxer weiter trainieren.' : 'Sobald der erste Boxer zwei Einheiten gemacht hat, braucht ihr das Paket.'} Mit dem Paket trainierst du als Trainer kostenlos mit.` : 'Gib zuerst an, wie viele Boxer mit der App trainieren sollen. Danach legst du sie an.') : total ? `${seats.length} von ${total} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. Du und deine Boxer trainieren ohne Einschränkung.${gym.paket && gym.paket.quelle === 'apple' && gym.paket.bis ? ` Dein Paket gilt bis ${esc(new Date(gym.paket.bis).toLocaleDateString('de-DE'))}.` : ''}` : probe === 'laeuft' ? `${seats.length} von ${tplaetze} Boxern angelegt, ${redeemed} haben ihren Code eingelöst. ${frei ? `Du und deine Boxer trainieren bis zum ${freiTxt} kostenlos. ${paketUi() ? 'Danach brauchst du ein Paket, sonst brauchen deine Boxer ein eigenes Abo.' : 'Danach trainiert ihr kostenlos weiter.'}` : `Du und deine Boxer trainieren in der Testzeit kostenlos. ${paketUi() ? 'Danach brauchst du das Paket, sonst brauchen deine Boxer ein eigenes Abo.' : 'Danach trainiert ihr kostenlos weiter.'}`} Die Codes bleiben gültig.` : probe === 'vorbei' ? (paketUi() ? `${frei ? 'Die Freischaltung ist vorbei.' : 'Die Testzeit ist vorbei.'} Mit dem Paket trainieren du und deine Boxer wieder ohne Werbung, auch mit den bisherigen Codes. Bis dahin trainiert ihr mit Werbung oder Abo. Der Kauf der Pakete kommt mit der iPhone-App.` : `${frei ? 'Die Freischaltung ist vorbei.' : 'Der Zugang ist abgelaufen.'} Du und deine Boxer trainieren kostenlos weiter, die Codes bleiben gültig. Für eine Verlängerung schreibe an ${SUPPORT_MAIL}.`) : paketUi() ? 'Du hast noch keine Testzeit gestartet. Teste das volle Paket 14 Tage ohne Bezahlung.' : `Dein Verein ist angelegt. Wir schalten ihn für dich frei, danach kannst du deine Boxer anlegen. Schreibe dazu kurz an ${SUPPORT_MAIL}.`}</p></div>
     ${neu && !plan ? `<div class="card"><h2 style="margin-top:0">Wie viele Boxer sollen mitmachen?</h2><p class="muted small">Das ist dein späteres Paket. Jeder Boxer hat zwei freie Einheiten. Sobald der erste Boxer sie gemacht hat, kaufst du das Paket.</p><div class="btn-row">${PAKETE.map((x) => `<button class="primary" data-act="gym-plan" data-n="${x.n}" ${gym.busy ? 'disabled' : ''}>${x.n} Boxer</button>`).join('')}</div><p class="muted small" style="margin:8px 0 0">${PAKETE.map((x) => `${x.n} Boxer: ${x.preis} im Jahr`).join(' · ')}</p></div>` : ''}
     ${guide}
     ${seats.length ? `<div class="card seats">${rows}</div>` : ''}
-    ${!total && payUi() && (!neu || zwei) ? `<div class="card"><h2 style="margin-top:0">${neu ? 'Paket kaufen' : 'Paket wählen'}</h2>${pkgBlockHtml('gym-pkg-buy', false)}</div>` : ''}
+    ${!total && payUi() && (!neu || plan) ? `<div class="card"><h2 style="margin-top:0">${neu ? 'Paket kaufen' : 'Paket wählen'}</h2>${neu && !zwei ? '<p class="muted small" style="margin:0 0 4px">Du kannst das Paket schon jetzt kaufen. Nötig ist es, sobald der erste Boxer zwei Einheiten gemacht hat.</p>' : ''}${pkgBlockHtml('gym-pkg-buy', false)}</div>` : ''}
     <div class="card"><h2 style="margin-top:0">Neuer Boxer</h2>
     <p class="muted small">Jeder Boxer bekommt einen eigenen Code. Verlässt ein Boxer den Verein selbst, ist sein Platz wieder frei und hat einen neuen Code. Du kannst einen Boxer auch selbst löschen.</p>
     <label for="gymSeatName" class="small" style="margin:0 0 4px">Name des Boxers</label>
-    <input id="gymSeatName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Lena" ${allowed && !full ? '' : 'disabled'}>
-    <button class="primary block" style="margin-top:10px" data-act="gym-add" ${allowed && !full && !gym.busy ? '' : 'disabled'}>Boxer anlegen</button>
+    <input id="gymSeatName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Lena" ${allowed && !full && !(neu && !plan) ? '' : 'disabled'}>
+    <button class="primary block" style="margin-top:10px" data-act="gym-add" ${allowed && !full && !gym.busy && !(neu && !plan) ? '' : 'disabled'}>Boxer anlegen</button>
     ${total && full ? '<p class="muted small" style="margin-bottom:0">Alle Plätze im Paket sind vergeben. Lösche einen Boxer oder nimm ein größeres Paket.</p>' : ''}
     ${neu && !plan ? '<p class="muted small" style="margin-bottom:0">Gib zuerst oben an, wie viele Boxer mitmachen sollen.</p>' : ''}
     ${neu && plan && full ? '<p class="muted small" style="margin-bottom:0">Alle geplanten Plätze sind vergeben.</p>' : ''}
@@ -1049,7 +1049,7 @@ function gymHtml() {
     ${account && account.isAdmin ? `<div class="card"><h2 style="margin-top:0">Test-Paket (nur für dich)</h2><p class="muted small">Ersetzt den Kauf, solange es ihn noch nicht gibt.</p><div class="btn-row">${[0, 3, 5, 10].map((n) => `<button class="ghost" data-act="gym-pkg" data-n="${n}" ${n === total ? 'aria-pressed="true"' : ''}>${n ? n + ' Boxer' : 'Kein Paket'}</button>`).join('')}</div><p class="muted small">Testzeit verschieben (nur ohne Paket). „Kein Paket“ setzt die Testzeit zurück.</p><div class="btn-row"><button class="ghost" data-act="gym-weekset" data-d="-1">Testzeit beenden</button><button class="ghost" data-act="gym-weekset" data-d="14">Neue 14 Tage</button></div></div>` : ''}`;
   }
   if (gym.access && gym.access.art === 'probe_vorbei') {
-    return `${msg}<div class="card"><div class="row between"><b>${esc(gym.access.verein)}</b><span class="chip amber">${paketUi() ? 'Noch kein Paket' : 'Zugang abgelaufen'}</span></div><p class="muted small" style="margin:8px 0 0">${paketUi() ? `Dein Verein hat noch kein Paket. ${freiUebrig() ? `Du hast noch ${freiUebrig() === 1 ? 'eine freie Einheit' : `${freiUebrig()} freie Einheiten`}.` : 'Deine freien Einheiten sind aufgebraucht.'} Danach trainierst du weiter, sobald dein Trainer das Paket gekauft hat, oder mit einem eigenen Jahresabo.` : 'Der Zugang deines Vereins ist abgelaufen. Du trainierst kostenlos weiter.'} Dein Code bleibt gültig und dein Fortschritt bleibt.</p></div>
+    return `${msg}<div class="card"><div class="row between"><b>${esc(gym.access.verein)}</b><span class="chip amber">${paketUi() ? 'Noch kein Paket' : 'Zugang abgelaufen'}</span></div><p class="muted small" style="margin:8px 0 0">${paketUi() ? `Dein Verein hat noch kein Paket. ${freiUebrig() ? `Du hast noch ${freiUebrig() === 1 ? 'eine freie Einheit' : `${freiUebrig()} freie Einheiten`}.` : 'Deine freien Einheiten sind aufgebraucht.'} ${freiUebrig() ? 'Danach trainierst' : 'Du trainierst'} weiter, sobald dein Trainer das Paket gekauft hat, oder mit einem eigenen Jahresabo.` : 'Der Zugang deines Vereins ist abgelaufen. Du trainierst kostenlos weiter.'} Dein Code bleibt gültig und dein Fortschritt bleibt.</p></div>
     <div class="card"><h2 style="margin-top:0">Verein verlassen</h2><p class="muted small">Dein Trainer sieht dich danach nicht mehr. Dein Konto und dein Fortschritt bleiben. Du kannst später einen neuen Code einlösen.</p><button class="ghost block" data-act="gym-leave" ${gym.busy ? 'disabled' : ''}>Verein verlassen</button></div>`;
   }
   if (gym.access) {
@@ -1062,7 +1062,7 @@ function gymHtml() {
   <input id="gymCode" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
   <button class="main block" style="margin-top:10px" data-act="gym-redeem" ${gym.busy ? 'disabled' : ''}>Code einlösen</button></div>
   <div class="card"><h2 style="margin-top:0">Ich bin Trainer</h2>
-  <p class="muted small">Lege deinen Verein an und gib deinen Boxern je einen eigenen Code. ${paketUi() ? 'Pakete gibt es für 3, 5 oder 10 Boxer. Du als Trainer trainierst kostenlos.' : 'Wir schalten deinen Verein nach dem Anlegen für dich frei.'}</p>
+  <p class="muted small">Lege deinen Verein an und gib deinen Boxern je einen eigenen Code. ${paketUi() ? 'Pakete gibt es für 3, 5 oder 10 Boxer. Mit dem Paket trainierst du als Trainer kostenlos mit.' : 'Wir schalten deinen Verein nach dem Anlegen für dich frei.'}</p>
   <label for="gymName" class="small" style="margin:0 0 4px">Name des Vereins</label>
   <input id="gymName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Boxclub Musterstadt">
   <button class="main block" style="margin-top:10px" data-act="gym-create" ${gym.busy ? 'disabled' : ''}>Verein anlegen</button></div>`;
@@ -1283,6 +1283,7 @@ function viewProfile() {
     return `<a href="#/" class="back">← Zurück</a><h1>Profil</h1><div id="trBody">${trainerHtml()}</div>
   ${row('#/verein', 'Deine Boxer', 'Boxer anlegen, Einladung schicken, Codes kopieren')}
   ${row('#/settings', 'Einstellungen', 'Kampf, Training, Erinnerungen, Daten, Konto löschen')}
+  ${payUi() && !abo.aktiv && !werbefreiBasis() ? row('#/abo', 'Jahresabo', `${PRICE.jahr} im Jahr`) : ''}
   ${accountCardHtml()}
   <p class="muted small">„Voll trainiert“ heißt: geplante Zeit komplett gelaufen, nichts übersprungen, keine Pause, App nicht verlassen. Die App misst, dass der Timer lief, nicht, dass jemand gefahren ist.</p>`;
   }
@@ -1332,15 +1333,39 @@ const testPay = () => Boolean(account && account.isTester && !account.isAdmin); 
 const payUi = () => Boolean((KAUF_AKTIV || !isNativeApp()) && account && (testPay() || (PAYWALL_FUER_ALLE && isNativeApp()) || vorschau()));
 const kaufHint = () => (isNativeApp() ? '' : testPay() ? '<p class="testhint">Zum Testen in der Web-Version: der Kauf wird nur gespielt.</p>' : '<div class="notice" style="margin-top:10px"><b>Vorschau:</b> Bezahlen ist noch nicht freigeschaltet. Du nutzt alles vorerst kostenlos.</div>');
 const kaufVorschauAlert = () => alert('Bezahlen ist noch nicht freigeschaltet. Das ist eine Vorschau, du trainierst vorerst kostenlos weiter.');
-// Voller Zugang ohne Abo: Admin, Trainer (trainiert immer kostenlos, Entscheidung 04.12.2026), Abo, Boxer mit Platz in einem Verein mit Paket
-const werbefreiBasis = () => Boolean((account && account.isAdmin) || clubInfo.trainer || abo.aktiv || (clubInfo.access && clubInfo.access.art === 'verein')); // access.art 'verein' ist ein Boxer mit Platz in einem Verein mit Paket
+// Voller Zugang ohne Abo: Admin, Trainer eines Vereins mit Paket oder Freischaltung (Bonus für den Verein, erst mit dem Paket:
+// Entscheidung des Betreibers 04.12.2026, sonst trainiert jeder mit einem erfundenen Verein kostenlos), Abo, Boxer mit Platz in einem Verein mit Paket
+const trainerFrei = () => Boolean(clubInfo.trainer && ((clubInfo.seatsTotal || 0) > 0 || clubInfo.probe === 'laeuft'));
+const werbefreiBasis = () => Boolean((account && account.isAdmin) || trainerFrei() || abo.aktiv || (clubInfo.access && clubInfo.access.art === 'verein')); // access.art 'verein' ist ein Boxer mit Platz in einem Verein mit Paket
 // Zwei freie Einheiten (Entscheidung des Betreibers, 04.12.2026, ersetzt die Testzeit von 14 Tagen): Jeder, privat oder im Verein ohne Paket,
 // trainiert zwei Einheiten kostenlos. Eine Einheit zählt, sobald sie gestartet wurde. Danach braucht er das Jahresabo oder einen Platz
 // in einem Verein mit Paket. Der Stand liegt im Konto (state.test.n). Kaufen geht jederzeit auch vorher (Profil, „Jahresabo“).
 const FREI_EINHEITEN = 2;
 const freiUebrig = () => Math.max(0, FREI_EINHEITEN - (Number(state.test && state.test.n) || 0));
 const privTestOn = () => freiUebrig() > 0;
-const werbefrei = () => werbefreiBasis() || privTestOn();
+// Zuletzt bekannter Zugang je Konto (ohne Netz oder kurz nach dem Start, bevor Abo und Verein geladen sind)
+const ZUGANG_KEY = 'redline.zugang';
+function merkeZugang() {
+  if (!account || !abo.loaded || !clubInfo.loaded) return;
+  try {
+    const ohneAbo = Boolean((account && account.isAdmin) || trainerFrei() || (clubInfo.access && clubInfo.access.art === 'verein'));
+    localStorage.setItem(ZUGANG_KEY, JSON.stringify({ uid: account.id, frei: werbefreiBasis(), bis: abo.aktiv && !ohneAbo ? abo.bis : '', at: Date.now() }));
+  } catch {
+    /* ohne Speicher wird beim nächsten Start neu geladen */
+  }
+}
+const zugangGemerkt = () => {
+  try {
+    const z = JSON.parse(localStorage.getItem(ZUGANG_KEY) || 'null');
+    if (!z || !account || z.uid !== account.id || !z.frei) return false;
+    if (!(Number(z.at) > Date.now() - 7 * DAY)) return false; // länger als 7 Tage nicht bestätigt: nicht mehr verlassen
+    return !z.bis || Date.parse(z.bis) + 3 * DAY > Date.now(); // abgelaufenes Abo zählt nicht (3 Tage Puffer, falls die Verlängerung noch nicht da ist)
+  } catch {
+    return false;
+  }
+};
+const zugangOffen = () => (!abo.loaded || !clubInfo.loaded) && zugangGemerkt(); // noch nicht geladen, aber zuletzt freier Zugang
+const werbefrei = () => werbefreiBasis() || zugangOffen() || privTestOn();
 // Startet die Testzeit, sobald klar ist, dass das Konto nicht über einen Verein abgedeckt ist
 function ensurePrivTest() {
   if (!account || (state.test && state.test.start) || !clubInfo.loaded || werbefreiBasis()) return;
@@ -1349,18 +1374,21 @@ function ensurePrivTest() {
 }
 // Eine Einheit wurde gestartet: während der Testzeit mitzählen
 function privTestCount() {
-  if (!account || werbefreiBasis()) return;
+  if (!account || werbefreiBasis() || zugangOffen()) return;
   ensurePrivTest();
-  if (!state.test || !privTestOn()) return;
+  if (!state.test) state.test = { start: Date.now(), n: 0 }; // auch ohne Netz zählen (Vereinsstand noch nicht geladen)
+  if (!privTestOn()) return;
   state.test = { ...state.test, n: (Number(state.test.n) || 0) + 1 };
   save();
 }
 const privTestHtml = () => {
-  if (!payUi() || !account || werbefreiBasis() || !clubInfo.loaded) return '';
+  if (!payUi() || !account || werbefreiBasis() || !clubInfo.loaded || !abo.loaded) return '';
   if (clubInfo.access && clubInfo.access.art === 'probe_vorbei') return ''; // Boxer im Verein ohne Paket: die Vereinskarte nennt die freien Einheiten schon
   const einh = freiUebrig();
-  if (!einh) return `<a class="card link row" href="#/abo"><span class="grow"><b>Deine freien Einheiten sind aufgebraucht</b><br><span class="muted small">Mit dem Jahresabo trainierst du weiter (${PRICE.jahr} im Jahr).</span></span><span class="chev" aria-hidden="true">›</span></a>`;
-  return `<a class="card link row" href="#/abo"><span class="grow"><b>${einh === 1 ? 'Noch 1 freie Einheit' : `Noch ${einh} freie Einheiten`}</b><br><span class="muted small">Danach trainierst du mit dem Jahresabo weiter (${PRICE.jahr} im Jahr).</span></span><span class="chev" aria-hidden="true">›</span></a>`;
+  const weiter = clubInfo.trainer ? 'Mit dem Paket für deinen Verein trainierst du kostenlos weiter, oder mit dem Jahresabo.' : `Mit dem Jahresabo trainierst du weiter (${PRICE.jahr} im Jahr).`;
+  const ziel = clubInfo.trainer ? '#/verein' : '#/abo';
+  if (!einh) return `<a class="card link row" href="${ziel}"><span class="grow"><b>Deine freien Einheiten sind aufgebraucht</b><br><span class="muted small">${weiter}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
+  return `<a class="card link row" href="${ziel}"><span class="grow"><b>${einh === 1 ? 'Noch 1 freie Einheit' : `Noch ${einh} freie Einheiten`}</b><br><span class="muted small">Danach: ${weiter.charAt(0).toLowerCase() + weiter.slice(1)}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
 };
 const adDue = (id) => Boolean(account) && id !== 'test' && !werbefrei() && (!payUi() || adChoiceId === id);
 const adPlaceholderOn = () => AD_ENABLED && !nativePlugin('AdMob') && Boolean(account && (testPay() || vorschau())); // ohne Werbung in der App (1.1) auch kein Platzhalter; in der Web-Version bleibt er für Admin und Testkonten
@@ -1371,10 +1399,11 @@ async function loadAbo() {
     const { data, error } = await withTimeout(cloud.aboStatus(), 8000);
     if (error) return;
     abo = { loaded: true, aktiv: Boolean(data && data.aktiv), art: (data && data.art) || '', bis: (data && data.bis) || '' };
+    merkeZugang();
   } catch {
     /* ohne Verbindung bleibt es beim bisherigen Stand */
   }
-  if (['#/profile', '#/abo'].includes(location.hash) && !document.querySelector('.timer')) route();
+  if ((['', '#', '#/', '#/profile', '#/abo'].includes(location.hash) || location.hash.startsWith('#/run/')) && !document.querySelector('.timer') && !document.getElementById('onboard')) route();
 }
 const aboBisText = () => {
   const d = new Date(abo.bis);
@@ -1397,15 +1426,15 @@ function viewAbo(id) {
   const verein = clubInfo.access && clubInfo.access.art === 'probe_vorbei'; // Boxer mit Platz in einem Verein, der noch kein Paket hat
   const einh = freiUebrig();
   const intro = id
-    ? `Deine zwei freien Einheiten sind vorbei. ${verein ? `Dein Verein „${esc(clubInfo.access.verein)}“ hat noch kein Paket. Frag deinen Trainer danach, oder trainiere mit deinem eigenen Jahresabo weiter.` : 'Mit dem Jahresabo trainierst du weiter.'}`
+    ? `Deine zwei freien Einheiten sind vorbei. ${clubInfo.trainer ? 'Kaufe das Paket für deinen Verein, dann trainierst du als Trainer kostenlos mit. Oder trainiere mit deinem eigenen Jahresabo weiter.' : verein ? `Dein Verein „${esc(clubInfo.access.verein)}“ hat noch kein Paket. Frag deinen Trainer danach, oder trainiere mit deinem eigenen Jahresabo weiter.` : 'Mit dem Jahresabo trainierst du weiter.'}`
     : werbefreiBasis() ? 'Du brauchst kein Abo, du trainierst schon ohne Grenze.' : einh ? `Du hast noch ${einh === 1 ? '1 freie Einheit' : `${einh} freie Einheiten`}. Das Abo kannst du schon jetzt abschließen.` : 'Mit dem Jahresabo trainierst du ohne Grenze weiter.';
   return `${id ? '<a href="#/" class="back">← Zurück</a>' : '<a href="#/profile" class="back">← Profil</a>'}<h1>${id ? 'Weiter trainieren' : 'Jahresabo'}</h1>
   <p class="muted">${intro}</p>
-  <div class="pk sel" ${grey ? 'style="opacity:.4"' : ''}><div class="top"><b>Jahresabo</b><span class="pr">${PRICE.jahr}</span></div><span class="muted small">1,25 € im Monat</span><ul><li>Alle Einheiten bis zum Kampf</li><li>Jederzeit kündbar</li></ul></div>
+  ${!id && werbefreiBasis() ? '' : `<div class="pk sel" ${grey ? 'style="opacity:.4"' : ''}><div class="top"><b>Jahresabo</b><span class="pr">${PRICE.jahr}</span></div><span class="muted small">1,25 € im Monat</span><ul><li>Alle Einheiten bis zum Kampf</li><li>Jederzeit kündbar</li></ul></div>
   <button class="${grey ? 'ghost' : 'primary'} block" style="margin-top:6px${grey ? ';opacity:.4' : ''}" data-act="abo-buy" ${grey ? 'disabled' : ''}>Jahresabo für ${PRICE.jahr} abschließen</button>
   ${kaufHint()}
-  ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}
-  ${id && !verein && !clubInfo.access ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Ich habe einen Vereinscode</a>' : ''}
+  ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}`}
+  ${id && clubInfo.trainer ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Paket für meinen Verein</a>' : id && !verein && !clubInfo.access ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Ich habe einen Vereinscode</a>' : ''}
   ${id && WERBUNG_STATT_ABO ? `<button class="ghost block" style="margin-top:14px" data-act="abo-skip" data-id="${esc(id)}">Weiter mit Werbung</button>` : ''}`;
 }
 // Meldet dem Server die laufenden Apple-Abos dieses Geräts (nach dem Anmelden, nach Verlängerungen, nach „Käufe wiederherstellen“)
@@ -1462,7 +1491,7 @@ async function aboBuyApple() {
     const { error } = await withTimeout(cloud.aboApple(t.transactionId), 15000);
     if (error) throw error;
     await loadAbo();
-    toast('Danke! Ohne Werbung ist aktiv');
+    toast('Danke! Dein Jahresabo ist aktiv');
     route();
   } catch (e) {
     const msg = String((e && (e.message || e.code)) || e).toLowerCase();
@@ -1475,7 +1504,7 @@ async function aboRestore() {
   if (!p) return;
   try { await withTimeout(p.restorePurchases(), 20000); } catch { /* weiter mit der Prüfung */ }
   const ok = await iapSync();
-  if (ok && abo.aktiv) { toast('Ohne Werbung ist wieder aktiv'); route(); } else alert('Es wurde kein laufendes Abo gefunden.');
+  if (ok && abo.aktiv) { toast('Dein Jahresabo ist wieder aktiv'); route(); } else alert('Es wurde kein laufendes Abo gefunden.');
 }
 async function aboBuy() {
   if (iap()) return aboBuyApple();
@@ -1488,7 +1517,7 @@ async function aboBuy() {
     const { error } = await withTimeout(cloud.aboTestBuy(aboPick), 12000);
     if (error) throw error;
     await loadAbo();
-    toast('Testkauf gespielt: Ohne Werbung ist aktiv');
+    toast('Testkauf gespielt: Jahresabo ist aktiv');
     route();
   } catch {
     alert('Das hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal.');
@@ -2772,9 +2801,10 @@ async function loadClubInfo() {
     const [g, a] = await withTimeout(Promise.all([cloud.gymLoad(), cloud.gymAccess()]), 8000);
     if (g.error || a.error) return;
     clubInfo = { loaded: true, access: a.data || null, trainer: Boolean(g.data), attention: clubInfo.attention || 0, ...clubSeats(g.data) };
+    merkeZugang();
     if (clubInfo.trainer) loadTrainerAttention();
     ensurePrivTest(); // ohne Verein beginnt jetzt die Testzeit (14 Tage oder zwei Einheiten ohne Werbung)
-    if (['', '#', '#/', '#/profile'].includes(location.hash) && !document.querySelector('.timer') && !document.getElementById('onboard')) route();
+    if ((['', '#', '#/', '#/profile'].includes(location.hash) || location.hash.startsWith('#/run/')) && !document.querySelector('.timer') && !document.getElementById('onboard')) route();
   } catch {
     /* ohne Verbindung bleibt der Hinweis einfach weg */
   }
@@ -2843,17 +2873,40 @@ function clubHomeHtml() {
   if (hidden) return '';
   return `<div class="card"><b>Du hast einen Vereinscode?</b><p class="muted small" style="margin:6px 0 0">Dein Trainer gibt ihn dir. Dann trainierst du über deinen Verein.</p><div class="btn-row"><a class="btn primary" href="#/verein">Code eingeben</a><button class="ghost" data-act="club-hide">Ausblenden</button></div></div>`;
 }
-async function maybeAskClub() {
-  if (readPendClub()) return maybeAskNotif(); // wer sich als Verein registriert hat, wird nicht nach einem Vereinscode gefragt
-  if (!account || document.getElementById('clubask') || document.getElementById('onboard') || document.body.classList.contains('running')) return maybeAskNotif();
+// Frage „Hast du einen Code vom Verein?“ direkt nach der Anmeldung, einmal je Konto und Gerät (Entscheidung des Betreibers, 04.12.2026).
+// Danach geht es weiter: bei neuen Konten mit der Einrichtung (clubAskNext), sonst mit der Frage nach den Mitteilungen.
+let clubAskNext = null;
+let clubAskLaeuft = false;
+const clubAskKey = () => `${CLUBASK_KEY}.${account ? account.id : ''}`;
+function clubAskGemerkt() {
   try {
-    if (localStorage.getItem(CLUBASK_KEY)) return maybeAskNotif();
-    localStorage.setItem(CLUBASK_KEY, '1');
+    localStorage.setItem(clubAskKey(), '1');
   } catch {
-    return maybeAskNotif();
+    /* ohne Speicher wird beim nächsten Start noch einmal gefragt */
   }
-  if (!clubInfo.loaded) await loadClubInfo();
-  if (clubInfo.access || clubInfo.trainer || account.isAdmin) return maybeAskNotif();
+}
+function clubAskWeiter(notif = true) {
+  const next = clubAskNext;
+  clubAskNext = null;
+  if (next) next();
+  else if (notif) maybeAskNotif();
+}
+async function maybeAskClub() {
+  if (readPendClub()) return clubAskWeiter(false); // wer sich als Verein registriert hat, wird nicht nach einem Vereinscode gefragt
+  if (!account || document.getElementById('clubask') || document.getElementById('onboard') || document.body.classList.contains('running')) return clubAskWeiter(false);
+  try {
+    if (localStorage.getItem(clubAskKey())) return clubAskWeiter(false);
+  } catch {
+    return clubAskWeiter(false);
+  }
+  clubAskLaeuft = true; // solange keine andere Frage öffnen
+  if (!clubInfo.loaded) await Promise.race([loadClubInfo(), new Promise((r) => setTimeout(r, 3000))]);
+  clubAskLaeuft = false;
+  if (document.getElementById('clubask') || document.getElementById('notifask') || document.getElementById('onboard')) return;
+  if (clubInfo.access || clubInfo.trainer || account.isAdmin) {
+    clubAskGemerkt();
+    return clubAskWeiter(false);
+  }
   const box = document.createElement('div');
   box.id = 'clubask';
   box.setAttribute('role', 'dialog');
@@ -2865,6 +2918,11 @@ async function clubAskGo() {
   const el = document.getElementById('clubCode');
   const msg = document.getElementById('clubMsg');
   if (!el || !msg || el.disabled) return;
+  if (!el.value.trim()) {
+    msg.textContent = 'Bitte gib deinen Code ein, oder tippe auf „Nein“.';
+    msg.hidden = false;
+    return;
+  }
   el.disabled = true;
   msg.hidden = true;
   try {
@@ -2876,10 +2934,11 @@ async function clubAskGo() {
       return;
     }
     document.getElementById('clubask')?.remove();
+    clubAskGemerkt();
     toast('Code eingelöst');
     clubInfo = { loaded: false, access: null, trainer: false };
     await loadClubInfo();
-    setTimeout(maybeAskNotif, 600);
+    setTimeout(clubAskWeiter, 600);
   } catch {
     msg.textContent = gymErr(null);
     msg.hidden = false;
@@ -2936,6 +2995,8 @@ async function openClubSignup() {
 }
 function viewPaket() {
   const p = readPendClub();
+  if (p && !viewPaket.seen && [3, 5, 10].includes(Number(p.pkg))) authPkg = Number(p.pkg); // gewählte Boxerzahl aus der Registrierung
+  viewPaket.seen = true;
   if (!account || !p) return '<a href="#/" class="back">← Zurück</a><h1>Verein anlegen</h1><div class="notice">Es gibt keinen offenen Vereinswunsch.</div>';
   const feat = '<ul class="feat"><li>Ein Platz mit eigenem Code für jeden Boxer</li><li>Traineransicht: Stand, Aufmerksamkeit, letzte Einheiten</li><li>Alle Boxer trainieren ohne eigenes Abo</li><li><b>Dazu für dich:</b> Du als Trainer trainierst kostenlos mit</li></ul>';
   if (!paketUi()) {
@@ -2957,9 +3018,12 @@ async function clubBuyGo() {
   const btn = document.querySelector('[data-act="clubbuy-go"]');
   if (btn) btn.disabled = true;
   try {
-    const r = await withTimeout(cloud.gymCreate(p.name), 12000);
-    if (r.error) throw r.error;
-    if (r.data && r.data.fehler) throw new Error(String(r.data.fehler));
+    const vorhanden = await withTimeout(cloud.gymLoad(), 12000).catch(() => null); // zweiter Versuch: Verein ist schon angelegt, nur noch die Boxerzahl setzen
+    if (!(vorhanden && vorhanden.data)) {
+      const r = await withTimeout(cloud.gymCreate(p.name), 12000);
+      if (r.error) throw r.error;
+      if (r.data && r.data.fehler) throw new Error(String(r.data.fehler));
+    }
     if (paketUi()) {
       const r2 = await withTimeout(cloud.gymPlan(authPkg), 12000); // geplante Boxerzahl, das Paket folgt nach den ersten zwei Einheiten
       if (r2.error) throw r2.error;
@@ -3012,7 +3076,7 @@ function maybeAskNotif() {
   // state.notify schon an (über die Frage vor der Einrichtung), aber noch keine Tageszeit gewählt: einmal danach fragen
   const askWhenOnly = state.notify && !state.when && setupAskDone();
   if (!nativePlugin('LocalNotifications') || !state.onboarded || (state.notify && !askWhenOnly)) return;
-  if (document.getElementById('notifask') || document.getElementById('clubask') || document.body.classList.contains('running') || document.getElementById('onboard')) return;
+  if (clubAskLaeuft || document.getElementById('notifask') || document.getElementById('clubask') || document.body.classList.contains('running') || document.getElementById('onboard')) return;
   try {
     if (localStorage.getItem(NOTIFASK_KEY)) return;
     localStorage.setItem(NOTIFASK_KEY, '1');
@@ -3415,7 +3479,7 @@ const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 function mergeStates(base, local, remote) {
   const out = { ...remote };
   for (const k of new Set([...Object.keys(local), ...Object.keys(base)])) {
-    if (isObj(local[k]) && isObj(remote[k])) {
+    if (k !== 'test' && isObj(local[k]) && isObj(remote[k])) {
       const merged = { ...remote[k] };
       for (const kk of new Set([...Object.keys(local[k]), ...Object.keys(base[k] || {})])) {
         if (!same(local[k][kk], (base[k] || {})[kk])) {
@@ -3424,6 +3488,11 @@ function mergeStates(base, local, remote) {
         }
       }
       out[k] = merged;
+    } else if (k === 'test') {
+      // freie Einheiten: der höchste Zähler gewinnt, damit ein zweites Gerät oder eine alte Sicherung keine Einheiten schenkt
+      const n = (x) => (isObj(x) ? Number(x.n) || 0 : 0);
+      const best = [local[k], remote[k], base[k]].filter(isObj).sort((a, b) => n(b) - n(a))[0];
+      if (best) out[k] = best;
     } else if (!same(local[k], base[k])) {
       if (k in local) out[k] = local[k];
       else delete out[k];
@@ -3630,6 +3699,13 @@ async function startSession(user, quick = false) {
   document.getElementById('sessionexp')?.remove();
   // since: Zeitpunkt der Bestätigung des Kontos (für die Erinnerung nach 24 Stunden, gilt nur für neue Konten)
   account = { id: user.id, email: user.email || readSync().email || '', birthYear: await loadBirthYear(user, quick), since: Date.parse(user.email_confirmed_at || user.created_at || '') || 0 };
+  try {
+    const sk = `redline.since.${user.id}`; // ohne Netz fehlt das Datum: dann das zuletzt bekannte nehmen
+    if (account.since) localStorage.setItem(sk, String(account.since));
+    else account.since = Number(localStorage.getItem(sk)) || 0;
+  } catch {
+    /* ohne Speicher entfallen die Erinnerungen zum Start bis zum nächsten Start mit Netz */
+  }
   if (quick) {
     // Server nicht erreichbar: sofort mit lokalen Daten starten, Abgleich läuft im Hintergrund
     syncStatus = 'offline';
@@ -3694,9 +3770,15 @@ async function startSession(user, quick = false) {
   const pendClub = readPendClub() || adoptMetaClub(user);
   if (pendClub) setTimeout(() => openClubSignup(), 800); // Verein: keine Einrichtung für Privatpersonen, sondern gleich das Paket bestätigen
   if (!account.birthYear) setTimeout(retryBirthYear, 8000);
-  if (!state.onboarded && !pendClub) {
-    startOnboarding();
-    setTimeout(maybeAskSetupNudge, 2500);
+  if (!pendClub) {
+    // Nach der Anmeldung zuerst die Frage nach dem Vereinscode, bei neuen Konten danach die Einrichtung
+    if (!state.onboarded) {
+      clubAskNext = () => {
+        startOnboarding();
+        setTimeout(maybeAskSetupNudge, 2500);
+      };
+    }
+    setTimeout(maybeAskClub, 600);
   }
   scheduleReminder();
   updateTrainerInfo();
@@ -3840,7 +3922,7 @@ const PENDCLUB_KEY = 'redline.pendclub';
 const kindSwitch = () => `<div class="kindsw" role="tablist"><button class="${authKind === 'privat' ? 'on' : ''}" data-act="auth-kind" data-k="privat" role="tab">Privatperson</button><button class="${authKind === 'verein' ? 'on' : ''}" data-act="auth-kind" data-k="verein" role="tab">Verein</button></div>`;
 function clubSignupHtml() {
   return `<h2 style="font-size:22px;margin:4px 0 4px">Dein Verein mit Nonstop Boxing</h2>
-    ${paketUi() ? `<div class="notice" style="margin:0 0 10px"><b>Jeder Boxer hat zwei freie Einheiten.</b><br>Du legst deine Boxer an und gibst ihnen ihre Codes. Sobald der erste Boxer zwei Einheiten gemacht hat, kaufst du das Paket. Du als Trainer trainierst kostenlos.</div>
+    ${paketUi() ? `<div class="notice" style="margin:0 0 10px"><b>Jeder Boxer hat zwei freie Einheiten.</b><br>Du legst deine Boxer an und gibst ihnen ihre Codes. Sobald der erste Boxer zwei Einheiten gemacht hat, kaufst du das Paket. Mit dem Paket trainierst du als Trainer kostenlos mit.</div>
     <p class="muted small" style="margin:0 0 6px">Für Vereine gibt es drei Jahrespakete. Nach der Anmeldung gibst du an, wie viele Boxer mitmachen.</p>` : `<div class="notice" style="margin:0 0 10px"><b>Wir schalten deinen Verein für dich frei.</b><br>Lege deinen Verein an und schreibe uns danach kurz an ${SUPPORT_MAIL}. Dann trainierst du mit deinen Boxern kostenlos.</div>`}
     <ul class="feat"><li>Ein Platz mit eigenem Code für jeden Boxer</li><li>Traineransicht: Stand, Aufmerksamkeit, letzte Einheiten</li><li>Alle Boxer trainieren ohne eigenes Abo</li><li><b>Dazu für dich:</b> Du als Trainer trainierst kostenlos mit</li><li>Plätze jederzeit neu vergeben</li>${paketUi() ? '<li>Paket als Jahresabo, jederzeit kündbar</li>' : ''}</ul>${paketUi() ? `<div class="paketinfo">${PAKETE.map((x) => `<div class="row between"><span>${x.n} Boxer</span><b>${x.preis} im Jahr</b></div>`).join('')}</div>` : ''}`;
 }
@@ -3862,9 +3944,8 @@ function renderAuth(view = 'login') {
   let body = '';
   if (view === 'login') {
     body = `${authBrand()}${authTabs('login')}${authMessage()}
-      <p class="muted" style="margin:0 0 4px">Mit einem Vereinscode meldest du dich direkt an. Ohne Vereinscode schicken wir dir einen Code per E-Mail.</p>
+      <p class="muted" style="margin:0 0 4px">Wir schicken dir einen Code per E-Mail. Einen Vereinscode gibst du erst nach der Anmeldung ein.</p>
       <label for="aEmail">E-Mail</label><input id="aEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" value="${em}">
-      <label for="aClubCode">Vereinscode (nur wenn du einen hast)</label><input id="aClubCode" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" value="${esc(authClubCode)}">
       <button class="primary block" style="margin-top:16px" data-act="auth-code">Weiter</button>
       <p class="muted small center" style="margin-top:18px"><a href="#" data-act="auth-view" data-v="pw">Anmeldung mit Passwort (App-Prüfung)</a></p>
 ${legalLinks(6)}`;
@@ -3949,9 +4030,7 @@ async function doCode(btn) {
     authMsg = 'Bitte gib eine gültige E-Mail-Adresse ein.';
     return renderAuth('login');
   }
-  const clubCode = (document.getElementById('aClubCode')?.value || '').trim();
-  authClubCode = clubCode;
-  if (clubCode) return doClubLogin(btn, email, clubCode);
+  // Der Vereinscode wird erst nach der Anmeldung abgefragt (Entscheidung des Betreibers, 04.12.2026), nicht mehr auf der Anmeldeseite.
   await withBusy(btn, async () => {
     const { error } = await cloud.sendCode(email, false);
     // Gibt es kein Konto, schickt der Server keine Mail. Das sagen wir dem Nutzer ehrlich.
@@ -4079,7 +4158,8 @@ async function cancelAllNativeNotifications() {
 // Daten dieses Kontos auf dem Gerät entfernen, dazu die Fragen, die zum Konto gehören (das nächste Konto bekommt sie wieder)
 function clearDeviceData() {
   try {
-    for (const k of [KEY, SYNC_KEY, BASE_KEY, RUN_KEY, CLUBASK_KEY, CLUBHIDE_KEY, SETUPASK_KEY, PENDCLUB_KEY, CLUBSKIP_KEY]) localStorage.removeItem(k);
+    for (const k of [KEY, SYNC_KEY, BASE_KEY, RUN_KEY, CLUBASK_KEY, CLUBHIDE_KEY, SETUPASK_KEY, PENDCLUB_KEY, CLUBSKIP_KEY, ZUGANG_KEY]) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if (k.startsWith(`${CLUBASK_KEY}.`)) localStorage.removeItem(k); // nach dem nächsten Anmelden wieder nach dem Vereinscode fragen
   } catch {
     /* ignorieren */
   }
@@ -4380,14 +4460,15 @@ document.addEventListener('click', (e) => {
       closeOnboarding();
       location.hash = '#/';
       scheduleReminder(); // Erinnerung zur Einrichtung entfällt, wenn sie jetzt fertig ist
-      setTimeout(maybeAskClub, 800);
+      setTimeout(maybeAskNotif, 800);
       break;
     case 'club-ask-go':
       clubAskGo();
       break;
     case 'club-ask-later':
       document.getElementById('clubask')?.remove();
-      setTimeout(maybeAskNotif, 300);
+      clubAskGemerkt();
+      setTimeout(clubAskWeiter, 300);
       break;
     case 'relogin':
       document.getElementById('sessionexp')?.remove();
@@ -4720,7 +4801,7 @@ document.addEventListener('change', (e) => {
         return;
       }
       if (!confirm(`Sicherung einspielen? Dein aktueller Stand wird ersetzt. In der Datei: ${Object.keys(next.done).length} erledigte Einheiten.`)) return;
-      state = next;
+      state = state.test ? { ...next, test: state.test } : next; // der Zähler der freien Einheiten bleibt (eine Sicherung schenkt keine neuen)
       save();
       route();
       alert('Sicherung wiederhergestellt.');
@@ -4828,19 +4909,19 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 178;
+const APP_BUILD = 179;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'Anmeldung: Nur noch mit E-Mail-Code. Den Vereinscode gibst du nach der Anmeldung ein.',
     'Erinnerungen zum Start: In der ersten Woche erinnert dich die App an Fitness-Test und Kampftermin, bis beides eingetragen ist. Abschalten unter Einstellungen, Erinnerungen.',
     'Plan: Er öffnet bei deiner aktuellen Woche. Erledigte Wochen davor sind eingeklappt und lassen sich antippen.',
     'Zwei freie Einheiten: Jeder trainiert die ersten zwei Einheiten kostenlos. Danach geht es mit dem Jahresabo weiter, oder über den Code deines Vereins.',
-    'Vereine: Nach der Anmeldung gibt der Trainer an, wie viele Boxer mitmachen. Das Paket kauft er, sobald der erste Boxer zwei Einheiten gemacht hat. Der Trainer trainiert kostenlos.',
+    'Vereine: Nach der Anmeldung gibt der Trainer an, wie viele Boxer mitmachen. Das Paket kauft er, sobald der erste Boxer zwei Einheiten gemacht hat. Kaufen geht auch schon vorher. Mit dem Paket trainiert der Trainer kostenlos mit.',
     'Vereinscode: Nach der Anmeldung fragt die App, ob du einen Code vom Verein hast. Du kannst ihn auch später unter Profil, Verein eingeben.',
     'Vereine: Die Seite „Deine Boxer“ lädt wieder und Boxer lassen sich anlegen.',
-    'Anmeldung: Mit einem Vereinscode meldest du dich direkt an, ohne Code per E-Mail.',
     'Vereine: Trainer legen Plätze für ihre Boxer an, jeder Boxer bekommt einen eigenen Code, und der Trainer sieht, wer trainiert hat.',
     'Plan: Die Belastung jeder Woche hat eine Farbe, erledigte Wochen sind grün. Den Plan gibt es mit Kampftermin und Fitness-Test.',
     'Erinnerungen: Die App erinnert dich zur Trainingszeit und meldet sich, wenn du ein paar Tage nicht da warst.',
