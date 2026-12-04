@@ -21,6 +21,7 @@ const DEFAULTS = {
   when: '', // wann man trainiert: morgens, mittags, abends (leer = frühere Einstellung: Erinnerung am Trainingstag zur Uhrzeit)
   age: 0,
   notify: false,
+  nudgeOff: false, // Erinnerungen zum Start (Tag 1, 3, 7) ausgeschaltet
   recOpt: 'opt1',
   profile: 'elite',
   reports: {},
@@ -1675,6 +1676,7 @@ function viewSettings() {
     notifSupported
       ? `<div class="btn-row"><button class="ghost" data-act="notif">${state.notify ? 'Hinweise in der App: an' : 'Hinweise in der App aktivieren'}</button></div>
          <p class="muted small">${nativeNotif ? 'Das iPhone erinnert dich zur eingestellten Uhrzeit an die nächsten offenen Einheiten, auch bei geschlossener App. Erledigte Einheiten werden nicht mehr gemeldet.' : pushSupported() ? `Du bekommst Mitteilungen zu deinen Trainingszeiten und wenn du ein paar Tage nicht da warst, auch wenn die App geschlossen ist. Trainer bekommen eine Mitteilung, wenn Boxer ein paar Tage nicht trainiert haben. Die Mitteilungen kommen auf dieses Gerät.${iosNeedsHome() ? '' : ' Zeitpunkt: siehe „Uhrzeit“ oben.'}` : iosNeedsHome() ? IOS_HOME_HINT : 'Dieser Browser kann keine Mitteilungen schicken. Nutze den Kalender.'}</p>
+         ${nativeNotif ? `<div class="btn-row"><button class="ghost" data-act="nudge-toggle" aria-pressed="${state.nudgeOff ? 'false' : 'true'}">${state.nudgeOff ? 'Erinnerungen zum Start: aus' : 'Erinnerungen zum Start: an'}</button></div><p class="muted small">In der ersten Woche erinnert dich die App an den Fitness-Test und den Kampftermin, bis beides eingetragen ist.</p>` : ''}
          ${nativeNotif && notifHint ? '<div class="notice" role="alert">Mitteilungen sind für Nonstop Boxing ausgeschaltet. Das Fenster zum Erlauben zeigt das iPhone nur einmal. Tippe auf „Einstellungen öffnen“, wähle dort <b>Mitteilungen</b> und schalte sie ein. Danach kommst du zurück zur App, die Erinnerungen gehen dann von selbst an.<div class="btn-row"><button class="primary" data-act="open-settings">Einstellungen öffnen</button></div></div>' : ''}`
       : ''
   }
@@ -2623,8 +2625,9 @@ function scheduleNativeReminders() {
       // badge: 1 = rote Zahl auf dem App-Symbol, bis die App geöffnet wird (dann löscht clearNativeBadge sie wieder)
       const notifications = list.slice(0, 30).map((n, i) => ({ id: i + 1, title: 'Nonstop Boxing', body: n.body, badge: 1, schedule: { at: n.at } }));
       // Wiedersehens-Hinweise: nach 3 und nach 7 Tagen ohne Öffnen der App. Bei jedem Öffnen und Verlassen der App werden sie neu geplant, kommen also nur, wenn man wirklich weg war.
+      const start = startNudges();
       const next = nextOpenSession();
-      if (next) {
+      if (next && !start.length) { // solange die Erinnerungen zum Start laufen, keine zweite Mitteilung am selben Tag
         const nudge = (days, id, body) => {
           const at = new Date(Date.now() + days * 864e5);
           if (TRAIN_WHEN[state.when]) at.setHours(8, 0, 0, 0);
@@ -2634,26 +2637,34 @@ function scheduleNativeReminders() {
         nudge(3, 101, `Dein nächstes Training wartet: ${next.title}`);
         nudge(7, 102, 'Du warst eine Woche nicht da. Eine Einheit hält dich im Plan.');
       }
-      // Einmalige Erinnerung 24 Stunden nach der Bestätigung des Kontos: Einrichtung noch offen oder noch kein Fitness-Test
-      const first = setupNudge();
-      if (first) notifications.push({ id: 103, title: 'Nonstop Boxing', body: first.body, badge: 1, schedule: { at: first.at } });
+      // Erinnerungen zum Start: Tag 1, 3 und 7 nach der Anmeldung um 18 Uhr, solange Fitness-Test oder Kampftermin fehlen
+      for (const n of start) notifications.push({ id: n.id, title: 'Nonstop Boxing', body: n.body, badge: 1, schedule: { at: n.at } });
       if (notifications.length) await ln.schedule({ notifications });
     } catch {
       /* Erinnerungen nicht möglich, die App läuft trotzdem weiter */
     }
   });
 }
-// Erinnerung für neue Konten: 24 Stunden nach der Bestätigung, falls die Einrichtung (Kampftermin, Trainingstage) noch offen ist
-// oder zwar eingerichtet, aber weder Fitness-Test noch Einheit gemacht wurde. Geplant wird sie bei jedem Öffnen und Verlassen der App neu,
-// der Zeitpunkt bleibt dabei fest (Bestätigung + 24 Stunden). Ist der Stand schon erledigt oder die Zeit vorbei, entfällt sie.
-function setupNudge() {
+// Erinnerungen zum Start (Entscheidung des Betreibers, 04.12.2026): für Konten, die noch keinen Fitness-Test oder keinen Kampftermin haben.
+// Tag 1, 3 und 7 nach der Bestätigung des Kontos, jeweils um 18 Uhr (nie zwischen 21 und 8 Uhr). Sind Test und Kampftermin eingetragen,
+// entfallen die übrigen. Geplant wird bei jedem Öffnen und Verlassen der App neu, die Zeitpunkte bleiben dabei fest.
+// Jede Mitteilung kommt nur, wenn ihr Thema noch offen ist. Abschalten: Einstellungen, „Erinnerungen zum Start“.
+const START_NUDGES = [
+  { tag: 1, id: 103, offen: () => !state.maxW, body: 'Dein Plan wartet. Mach den kurzen Fitness-Test, dann baut die App deine Einheiten.' },
+  { tag: 3, id: 104, offen: () => !state.fightDate, body: 'Wann ist dein Kampf? Trag den Termin ein, dann plant die App bis dahin.' },
+  { tag: 7, id: 105, offen: () => !Object.keys(state.done || {}).length, body: 'Dein Plan ist noch leer. Ein Klick, und es geht los.' },
+];
+function startNudges() {
   const since = account && account.since;
-  if (!since) return null;
-  const at = new Date(since + 864e5);
-  if (at.getTime() <= Date.now()) return null;
-  if (!state.onboarded) return { at, body: 'Dein Plan wartet noch. Trag deinen Kampftermin und deine Trainingstage ein, dann kann es losgehen.' };
-  if (!state.maxW && !Object.keys(state.done || {}).length) return { at, body: 'Mach deinen Fitness-Test, etwa 10 Minuten. Danach zeigt dir die App deine Watt-Ziele.' };
-  return null;
+  if (!since || state.nudgeOff || (state.maxW && state.fightDate)) return [];
+  const out = [];
+  for (const n of START_NUDGES) {
+    const at = new Date(since);
+    at.setDate(at.getDate() + n.tag);
+    at.setHours(18, 0, 0, 0);
+    if (at.getTime() > Date.now() && n.offen()) out.push({ id: n.id, at, body: n.body });
+  }
+  return out;
 }
 // Kurzer Stand für die Traineransicht (steht im gespeicherten Stand des Boxers als state.ti):
 // Woche und Phase, erledigte Einheiten, die Einheit von heute, Zeitpunkt der letzten Einheit und der erste Planungstag danach, den er nicht trainiert hat.
@@ -3446,6 +3457,7 @@ function sanitizeImport(obj) {
   c.time = typeof obj.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(obj.time) ? obj.time : DEFAULTS.time;
   for (const k of Object.keys(DEFAULTS.days)) c.days[k] = num(isObj(obj.days) ? obj.days[k] : undefined, 1, 7, DEFAULTS.days[k]);
   c.notify = obj.notify === true;
+  c.nudgeOff = obj.nudgeOff === true;
   c.when = typeof obj.when === 'string' && TRAIN_WHEN[obj.when] ? obj.when : '';
   c.onboarded = obj.onboarded === true;
   c.recOpt = Object.hasOwn(RECOVERY_OPTIONS, obj.recOpt) ? obj.recOpt : DEFAULTS.recOpt;
@@ -4645,6 +4657,13 @@ document.addEventListener('click', (e) => {
       }
       download('nonstop-boxing-training.ics', buildICS(), 'text/calendar');
       break;
+    case 'nudge-toggle':
+      state.nudgeOff = !state.nudgeOff;
+      save();
+      scheduleReminder();
+      route();
+      toast(state.nudgeOff ? 'Erinnerungen zum Start sind aus' : 'Erinnerungen zum Start sind an');
+      break;
     case 'notif':
       if (pushSupported()) {
         togglePush();
@@ -4809,12 +4828,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 177;
+const APP_BUILD = 178;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'Erinnerungen zum Start: In der ersten Woche erinnert dich die App an Fitness-Test und Kampftermin, bis beides eingetragen ist. Abschalten unter Einstellungen, Erinnerungen.',
     'Plan: Er öffnet bei deiner aktuellen Woche. Erledigte Wochen davor sind eingeklappt und lassen sich antippen.',
     'Zwei freie Einheiten: Jeder trainiert die ersten zwei Einheiten kostenlos. Danach geht es mit dem Jahresabo weiter, oder über den Code deines Vereins.',
     'Vereine: Nach der Anmeldung gibt der Trainer an, wie viele Boxer mitmachen. Das Paket kauft er, sobald der erste Boxer zwei Einheiten gemacht hat. Der Trainer trainiert kostenlos.',
