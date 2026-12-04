@@ -382,7 +382,7 @@ function startCard() {
   const open = (hasFight ? 0 : 1) + (hasWatt ? 0 : 1);
   return `<div class="card hero setupcta"><span class="kicker">So startest du</span><h2 style="margin:6px 0 4px">${open === 1 ? 'Noch ein Schritt bis zu deinem Plan' : 'Noch zwei Schritte bis zu deinem Plan'}</h2>
     <ul class="fsteps">${step(hasFight, hasFight ? 'Kampftermin eingetragen' : 'Kampftermin eintragen', dateText)}${step(hasWatt, hasWatt ? 'Fitness-Test gemacht' : 'Fitness-Test machen', 'Drei Sprints à 10 Sekunden, etwa 10 Minuten. Daraus berechnet die App deine Watt-Ziele.')}</ul>
-    <a class="btn primary" style="margin-top:12px" href="${hasFight ? '#/test' : '#/settings'}">${hasFight ? 'Weiter: Fitness-Test' : 'Weiter: Kampftermin'}</a>${!hasFight && !hasWatt ? '<a class="btn" style="margin-top:8px" href="#/test">Fitness-Test machen</a>' : ''}</div>`;
+    <a class="btn primary" style="margin-top:12px" href="${hasFight ? '#/test' : '#/settings'}">${hasFight ? 'Weiter: Fitness-Test' : 'Weiter: Kampftermin'}</a>${!hasFight && !hasWatt ? '<a class="btn ghost" style="margin-top:8px" href="#/test">Fitness-Test machen</a>' : ''}</div>`;
 }
 
 function maxWatNotice() {
@@ -1060,12 +1060,12 @@ function gymHtml() {
   <p class="muted small">Dein Trainer hat dir einen Code gegeben? Trag ihn hier ein.</p>
   <label for="gymCode" class="small" style="margin:0 0 4px">Code</label>
   <input id="gymCode" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
-  <button class="main block" style="margin-top:10px" data-act="gym-redeem" ${gym.busy ? 'disabled' : ''}>Code einlösen</button></div>
+  <button class="primary block" style="margin-top:10px" data-act="gym-redeem" ${gym.busy ? 'disabled' : ''}>Code einlösen</button></div>
   <div class="card"><h2 style="margin-top:0">Ich bin Trainer</h2>
   <p class="muted small">Lege deinen Verein an und gib deinen Boxern je einen eigenen Code. ${paketUi() ? 'Pakete gibt es für 3, 5 oder 10 Boxer. Mit dem Paket trainierst du als Trainer kostenlos mit.' : 'Wir schalten deinen Verein nach dem Anlegen für dich frei.'}</p>
   <label for="gymName" class="small" style="margin:0 0 4px">Name des Vereins</label>
   <input id="gymName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Boxclub Musterstadt">
-  <button class="main block" style="margin-top:10px" data-act="gym-create" ${gym.busy ? 'disabled' : ''}>Verein anlegen</button></div>`;
+  <button class="primary block" style="margin-top:10px" data-act="gym-create" ${gym.busy ? 'disabled' : ''}>Verein anlegen</button></div>`;
 }
 function viewVerein() {
   const back = account && account.isAdmin ? '<a href="#/admin" class="back">← Admin</a>' : '<a href="#/profile" class="back">← Profil</a>';
@@ -1622,21 +1622,21 @@ function viewInfo() {
   ${cur === -1 ? '<div class="notice">Alles eingerichtet. Deine nächste Einheit findest du unter <a href="#/"><u>Heute</u></a>.</div>' : ''}
   <button class="linkbtn" data-act="ob-replay">Schritt-für-Schritt-Einführung noch einmal ansehen</button>
   <h2>Gut zu wissen</h2>
-  <h3>Belastungsskala von 1 bis 10</h3>
+  <div class="card"><h3>Belastungsskala von 1 bis 10</h3>
   <table class="rpe"><tbody>
     <tr><td>1–2</td><td>Sehr leicht bis leicht</td></tr><tr><td>3</td><td>Moderat, du kannst dich noch gut unterhalten</td></tr>
     <tr><td>4–6</td><td>Hart</td></tr><tr><td>7–8</td><td>Sehr hart (Tempo-Stufen, Kurz-Sprints)</td></tr>
     <tr><td>9</td><td>Fast maximal (Kampfrunden)</td></tr><tr><td>10</td><td>Maximal</td></tr>
   </tbody></table>
-  <p class="muted">Die 10 ist das Maximum, das du über die jeweilige Dauer einmal geben könntest. Ziehst du ein bisschen davon ab, hast du 9 von 10. Ein 15-Sekunden-Sprint und ein 4-Minuten-Intervall können beide bei 9 von 10 liegen, auch wenn die Watt sehr verschieden sind.</p>
-  <h3 style="margin-top:18px">Pausen</h3>
-  <p>In den Pausen komplett erholen: absteigen, nicht weitertreten. Nur die Aktive Erholung ist durchgehend locker.</p>
-  <h3 style="margin-top:18px">Wöchentlicher Rhythmus</h3>
-  <p>Halte mindestens 1–2 Tage zwischen den harten Einheiten. Die Tage kannst du in den Einstellungen anpassen.</p>
-  <h3 style="margin-top:18px">Warum Air Bike?</h3>
-  <p>Kein Aufprall, kaum Technik und Ganzkörperbelastung. Du kannst sehr hart trainieren, ohne Sehnen und Gelenke wie beim Sprinten zu belasten.</p>
-  <h3 style="margin-top:18px">Grenzen des Air Bikes</h3>
-  <ul class="plain"><li>Die Watt-Ziele richten sich nach deinem Test-Watt. Wiederhole den Fitness-Test alle paar Wochen, damit sie zu deiner Form passen.</li><li>Sehr lockere Erholung ist auf dem Air Bike schwer zu steuern. Bleib bewusst im Grundtempo.</li></ul>
+  <p class="muted">Die 10 ist das Maximum, das du über die jeweilige Dauer einmal geben könntest. Ziehst du ein bisschen davon ab, hast du 9 von 10. Ein 15-Sekunden-Sprint und ein 4-Minuten-Intervall können beide bei 9 von 10 liegen, auch wenn die Watt sehr verschieden sind.</p></div>
+  <div class="card"><h3>Pausen</h3>
+  <p>In den Pausen komplett erholen: absteigen, nicht weitertreten. Nur die Aktive Erholung ist durchgehend locker.</p></div>
+  <div class="card"><h3>Wöchentlicher Rhythmus</h3>
+  <p>Halte mindestens 1–2 Tage zwischen den harten Einheiten. Die Tage kannst du in den Einstellungen anpassen.</p></div>
+  <div class="card"><h3>Warum Air Bike?</h3>
+  <p>Kein Aufprall, kaum Technik und Ganzkörperbelastung. Du kannst sehr hart trainieren, ohne Sehnen und Gelenke wie beim Sprinten zu belasten.</p></div>
+  <div class="card"><h3>Grenzen des Air Bikes</h3>
+  <ul class="plain"><li>Die Watt-Ziele richten sich nach deinem Test-Watt. Wiederhole den Fitness-Test alle paar Wochen, damit sie zu deiner Form passen.</li><li>Sehr lockere Erholung ist auf dem Air Bike schwer zu steuern. Bleib bewusst im Grundtempo.</li></ul></div>
   <div class="notice">Gesundheitshinweis: Maximale Sprints sind sehr belastend. Bei Herz-Kreislauf-Problemen, Vorerkrankungen oder Beschwerden vorher ärztlich abklären. Bei Schwindel, Brustschmerz oder Atemnot sofort abbrechen.</div>`;
 }
 
@@ -1662,7 +1662,7 @@ function viewSettings() {
   const notifSupported = 'Notification' in window || nativeNotif || iosNeedsHome();
   return `<a href="#/profile" class="back">← Profil</a><h1>Einstellungen</h1>
 
-  <h2>Dein Kampf</h2>
+  <section class="card setsec"><h2>Dein Kampf</h2>
   <label for="fightDate">Kampftermin (Turnier)</label>
   ${dateField('fightDate', state.fightDate, 'data-set="fightDate"')}
   ${state.fightDate ? '<button class="linkbtn inline" data-act="fight-remove">Ich habe keinen Kampftermin mehr</button>' : ''}
@@ -1671,9 +1671,9 @@ function viewSettings() {
   <label for="roundMin">Länge einer Runde</label>
   <select id="roundMin" data-set="roundMin">${[2, 3].map((m) => `<option value="${m}" ${fmtRoundSecs() === m * 60 ? 'selected' : ''}>${m} Minuten</option>`).join('')}</select>
   <p class="muted small">${esc(planSummary())} Daran richten sich auch die Kampfrunden und der Umfang aus. Die Zuordnung ist eine Annahme und noch nicht von einem Fachtrainer geprüft.</p>
-  ${state.fightDate || state.startDate || state.maxW || Object.keys(state.done || {}).length ? '<div class="card"><b>Kampf abgesagt oder neu anfangen?</b><p class="muted small" style="margin:6px 0 10px">Mit „Plan zurücksetzen“ beginnst du wieder von vorn: Kampftermin, Test-Watt und erledigte Einheiten werden gelöscht. Danach trägst du einen neuen Kampftermin ein und machst den Fitness-Test neu. Dein Konto und deine übrigen Einstellungen bleiben.</p><button class="danger block" data-act="plan-reset">Plan zurücksetzen</button></div>' : ''}
+  ${state.fightDate || state.startDate || state.maxW || Object.keys(state.done || {}).length ? '<div class="card"><b>Kampf abgesagt oder neu anfangen?</b><p class="muted small" style="margin:6px 0 10px">Mit „Plan zurücksetzen“ beginnst du wieder von vorn: Kampftermin, Test-Watt und erledigte Einheiten werden gelöscht. Danach trägst du einen neuen Kampftermin ein und machst den Fitness-Test neu. Dein Konto und deine übrigen Einstellungen bleiben.</p><button class="danger block" data-act="plan-reset">Plan zurücksetzen</button></div>' : ''}</section>
 
-  <h2>Dein Training</h2>
+  <section class="card setsec"><h2>Dein Training</h2>
   <label for="profile">Altersklasse</label>
   <select id="profile" data-set="profile">${Object.entries(PROFILES).filter(([k]) => allowedProfiles().includes(k) || state.profile === k).map(([k, p]) => `<option value="${k}" ${state.profile === k ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
   ${profileSettingsInfo()}
@@ -1691,10 +1691,10 @@ function viewSettings() {
   </div>
   ${accAge ? '' : `<label for="age">Alter (für den Pulsbereich der Aktiven Erholung)</label>
   <input id="age" type="number" inputmode="numeric" min="10" max="90" value="${state.age || ''}" data-set="age">`}
-  ${hf ? `<p>Pulsbereich in der Aktiven Erholung: <b>${Math.round(hf * 0.7)}–${Math.round(hf * 0.8)} Schläge pro Minute</b></p><p class="muted small">Das ist ein Richtwert aus dem Alter${accAge ? ' (aus deinem Geburtsjahr)' : ''}.</p>` : ''}
+  ${hf ? `<p>Pulsbereich in der Aktiven Erholung: <b>${Math.round(hf * 0.7)}–${Math.round(hf * 0.8)} Schläge pro Minute</b></p><p class="muted small">Das ist ein Richtwert aus dem Alter${accAge ? ' (aus deinem Geburtsjahr)' : ''}.</p>` : ''}</section>
 
   ${adSettingsOn() ? '<h2>Werbung</h2><p class="muted small">Hier kannst du deine Auswahl zur Werbung ändern.</p><div class="btn-row"><button class="ghost" data-act="ad-options">Werbe-Einstellungen</button></div>' : ''}
-  <h2>Erinnerungen</h2>
+  <section class="card setsec"><h2>Erinnerungen</h2>
   ${nativeNotif ? `<label for="when">Wann trainierst du?</label>
   <select id="when" data-set="when"><option value="" ${state.when ? '' : 'selected'}>Erinnerung am Trainingstag zur Uhrzeit</option>${Object.entries(TRAIN_WHEN).map(([k, w]) => `<option value="${k}" ${state.when === k ? 'selected' : ''}>${w.name}</option>`).join('')}</select>
   <p class="muted small">${state.when === 'abends' ? 'Du wirst am Trainingstag um 8:00 Uhr erinnert, damit du dir den Abend freihältst.' : state.when ? `Du wirst am Abend vorher um ${TRAIN_WHEN[state.when].at[0]}:00 Uhr erinnert, damit du dir den Termin freihältst.` : 'Wähle, wann du trainierst, dann erinnert dich die App zum passenden Zeitpunkt.'}</p>` : ''}
@@ -1709,11 +1709,11 @@ function viewSettings() {
          ${nativeNotif ? `<div class="btn-row"><button class="ghost" data-act="nudge-toggle" aria-pressed="${state.nudgeOff ? 'false' : 'true'}">${state.nudgeOff ? 'Erinnerungen zum Start: aus' : 'Erinnerungen zum Start: an'}</button></div><p class="muted small">In der ersten Woche erinnert dich die App an den Fitness-Test und den Kampftermin, bis beides eingetragen ist.</p>` : ''}
          ${nativeNotif && notifHint ? '<div class="notice" role="alert">Mitteilungen sind für Nonstop Boxing ausgeschaltet. Das Fenster zum Erlauben zeigt das iPhone nur einmal. Tippe auf „Einstellungen öffnen“, wähle dort <b>Mitteilungen</b> und schalte sie ein. Danach kommst du zurück zur App, die Erinnerungen gehen dann von selbst an.<div class="btn-row"><button class="primary" data-act="open-settings">Einstellungen öffnen</button></div></div>' : ''}`
       : ''
-  }
+  }</section>
 
-  <h2>Daten</h2>
+  <section class="card setsec"><h2>Daten</h2>
   <p class="muted small">${account ? 'Dein Fortschritt wird in deinem Konto gesichert. Zusätzlich kannst du ihn hier als Datei speichern.' : 'Dein Fortschritt liegt nur in diesem Browser. Wenn du Browserdaten löschst oder das Gerät wechselst, ist er weg. Sichere ihn regelmäßig.'}</p>
-  <div class="btn-row"><button class="ghost" data-act="export">Sichern</button><label class="btn ghost" style="margin:0">Wiederherstellen<input type="file" accept="application/json" data-act="import" hidden></label></div>
+  <div class="btn-row"><button class="ghost" data-act="export">Sichern</button><label class="btn ghost" style="margin:0">Wiederherstellen<input type="file" accept="application/json" data-act="import" hidden></label></div></section>
 
   <h2 class="danger-h">Gefahrenzone</h2>
   <p class="muted small">Diese Aktionen lassen sich nicht rückgängig machen.</p>
@@ -2301,7 +2301,7 @@ function runView(id) {
       el.box.innerHTML = `<div class="t-mid"><div class="t-label">Test geschafft</div><div class="t-target">Deine drei Werte?</div>
         <div class="t-sub">${entered.every(Boolean) ? 'Kontrolliere deine drei Werte und speichere sie.' : 'Trage den höchsten Wert jedes Sprints ein.'}</div>
         <div class="tw-wrap">${sprintInputs('tw')}</div></div>
-        <div class="btn-row"><button class="main" style="background:#fff;color:#111" data-act="savetest">Speichern</button></div>
+        <div class="btn-row"><button class="primary" data-act="savetest">Speichern</button></div>
         <button class="t-exit" data-act="texit">Ohne Speichern zurück</button>`;
       entered.forEach((v, k) => {
         if (v) document.getElementById(`tw${k + 1}`).value = v;
@@ -2309,7 +2309,7 @@ function runView(id) {
       return;
     }
     el.box.innerHTML = `<div class="t-mid"><div class="t-label">Geschafft</div><div class="t-target">${esc(session.title)}</div><div class="t-sub">Gut gemacht. Trinken, locker auslaufen lassen und kurz notieren, wie es sich angefühlt hat.</div></div>
-      <div class="btn-row"><button class="main" style="background:#fff;color:#111" data-act="tdone" data-id="${esc(id)}">Als erledigt markieren</button></div>
+      <div class="btn-row"><button class="primary" data-act="tdone" data-id="${esc(id)}">Als erledigt markieren</button></div>
       <button class="t-exit" data-act="texit">Ohne Markieren zurück</button>`;
   }
 
@@ -4910,12 +4910,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 182;
+const APP_BUILD = 183;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'Einheitliches Aussehen: Knöpfe durchgehend rot, Blöcke wie Einstellungen, Jahresabo, Verein und „Gut zu wissen“ sind klar umrandet. Die Einstellungen sind in Abschnitte gegliedert.',
     'So startest du: Die Schritte sind wieder sauber untereinander, die Überschrift überlappt nicht mehr.',
     'Einstellungen: Der Knopf „Zum Fitness-Test“ ist jetzt rot wie die anderen Hauptknöpfe.',
     'Startseite: Nach den zwei freien Einheiten trainierst du mit dem Jahresabo oder mit dem Code deines Vereins weiter.',
