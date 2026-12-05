@@ -2600,6 +2600,7 @@ function openAppSettings() {
   }
 }
 async function recheckNotifPermission() {
+  merkeIosErlaubnis();
   if (!awaitingNotif) return;
   const ln = nativePlugin('LocalNotifications');
   if (!ln) return;
@@ -2622,6 +2623,22 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') recheckNotifPermission();
 });
 window.addEventListener('focus', recheckNotifPermission);
+// iPhone-App: den echten iOS-Stand der Mitteilungs-Erlaubnis (granted, denied, prompt) im Nutzerstand merken, damit man sieht, wer Erinnerungen bekommen kann.
+// „Seit“ ist das Datum der letzten Änderung. Nur bei Änderung wird gespeichert.
+async function merkeIosErlaubnis() {
+  const ln = nativePlugin('LocalNotifications');
+  if (!ln) return;
+  try {
+    const st = await ln.checkPermissions();
+    const wert = st && st.display ? String(st.display) : 'unbekannt';
+    if (state.iosErlaubnis === wert) return;
+    state.iosErlaubnis = wert;
+    state.iosErlaubnisSeit = new Date().toISOString();
+    save();
+  } catch {
+    /* später noch einmal */
+  }
+}
 // iPhone-App: Erinnerungen als echte Mitteilungen des Geräts, auch bei geschlossener App. Geplant werden die nächsten offenen Einheiten.
 let nativeReminderRun = Promise.resolve();
 function scheduleNativeReminders() {
@@ -3209,6 +3226,7 @@ async function togglePush() {
 function scheduleReminder() {
   clearTimeout(reminderTimer);
   if (nativePlugin('LocalNotifications')) {
+    merkeIosErlaubnis();
     scheduleNativeReminders();
     return;
   }
@@ -4933,7 +4951,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 186;
+const APP_BUILD = 187;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
