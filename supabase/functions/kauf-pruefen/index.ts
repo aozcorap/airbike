@@ -28,14 +28,19 @@ async function appleToken() {
 }
 
 // Erst die echte Umgebung fragen, bei „nicht gefunden“ die Testumgebung (Käufe aus TestFlight und Sandbox).
+// 401 heißt: Apple lehnt den Schlüssel ab (Schlüssel-ID, Aussteller-ID oder .p8 passen nicht zusammen). Das wird nicht als „nicht gefunden“ verschluckt.
 async function holeTransaktion(id: string) {
   const token = await appleToken();
+  const antworten: string[] = [];
   for (const host of ['api.storekit.itunes.apple.com', 'api.storekit-sandbox.itunes.apple.com']) {
     const r = await fetch(`https://${host}/inApps/v1/transactions/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${token}` } });
     if (r.ok) return (await r.json()).signedTransactionInfo as string;
-    if (r.status !== 404 && r.status !== 401) throw new Error(`Apple ${r.status}`);
+    const text = (await r.text().catch(() => '')).slice(0, 200); // Apples Fehlercode (enthält keine geheimen Werte)
+    antworten.push(`${host.includes('sandbox') ? 'Sandbox' : 'Produktion'} ${r.status} ${text}`.trim());
+    if (r.status === 401) throw new Error(`Apple lehnt den Schlüssel ab (401, ${antworten.join(' | ')})`);
+    if (r.status !== 404) throw new Error(`Apple ${antworten.join(' | ')}`);
   }
-  throw new Error('Transaktion nicht gefunden');
+  throw new Error(`Transaktion nicht gefunden (${antworten.join(' | ')})`);
 }
 
 Deno.serve(async (req) => {
