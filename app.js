@@ -1755,7 +1755,6 @@ function viewSettings() {
       ? `<div class="btn-row"><button class="ghost" data-act="notif">${state.notify ? 'Hinweise in der App: an' : 'Hinweise in der App aktivieren'}</button></div>
          <p class="muted small">${nativeNotif ? 'Das iPhone erinnert dich zur eingestellten Uhrzeit an die nächsten offenen Einheiten, auch bei geschlossener App. Erledigte Einheiten werden nicht mehr gemeldet.' : pushSupported() ? `Du bekommst Mitteilungen zu deinen Trainingszeiten und wenn du ein paar Tage nicht da warst, auch wenn die App geschlossen ist. Trainer bekommen eine Mitteilung, wenn Boxer ein paar Tage nicht trainiert haben. Die Mitteilungen kommen auf dieses Gerät.${iosNeedsHome() ? '' : ' Zeitpunkt: siehe „Uhrzeit“ oben.'}` : iosNeedsHome() ? IOS_HOME_HINT : 'Dieser Browser kann keine Mitteilungen schicken. Nutze den Kalender.'}</p>
          ${nativeNotif ? `<div class="btn-row"><button class="ghost" data-act="nudge-toggle" aria-pressed="${state.nudgeOff ? 'false' : 'true'}">${state.nudgeOff ? 'Erinnerungen zum Start: aus' : 'Erinnerungen zum Start: an'}</button></div><p class="muted small">In der ersten Woche erinnert dich die App an den Fitness-Test und den Kampftermin, bis beides eingetragen ist.</p>` : ''}
-         ${nativeNotif && account && (account.isAdmin || account.isTester) ? '<div class="btn-row"><button class="ghost" data-act="nudge-test">Erinnerungen jetzt testen</button></div><p class="testhint">Nur für Admin und Testkonten: Die drei Erinnerungen zum Start kommen in 20, 40 und 60 Sekunden. Danach die App schließen.</p>' : ''}
          ${nativeNotif && notifHint ? '<div class="notice" role="alert">Mitteilungen sind für Nonstop Boxing ausgeschaltet. Das Fenster zum Erlauben zeigt das iPhone nur einmal. Tippe auf „Einstellungen öffnen“, wähle dort <b>Mitteilungen</b> und schalte sie ein. Danach kommst du zurück zur App, die Erinnerungen gehen dann von selbst an.<div class="btn-row"><button class="primary" data-act="open-settings">Einstellungen öffnen</button></div></div>' : ''}`
       : ''
   }</section>
@@ -2695,7 +2694,7 @@ function scheduleNativeReminders() {
   nativeReminderRun = nativeReminderRun.then(async () => {
     try {
       const pending = await ln.getPending();
-      const weg = pending && pending.notifications ? pending.notifications.filter((n) => !(n.id >= 900 && n.id < 1000)) : []; // 900–999: Test-Erinnerungen (nudgeTest), bleiben stehen
+      const weg = pending && pending.notifications ? pending.notifications : [];
       if (weg.length) await ln.cancel({ notifications: weg.map((n) => ({ id: n.id })) });
       if (!state.notify) return;
       const [hh, mm] = (state.time || '18:00').split(':').map(Number);
@@ -2762,24 +2761,6 @@ function startNudges() {
     if (at.getTime() > Date.now() && n.offen()) out.push({ id: n.id, at, body: n.body, ziel: n.ziel });
   }
   return out;
-}
-// Test für Admin und Testkonten: die drei Erinnerungen zum Start mit dem echten Text in 20, 40 und 60 Sekunden (IDs 901–903)
-async function nudgeTest() {
-  const ln = nativePlugin('LocalNotifications');
-  if (!ln) return;
-  try {
-    let st = await ln.checkPermissions();
-    if (st && (st.display === 'prompt' || st.display === 'prompt-with-rationale')) st = await ln.requestPermissions();
-    if (!st || st.display !== 'granted') {
-      toast('Mitteilungen sind nicht erlaubt. Bitte in den iPhone-Einstellungen erlauben.');
-      return;
-    }
-    const notifications = START_NUDGES.map((n, i) => ({ id: 901 + i, title: 'Nonstop Boxing', body: n.body, badge: 1, schedule: { at: new Date(Date.now() + (i + 1) * 20000) }, extra: { ziel: n.ziel } }));
-    await ln.schedule({ notifications });
-    toast('Test: drei Erinnerungen in 20, 40 und 60 Sekunden. Schließe jetzt die App.');
-  } catch {
-    toast('Test nicht möglich');
-  }
 }
 // Kurzer Stand für die Traineransicht (steht im gespeicherten Stand des Boxers als state.ti):
 // Woche und Phase, erledigte Einheiten, die Einheit von heute, Zeitpunkt der letzten Einheit und der erste Planungstag danach, den er nicht trainiert hat.
@@ -4849,9 +4830,6 @@ document.addEventListener('click', (e) => {
       }
       download('nonstop-boxing-training.ics', buildICS(), 'text/calendar');
       break;
-    case 'nudge-test':
-      nudgeTest();
-      break;
     case 'nudge-toggle':
       state.nudgeOff = !state.nudgeOff;
       save();
@@ -5023,7 +5001,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 193;
+const APP_BUILD = 194;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.2';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
