@@ -64,6 +64,20 @@ function isNativeApp() {
 function nativePlugin(name) {
   return (isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
 }
+// iPhone-App 1.2: Nach jeder fertigen Einheit Apple um den Bewertungsdialog bitten (Entscheidung des Betreibers, 05.12.2026; Plugin @capacitor-community/in-app-review).
+// Apple entscheidet selbst, ob er erscheint: höchstens dreimal in 365 Tagen und nie mehr nach einer Bewertung. Eigene Bewertungsfragen sind verboten (Richtlinie 5.6.1).
+// Apple meldet nicht zurück, ob bewertet wurde. Im Nutzerstand steht nur, wie oft und wann zuletzt angefragt wurde. Aufrufen vor save(), dann wird beides mitgespeichert.
+// Zum Testen: In einem Build aus Xcode erscheint der Dialog jedes Mal, in TestFlight nie.
+function bewertungAnfragen() {
+  const rv = nativePlugin('InAppReview');
+  if (!rv) return;
+  state.bewertungAnfragen = (Number(state.bewertungAnfragen) || 0) + 1;
+  state.bewertungZuletzt = new Date().toISOString();
+  // kurz warten, bis die Startseite steht; nie während eines laufenden Timers
+  setTimeout(() => {
+    if (!document.querySelector('.timer')) rv.requestReview().catch(() => {});
+  }, 1500);
+}
 
 const DAY_NAMES = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const DAY_LONG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -4719,6 +4733,7 @@ document.addEventListener('click', (e) => {
       break;
     case 'markdone':
       state.done[t.dataset.id] = new Date().toISOString();
+      bewertungAnfragen();
       save();
       scheduleReminder();
       updateTrainerInfo();
@@ -4774,6 +4789,7 @@ document.addEventListener('click', (e) => {
     case 'tdone':
       state.done[t.dataset.id] = new Date().toISOString();
       if (state.runs && state.runs[t.dataset.id]) state.runs[t.dataset.id].sv = state.done[t.dataset.id]; // Zeitpunkt von „Speichern“ für den Trainer
+      bewertungAnfragen();
       save();
       scheduleReminder();
       updateTrainerInfo();
@@ -4973,12 +4989,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 188;
+const APP_BUILD = 189;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'iPhone-App: Nach einer fertigen Einheit kann die App dich um eine Bewertung im App Store bitten. Apple zeigt das höchstens dreimal im Jahr.',
     'Beim Jahresabo und bei den Vereinspaketen stehen jetzt Links zu Datenschutz und Nutzungsbedingungen.',
     'Training: „Abbrechen“ ist jetzt ein ruhiger Textknopf und stört den Timer nicht mehr.',
     'Nach der Anmeldung steht die Frage nach dem Vereinscode allein auf dem Bildschirm.',
