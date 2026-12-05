@@ -2715,27 +2715,27 @@ function scheduleNativeReminders() {
           } else {
             at.setHours(hh, mm, 0, 0);
           }
-          if (at.getTime() > Date.now()) list.push({ at, body: tw ? `${tw.lead}: ${s.title}. ${tw.tip}` : `Heute: ${s.title}` });
+          if (at.getTime() > Date.now()) list.push({ at, ziel: `#/s/${s.id}`, body: tw ? `${tw.lead}: ${s.title}. ${tw.tip}` : `Heute: ${s.title}` });
         }
       }
       list.sort((a, b) => a.at - b.at);
       // badge: 1 = rote Zahl auf dem App-Symbol, bis die App geöffnet wird (dann löscht clearNativeBadge sie wieder)
-      const notifications = list.slice(0, 30).map((n, i) => ({ id: i + 1, title: 'Nonstop Boxing', body: n.body, badge: 1, schedule: { at: n.at } }));
+      const notifications = list.slice(0, 30).map((n, i) => ({ id: i + 1, title: 'Nonstop Boxing', body: n.body, badge: 1, schedule: { at: n.at }, extra: { ziel: n.ziel } }));
       // Wiedersehens-Hinweise: nach 3 und nach 7 Tagen ohne Öffnen der App. Bei jedem Öffnen und Verlassen der App werden sie neu geplant, kommen also nur, wenn man wirklich weg war.
       const start = startNudges();
       const next = nextOpenSession();
       if (next && !start.length) { // solange die Erinnerungen zum Start laufen, keine zweite Mitteilung am selben Tag
-        const nudge = (days, id, body) => {
+        const nudge = (days, id, body, ziel) => {
           const at = new Date(Date.now() + days * 864e5);
           if (TRAIN_WHEN[state.when]) at.setHours(8, 0, 0, 0);
           else at.setHours(hh, mm, 0, 0);
-          if (at.getTime() > Date.now()) notifications.push({ id, title: 'Nonstop Boxing', body, badge: 1, schedule: { at } });
+          if (at.getTime() > Date.now()) notifications.push({ id, title: 'Nonstop Boxing', body, badge: 1, schedule: { at }, extra: { ziel } });
         };
-        nudge(3, 101, `Dein nächstes Training wartet: ${next.title}`);
-        nudge(7, 102, 'Du warst eine Woche nicht da. Eine Einheit hält dich im Plan.');
+        nudge(3, 101, `Dein nächstes Training wartet: ${next.title}`, `#/s/${next.id}`);
+        nudge(7, 102, 'Du warst eine Woche nicht da. Eine Einheit hält dich im Plan.', `#/s/${next.id}`);
       }
       // Erinnerungen zum Start: Tag 1, 3 und 7 nach der Anmeldung um 18 Uhr, solange Fitness-Test oder Kampftermin fehlen
-      for (const n of start) notifications.push({ id: n.id, title: 'Nonstop Boxing', body: n.body, badge: 1, schedule: { at: n.at } });
+      for (const n of start) notifications.push({ id: n.id, title: 'Nonstop Boxing', body: n.body, badge: 1, schedule: { at: n.at }, extra: { ziel: n.ziel } });
       if (notifications.length) await ln.schedule({ notifications });
     } catch {
       /* Erinnerungen nicht möglich, die App läuft trotzdem weiter */
@@ -2747,9 +2747,9 @@ function scheduleNativeReminders() {
 // entfallen die übrigen. Geplant wird bei jedem Öffnen und Verlassen der App neu, die Zeitpunkte bleiben dabei fest.
 // Jede Mitteilung kommt nur, wenn ihr Thema noch offen ist. Abschalten: Einstellungen, „Erinnerungen zum Start“.
 const START_NUDGES = [
-  { tag: 1, id: 103, offen: () => !state.maxW, body: 'Dein Plan wartet. Mach den kurzen Fitness-Test, dann baut die App deine Einheiten.' },
-  { tag: 3, id: 104, offen: () => !state.fightDate, body: 'Wann ist dein Kampf? Trag den Termin ein, dann plant die App bis dahin.' },
-  { tag: 7, id: 105, offen: () => !Object.keys(state.done || {}).length, body: 'Dein Plan ist noch leer. Ein Klick, und es geht los.' },
+  { tag: 1, id: 103, ziel: '#/test', offen: () => !state.maxW, body: 'Dein Plan wartet. Mach den kurzen Fitness-Test, dann baut die App deine Einheiten.' },
+  { tag: 3, id: 104, ziel: '#/settings', offen: () => !state.fightDate, body: 'Wann ist dein Kampf? Trag den Termin ein, dann plant die App bis dahin.' },
+  { tag: 7, id: 105, ziel: '#/', offen: () => !Object.keys(state.done || {}).length, body: 'Dein Plan ist noch leer. Ein Klick, und es geht los.' },
 ];
 function startNudges() {
   const since = account && account.since;
@@ -2759,7 +2759,7 @@ function startNudges() {
     const at = new Date(since);
     at.setDate(at.getDate() + n.tag);
     at.setHours(18, 0, 0, 0);
-    if (at.getTime() > Date.now() && n.offen()) out.push({ id: n.id, at, body: n.body });
+    if (at.getTime() > Date.now() && n.offen()) out.push({ id: n.id, at, body: n.body, ziel: n.ziel });
   }
   return out;
 }
@@ -2774,7 +2774,7 @@ async function nudgeTest() {
       toast('Mitteilungen sind nicht erlaubt. Bitte in den iPhone-Einstellungen erlauben.');
       return;
     }
-    const notifications = START_NUDGES.map((n, i) => ({ id: 901 + i, title: 'Nonstop Boxing', body: n.body, badge: 1, schedule: { at: new Date(Date.now() + (i + 1) * 20000) } }));
+    const notifications = START_NUDGES.map((n, i) => ({ id: 901 + i, title: 'Nonstop Boxing', body: n.body, badge: 1, schedule: { at: new Date(Date.now() + (i + 1) * 20000) }, extra: { ziel: n.ziel } }));
     await ln.schedule({ notifications });
     toast('Test: drei Erinnerungen in 20, 40 und 60 Sekunden. Schließe jetzt die App.');
   } catch {
@@ -2845,6 +2845,24 @@ function nextOpenSession() {
     for (const s of weekOrder(w)) if (!isDone(s.id)) return s;
   }
   return null;
+}
+// Tippen auf eine Erinnerung öffnet die passende Seite: Einheit, Fitness-Test, Kampftermin (Einstellungen) oder Startseite.
+// Das Plugin hebt das Ereignis auf, bis jemand zuhört, deshalb klappt es auch, wenn die App vorher ganz geschlossen war.
+function oeffneZiel(ziel) {
+  if (!/^#\/[\w/-]*$/.test(String(ziel || ''))) return;
+  if (document.querySelector('.timer') || document.getElementById('onboard')) return; // laufendes Training oder Einrichtung nicht unterbrechen
+  if (location.hash === ziel) route();
+  else location.hash = ziel;
+  if (ziel === '#/settings') setTimeout(() => { const f = document.getElementById('fightDate'); if (f) f.scrollIntoView({ block: 'center' }); }, 300);
+}
+try {
+  const lnTap = nativePlugin('LocalNotifications');
+  if (lnTap) lnTap.addListener('localNotificationActionPerformed', (a) => {
+    const ziel = a && a.notification && a.notification.extra && a.notification.extra.ziel;
+    if (ziel) setTimeout(() => oeffneZiel(ziel), 400); // kurz warten, bis die App beim Kaltstart ihre erste Seite gezeigt hat
+  });
+} catch {
+  /* ohne Sprung öffnet sich die App wie gewohnt */
 }
 // Beim Öffnen der App: rote Zahl auf dem Symbol und angezeigte Hinweise löschen, Wiedersehens-Hinweise ab jetzt neu zählen
 function clearNativeBadge() {
@@ -5005,13 +5023,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 192;
+const APP_BUILD = 193;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.2';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.2', datum: '05.12.2026', punkte: [
     'iPhone-App: Jahresabo und Vereinspakete kaufst du direkt in der App, bezahlt wird über deine Apple-ID.',
+    'iPhone-App: Tippst du auf eine Erinnerung, öffnet die App gleich die passende Seite, zum Beispiel die Einheit oder den Fitness-Test.',
     'Mit eigenem Jahresabo zeigt die Startseite keinen Hinweis auf einen Vereinscode mehr.',
     'iPhone-App: Nach einer fertigen Einheit kann die App dich um eine Bewertung im App Store bitten. Apple zeigt das höchstens dreimal im Jahr.',
     'Beim Jahresabo und bei den Vereinspaketen stehen jetzt Links zu Datenschutz und Nutzungsbedingungen.',
