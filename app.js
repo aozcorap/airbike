@@ -1340,7 +1340,8 @@ function openExternal(url) {
 const IAP_ID = { jahr: 'de.ozcorapci.nonstopboxing.abo.jahr' };
 const IAP_VEREIN = { 3: 'de.ozcorapci.nonstopboxing.verein3', 5: 'de.ozcorapci.nonstopboxing.verein5', 10: 'de.ozcorapci.nonstopboxing.verein10' }; // Jahresabo, eigene Abo-Gruppe „Vereinspaket“
 const iap = () => (KAUF_AKTIV ? nativePlugin('NativePurchases') : null);
-const PRICE = { jahr: '14,99 €' };
+// Preise in Euro für Deutschland; in der iPhone-App ersetzt iapPreise() sie durch Apples Preise im Land und in der Währung des Nutzers
+const PRICE = { jahr: '14,99 €', monat: '1,25 €' };
 // Werbung als Alternative zum Abo: aus, bis Google die App in AdMob bestätigt hat (Entscheidung des Betreibers, 04.12.2026).
 // Solange aus, gibt es nach den freien Einheiten nur das Abo (oder den Vereinsplatz), keine Auswahl „Weiter mit Werbung“.
 const WERBUNG_STATT_ABO = false;
@@ -1349,6 +1350,43 @@ const PAKETE = [
   { n: 5, preis: '49,99 €', je: '10,00 €', tag: 'beliebt' },
   { n: 10, preis: '69,99 €', je: '7,00 €', tag: 'günstigster Preis' },
 ];
+// iPhone-App: Preise bei Apple abfragen, damit App und Kauffenster in jedem Land denselben Betrag zeigen
+let iapPreiseDa = false;
+async function iapPreise(nochmal = true) {
+  const p = iap();
+  if (!p || iapPreiseDa) return;
+  try {
+    const ids = [IAP_ID.jahr, ...Object.values(IAP_VEREIN)];
+    const { products } = await withTimeout(p.getProducts({ productIdentifiers: ids, productType: 'subs' }), 12000);
+    let neu = false;
+    for (const x of products || []) {
+      if (!x || !x.priceString) continue;
+      let fmt = null;
+      try {
+        fmt = new Intl.NumberFormat('de-DE', { style: 'currency', currency: x.currencyCode });
+      } catch {
+        /* unbekannte Währung: nur den Gesamtpreis von Apple zeigen */
+      }
+      if (x.identifier === IAP_ID.jahr) {
+        PRICE.jahr = x.priceString;
+        PRICE.monat = fmt && x.price ? fmt.format(x.price / 12) : '';
+        neu = true;
+      }
+      const pk = PAKETE.find((k) => IAP_VEREIN[k.n] === x.identifier);
+      if (pk) {
+        pk.preis = x.priceString;
+        pk.je = fmt && x.price ? fmt.format(x.price / pk.n) : '';
+        neu = true;
+      }
+    }
+    if (!neu) throw new Error('keine Preise');
+    iapPreiseDa = true;
+    if ((['#/profile', '#/abo', '#/verein'].includes(location.hash) || location.hash.startsWith('#/run/')) && !document.querySelector('.timer') && !document.getElementById('onboard')) route();
+  } catch {
+    if (nochmal) setTimeout(() => iapPreise(false), 15000);
+  }
+}
+setTimeout(iapPreise, 1500);
 let abo = { loaded: false, aktiv: false, art: '', bis: '' };
 let aboPick = 'jahr'; // das Jahresabo ist vorgewählt
 let adChoiceId = ''; // Einheit, für die „Weiter mit Werbung“ gewählt wurde
@@ -1458,7 +1496,7 @@ function viewAbo(id) {
     : werbefreiBasis() ? 'Du brauchst kein Abo, du trainierst schon ohne Grenze.' : einh ? `Du hast noch ${einh === 1 ? '1 freie Einheit' : `${einh} freie Einheiten`}. Das Abo kannst du schon jetzt abschließen.` : 'Mit dem Jahresabo trainierst du ohne Grenze weiter.';
   return `${id ? '<a href="#/" class="back">← Zurück</a>' : '<a href="#/profile" class="back">← Profil</a>'}<h1>${id ? 'Weiter trainieren' : 'Jahresabo'}</h1>
   <p class="muted">${intro}</p>
-  ${!id && werbefreiBasis() ? '' : `<div class="pk sel" ${grey ? 'style="opacity:.4"' : ''}><div class="top"><b>Jahresabo</b><span class="pr">${PRICE.jahr}</span></div><span class="muted small">1,25 € im Monat</span><ul><li>Alle Einheiten bis zum Kampf</li><li>Jederzeit kündbar</li></ul></div>
+  ${!id && werbefreiBasis() ? '' : `<div class="pk sel" ${grey ? 'style="opacity:.4"' : ''}><div class="top"><b>Jahresabo</b><span class="pr">${PRICE.jahr}</span></div><span class="muted small">${PRICE.monat ? `${PRICE.monat} im Monat` : 'Ein Jahr'}</span><ul><li>Alle Einheiten bis zum Kampf</li><li>Jederzeit kündbar</li></ul></div>
   <button class="${grey ? 'ghost' : 'primary'} block" style="margin-top:6px${grey ? ';opacity:.4' : ''}" data-act="abo-buy" ${grey ? 'disabled' : ''}>Jahresabo für ${PRICE.jahr} abschließen</button>
   ${kaufHint()}
   ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}
@@ -1583,11 +1621,21 @@ async function aboEnd() {
   }
 }
 // Pakete für Vereine: Auswahl und Knopf (Testkauf nur für Admins, siehe oben)
-function pkgBlockHtml(action, withName) {
+// Schon angelegte Boxer: Ein kleineres Paket würde der Server ablehnen, nachdem Apple schon abgebucht hat. Deshalb nicht wählbar.
+const pkgBelegt = () => (gym.data && Array.isArray(gym.data.plaetze) ? gym.data.plaetze.length : 0);
+function pkgWahl() {
+  const min = pkgBelegt();
   const sel = gym.pkg || 5;
+  if (sel >= min) return sel;
+  const ok = PAKETE.find((x) => x.n >= min);
+  return ok ? ok.n : PAKETE[PAKETE.length - 1].n;
+}
+function pkgBlockHtml(action, withName) {
+  const sel = pkgWahl();
+  const min = pkgBelegt();
   const p = PAKETE.find((x) => x.n === sel) || PAKETE[1];
   const grey = vorschau() && !testPay(); // Vorschau: Pakete und Kaufknopf ausgegraut, darunter „Kostenlos weitermachen“
-  const cards = PAKETE.map((x) => `<button class="pk ${x.n === sel && !grey ? 'sel' : ''}" data-act="pkg-pick" data-n="${x.n}" ${grey ? 'disabled style="opacity:.4"' : ''}><div class="top"><b>${x.n} Boxer</b><span class="pr">${x.preis}</span></div><span class="muted small">${x.je} je Boxer im Jahr${x.tag ? ` <span class="tag">${x.tag}</span>` : ''}</span></button>`).join('');
+  const cards = PAKETE.map((x) => (x.n < min ? `<button class="pk" disabled style="opacity:.4"><div class="top"><b>${x.n} Boxer</b><span class="pr">${x.preis}</span></div><span class="muted small">Zu klein: Du hast schon ${min} Boxer angelegt.</span></button>` : `<button class="pk ${x.n === sel && !grey ? 'sel' : ''}" data-act="pkg-pick" data-n="${x.n}" ${grey ? 'disabled style="opacity:.4"' : ''}><div class="top"><b>${x.n} Boxer</b><span class="pr">${x.preis}</span></div><span class="muted small">${x.je ? `${x.je} je Boxer im Jahr` : 'Ein Jahr'}${x.tag ? ` <span class="tag">${x.tag}</span>` : ''}</span></button>`)).join('');
   return `${withName ? `<label for="gymName" class="small" style="margin:0 0 4px">Name des Vereins</label><input id="gymName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Boxclub Musterstadt" value="${esc(gym.name || '')}">` : ''}
   <h3 style="font-size:20px;margin:16px 0 4px">Wähle dein Paket</h3><p class="muted small" style="margin:0 0 4px">Jahresabo. Jeder Boxer trainiert ohne eigenes Abo.</p>
   ${cards}
@@ -4325,7 +4373,8 @@ async function doLogout() {
   location.reload();
 }
 async function doDeleteAccount() {
-  if (!confirm('Konto wirklich löschen?\n\nDein Konto und alle gesicherten Daten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.')) return;
+  const aboHinweis = iap() ? '\n\nWichtig: Ein Jahresabo oder Vereinspaket bei Apple endet dadurch nicht. Kündige es in den iPhone-Einstellungen unter deinem Namen, „Abonnements“, sonst wird es weiter abgebucht.' : '';
+  if (!confirm(`Konto wirklich löschen?\n\nDein Konto und alle gesicherten Daten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.${aboHinweis}`)) return;
   if (!confirm('Letzte Rückfrage: Konto jetzt endgültig löschen?')) return;
   // Zur Sicherheit muss man sich erneut ausweisen: Code an die E-Mail-Adresse des Kontos
   const email = account && account.email;
@@ -4480,14 +4529,14 @@ document.addEventListener('click', (e) => {
       break;
     case 'gym-pkg-buy':
       if (iap()) {
-        gymKaufApple(gym.pkg || 5, null);
+        gymKaufApple(pkgWahl(), null);
         break;
       }
       if (!testPay() && vorschau()) {
         kaufVorschauAlert();
         break;
       }
-      gymDo(() => cloud.gymTestPackage(gym.pkg || 5), 'Paket gewählt (Testkauf)');
+      gymDo(() => cloud.gymTestPackage(pkgWahl()), 'Paket gewählt (Testkauf)');
       break;
     case 'gym-create-pkg': {
       if (iap()) {
@@ -5072,7 +5121,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 197;
+const APP_BUILD = 198;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.2';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
