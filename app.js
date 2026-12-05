@@ -4989,12 +4989,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 190;
+const APP_BUILD = 191;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.2';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
-  { v: '1.1', datum: '21.11.2026', punkte: [
+  { v: '1.2', datum: '05.12.2026', punkte: [
     'iPhone-App: Jahresabo und Vereinspakete kaufst du direkt in der App, bezahlt wird über deine Apple-ID.',
     'iPhone-App: Nach einer fertigen Einheit kann die App dich um eine Bewertung im App Store bitten. Apple zeigt das höchstens dreimal im Jahr.',
     'Beim Jahresabo und bei den Vereinspaketen stehen jetzt Links zu Datenschutz und Nutzungsbedingungen.',
@@ -5011,6 +5011,8 @@ const NEUES = [
     'Vereine: Nach der Anmeldung gibt der Trainer an, wie viele Boxer mitmachen. Das Paket kauft er, sobald der erste Boxer zwei Einheiten gemacht hat. Kaufen geht auch schon vorher. Mit dem Paket trainiert der Trainer kostenlos mit.',
     'Vereinscode: Nach der Anmeldung fragt die App, ob du einen Code vom Verein hast. Du kannst ihn auch später unter Profil, Verein eingeben.',
     'Vereine: Die Seite „Deine Boxer“ lädt wieder und Boxer lassen sich anlegen.',
+  ] },
+  { v: '1.1', datum: '30.11.2026', punkte: [
     'Vereine: Trainer legen Plätze für ihre Boxer an, jeder Boxer bekommt einen eigenen Code, und der Trainer sieht, wer trainiert hat.',
     'Plan: Die Belastung jeder Woche hat eine Farbe, erledigte Wochen sind grün. Den Plan gibt es mit Kampftermin und Fitness-Test.',
     'Erinnerungen: Die App erinnert dich zur Trainingszeit und meldet sich, wenn du ein paar Tage nicht da warst.',
