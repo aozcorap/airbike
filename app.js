@@ -1299,16 +1299,29 @@ function viewProfile() {
 /* ---------------- Ohne Werbung: Abo (Monat, Jahr) und Vereinspakete ---------------- */
 // Entscheidung des Betreibers 23.11.2026: Das erste Training ist gratis. Danach wählt man: Abo ohne Werbung oder mit Werbung weiter.
 // In der Web-Version wird der Kauf nur gespielt (Testkauf, nur Admin) und die Werbung ist nur ein Platzhalter (nur Admin).
-// Echte Käufe und echte Werbung gibt es erst in der iPhone-App 1.1. Dann PAYWALL_FUER_ALLE auf true stellen.
-const PAYWALL_FUER_ALLE = false;
+// Echte Käufe gibt es erst in der iPhone-App 1.2 (ohne Werbung, Entscheidung des Betreibers 05.12.2026).
 // Echter Kauf über Apple (nur iPhone-App, Plugin @capgo/native-purchases, Prüfung auf dem Server). KAUF_AKTIV erst auf true stellen, wenn
-// die Produkte in App Store Connect angelegt sind, die Datenbank (docs/DB-KAUF.sql) und die Edge Function kauf-pruefen veröffentlicht sind.
-// Dann auch PAYWALL_FUER_ALLE auf true. Die Web-Version bleibt unverändert (dort gibt es keinen echten Kauf).
+// die Produkte in App Store Connect angelegt sind, die Datenbank (docs/DB-KAUF.sql, docs/DB-PAKET.sql) und die Edge Function kauf-pruefen veröffentlicht sind.
+// Die Bezahl-Ansicht für alle (PAYWALL_FUER_ALLE) hängt daran, damit die beiden Schalter nie auseinanderlaufen. Die Web-Version bleibt unverändert (dort gibt es keinen echten Kauf).
 const KAUF_AKTIV = false;
+const PAYWALL_FUER_ALLE = KAUF_AKTIV;
 // Version 1.1 hat keinen Kauf: Texte zu Paket, Preis und Testzeit sind dann aus, die Vereine schaltet der Betreiber frei (Entscheidung 30.11.2026). Mit KAUF_AKTIV = true (1.2) sind sie wieder da.
 // Gilt nur für die iPhone-App: Die Web-Version bleibt der neueste Stand für Admin und Testkonten (mit Werbe-Vorschau, Paketen und Preisen), siehe auch AD_ENABLED.
 const paketUi = () => KAUF_AKTIV || !isNativeApp();
 const SUPPORT_MAIL = 'support@nonstop-boxing.de';
+// Apple verlangt bei Abos Links zu Datenschutz und Nutzungsbedingungen direkt beim Kauf (App-Review-Richtlinie 3.1.2).
+// Solange es keine eigenen Nutzungsbedingungen gibt, gilt Apples Standard-Lizenzvertrag (EULA). Eigene Bedingungen: hier die Adresse tauschen.
+const NUTZUNG_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const kaufLinks = () => `<p class="muted small center" style="margin:12px 0 0"><a href="#/datenschutz">Datenschutz</a> · <a href="${NUTZUNG_URL}" data-act="ext" data-url="${NUTZUNG_URL}">Nutzungsbedingungen (EULA)</a></p>`;
+// Externe Seite öffnen: in der iPhone-App im Safari über AppLauncher, im Browser in einem neuen Tab
+function openExternal(url) {
+  const launcher = nativePlugin('AppLauncher');
+  if (launcher && typeof launcher.openUrl === 'function') {
+    launcher.openUrl({ url }).catch(() => window.open(url, '_blank', 'noopener'));
+    return;
+  }
+  window.open(url, '_blank', 'noopener');
+}
 // Nur das Jahresabo (Entscheidung des Betreibers, 04.12.2026: kein Monatsabo)
 const IAP_ID = { jahr: 'de.ozcorapci.nonstopboxing.abo.jahr' };
 const IAP_VEREIN = { 3: 'de.ozcorapci.nonstopboxing.verein3', 5: 'de.ozcorapci.nonstopboxing.verein5', 10: 'de.ozcorapci.nonstopboxing.verein10' }; // Jahresabo, eigene Abo-Gruppe „Vereinspaket“
@@ -1434,7 +1447,8 @@ function viewAbo(id) {
   ${!id && werbefreiBasis() ? '' : `<div class="pk sel" ${grey ? 'style="opacity:.4"' : ''}><div class="top"><b>Jahresabo</b><span class="pr">${PRICE.jahr}</span></div><span class="muted small">1,25 € im Monat</span><ul><li>Alle Einheiten bis zum Kampf</li><li>Jederzeit kündbar</li></ul></div>
   <button class="${grey ? 'ghost' : 'primary'} block" style="margin-top:6px${grey ? ';opacity:.4' : ''}" data-act="abo-buy" ${grey ? 'disabled' : ''}>Jahresabo für ${PRICE.jahr} abschließen</button>
   ${kaufHint()}
-  ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}`}
+  ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}
+  ${kaufLinks()}`}
   ${id && clubInfo.trainer ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Paket für meinen Verein</a>' : !verein && !clubInfo.access && !werbefreiBasis() ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Ich habe einen Vereinscode</a>' : ''}
   ${id && WERBUNG_STATT_ABO ? `<button class="ghost block" style="margin-top:14px" data-act="abo-skip" data-id="${esc(id)}">Weiter mit Werbung</button>` : ''}`;
 }
@@ -1504,8 +1518,11 @@ async function aboRestore() {
   const p = iap();
   if (!p) return;
   try { await withTimeout(p.restorePurchases(), 20000); } catch { /* weiter mit der Prüfung */ }
-  const ok = await iapSync();
-  if (ok && abo.aktiv) { toast('Dein Jahresabo ist wieder aktiv'); route(); } else alert('Es wurde kein laufendes Abo gefunden.');
+  const ok = await iapSync(); // true, sobald ein Jahresabo oder ein Vereinspaket beim Server angekommen ist
+  if (ok) {
+    toast(abo.aktiv ? 'Dein Jahresabo ist wieder aktiv' : 'Deine Käufe sind wiederhergestellt');
+    route();
+  } else alert('Es wurde kein laufender Kauf gefunden.');
 }
 async function aboBuy() {
   if (iap()) return aboBuyApple();
@@ -1548,6 +1565,7 @@ function pkgBlockHtml(action, withName) {
   <button class="${grey ? 'ghost' : 'primary'} block" data-act="${action}" ${gym.busy || grey ? 'disabled' : ''} ${grey ? 'style="opacity:.4"' : ''}>Paket mit ${p.n} Boxern für ${p.preis} wählen</button>
   ${kaufHint()}
   ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Paket läuft ein Jahr und verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}
+  ${kaufLinks()}
   ${grey ? '<a class="btn primary block" style="display:block;text-align:center;margin-top:12px" href="#/">Kostenlos weitermachen (Werbung wird nur simuliert)</a>' : ''}`;
 }
 // Platzhalter für das Werbevideo in der Web-Version (nur Admin): 5 Sekunden
@@ -4408,6 +4426,10 @@ document.addEventListener('click', (e) => {
     case 'abo-restore':
       aboRestore();
       break;
+    case 'ext':
+      e.preventDefault();
+      openExternal(t.dataset.url);
+      break;
     case 'abo-buy':
       aboBuy();
       break;
@@ -4951,12 +4973,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 187;
+const APP_BUILD = 188;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'Beim Jahresabo und bei den Vereinspaketen stehen jetzt Links zu Datenschutz und Nutzungsbedingungen.',
     'Training: „Abbrechen“ ist jetzt ein ruhiger Textknopf und stört den Timer nicht mehr.',
     'Nach der Anmeldung steht die Frage nach dem Vereinscode allein auf dem Bildschirm.',
     'Einheitliches Aussehen: Knöpfe durchgehend rot, Blöcke wie Einstellungen, Jahresabo, Verein und „Gut zu wissen“ sind klar umrandet. Die Einstellungen sind in Abschnitte gegliedert.',
