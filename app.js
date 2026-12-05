@@ -5072,33 +5072,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 196;
+const APP_BUILD = 197;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.2';
-// Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
+// Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
 const NEUES = [
   { v: '1.2', datum: '05.12.2026', punkte: [
-    'Datenschutz: erklärt jetzt, was beim Kauf über Apple gespeichert wird.',
-    'iPhone-App: Jahresabo und Vereinspakete kaufst du direkt in der App, bezahlt wird über deine Apple-ID.',
-    'Vereine: Nach der Registrierung ist dein Verein sofort angelegt. Du gibst nur an, wie viele Boxer mitmachen, die Preise kommen erst beim Paket.',
-    'Vereine: Die App fragt Trainer gleich nach dem Anlegen, ob sie erinnern darf, und erinnert an Boxer anlegen, Codes weitergeben und das Paket.',
-    'iPhone-App: Tippst du auf eine Erinnerung, öffnet die App gleich die passende Seite, zum Beispiel die Einheit oder den Fitness-Test.',
-    'Mit eigenem Jahresabo zeigt die Startseite keinen Hinweis auf einen Vereinscode mehr.',
-    'iPhone-App: Nach einer fertigen Einheit kann die App dich um eine Bewertung im App Store bitten. Apple zeigt das höchstens dreimal im Jahr.',
-    'Beim Jahresabo und bei den Vereinspaketen stehen jetzt Links zu Datenschutz und Nutzungsbedingungen.',
-    'Training: „Abbrechen“ ist jetzt ein ruhiger Textknopf und stört den Timer nicht mehr.',
-    'Nach der Anmeldung steht die Frage nach dem Vereinscode allein auf dem Bildschirm.',
-    'Einheitliches Aussehen: Knöpfe durchgehend rot, Blöcke wie Einstellungen, Jahresabo, Verein und „Gut zu wissen“ sind klar umrandet. Die Einstellungen sind in Abschnitte gegliedert.',
-    'So startest du: Die Schritte sind wieder sauber untereinander, die Überschrift überlappt nicht mehr.',
-    'Einstellungen: Der Knopf „Zum Fitness-Test“ ist jetzt rot wie die anderen Hauptknöpfe.',
-    'Startseite: Nach den zwei freien Einheiten trainierst du mit dem Jahresabo oder mit dem Code deines Vereins weiter.',
-    'Anmeldung: Nur noch mit E-Mail-Code. Den Vereinscode gibst du nach der Anmeldung ein.',
-    'Erinnerungen zum Start: In der ersten Woche erinnert dich die App an Fitness-Test und Kampftermin, bis beides eingetragen ist. Abschalten unter Einstellungen, Erinnerungen.',
-    'Plan: Er öffnet bei deiner aktuellen Woche. Erledigte Wochen davor sind eingeklappt und lassen sich antippen.',
-    'Zwei freie Einheiten: Jeder trainiert die ersten zwei Einheiten kostenlos. Danach geht es mit dem Jahresabo weiter, oder über den Code deines Vereins.',
-    'Vereine: Nach der Anmeldung gibt der Trainer an, wie viele Boxer mitmachen. Das Paket kauft er, sobald der erste Boxer zwei Einheiten gemacht hat. Kaufen geht auch schon vorher. Mit dem Paket trainiert der Trainer kostenlos mit.',
-    'Vereinscode: Nach der Anmeldung fragt die App, ob du einen Code vom Verein hast. Du kannst ihn auch später unter Profil, Verein eingeben.',
-    'Vereine: Die Seite „Deine Boxer“ lädt wieder und Boxer lassen sich anlegen.',
+    'Zwei freie Einheiten: Danach trainierst du mit dem Jahresabo oder mit dem Code deines Vereins weiter.',
+    'Jahresabo und Vereinspakete kaufst du direkt in der App, bezahlt wird über deine Apple-ID.',
+    'Vereine: Dein Verein ist nach der Registrierung sofort angelegt, die App erinnert dich an die nächsten Schritte.',
+    'Plan: Er öffnet bei deiner aktuellen Woche.',
+    'Erinnerungen: Ein Tipp darauf öffnet gleich die passende Seite.',
   ] },
   { v: '1.1', datum: '30.11.2026', punkte: [
     'Vereine: Trainer legen Plätze für ihre Boxer an, jeder Boxer bekommt einen eigenen Code, und der Trainer sieht, wer trainiert hat.',
