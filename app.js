@@ -1060,7 +1060,7 @@ function gymHtml() {
     ${!total && !neu && probe === 'vorbei' ? `<p class="muted small" style="margin-bottom:0">${frei ? 'Die Freischaltung ist vorbei.' : 'Die Testzeit ist vorbei.'} ${paketUi() ? 'Für weitere Boxer brauchst du das Paket.' : `Für weitere Boxer schreibe an ${SUPPORT_MAIL}.`}</p>` : ''}
     ${!total && !neu && probe === 'keine' ? '<p class="muted small" style="margin-bottom:0">Sobald dein Verein freigeschaltet ist, kannst du Boxer anlegen.</p>' : ''}
     ${!total && probe === 'laeuft' && full ? '<p class="muted small" style="margin-bottom:0">Alle Plätze im Testpaket sind vergeben.</p>' : ''}</div>
-    ${account && account.isAdmin ? `<div class="card"><h2 style="margin-top:0">Test-Paket (nur für dich)</h2><p class="muted small">Ersetzt den Kauf, solange es ihn noch nicht gibt.</p><div class="btn-row">${[0, 3, 5, 10].map((n) => `<button class="ghost" data-act="gym-pkg" data-n="${n}" ${n === total ? 'aria-pressed="true"' : ''}>${n ? n + ' Boxer' : 'Kein Paket'}</button>`).join('')}</div><p class="muted small">Testzeit verschieben (nur ohne Paket). „Kein Paket“ setzt die Testzeit zurück.</p><div class="btn-row"><button class="ghost" data-act="gym-weekset" data-d="-1">Testzeit beenden</button><button class="ghost" data-act="gym-weekset" data-d="14">Neue 14 Tage</button></div></div>` : ''}`;
+    ${account && account.isAdmin && !iap() ? `<div class="card"><h2 style="margin-top:0">Test-Paket (nur für dich)</h2><p class="muted small">Ersetzt den Kauf, solange es ihn noch nicht gibt.</p><div class="btn-row">${[0, 3, 5, 10].map((n) => `<button class="ghost" data-act="gym-pkg" data-n="${n}" ${n === total ? 'aria-pressed="true"' : ''}>${n ? n + ' Boxer' : 'Kein Paket'}</button>`).join('')}</div><p class="muted small">Testzeit verschieben (nur ohne Paket). „Kein Paket“ setzt die Testzeit zurück.</p><div class="btn-row"><button class="ghost" data-act="gym-weekset" data-d="-1">Testzeit beenden</button><button class="ghost" data-act="gym-weekset" data-d="14">Neue 14 Tage</button></div></div>` : ''}`;
   }
   if (gym.access && gym.access.art === 'probe_vorbei') {
     return `${msg}<div class="card"><div class="row between"><b>${esc(gym.access.verein)}</b><span class="chip amber">${paketUi() ? 'Noch kein Paket' : 'Zugang abgelaufen'}</span></div><p class="muted small" style="margin:8px 0 0">${paketUi() ? `Dein Verein hat noch kein Paket. ${freiUebrig() ? `Du hast noch ${freiUebrig() === 1 ? 'eine freie Einheit' : `${freiUebrig()} freie Einheiten`}.` : 'Deine freien Einheiten sind aufgebraucht.'} ${freiUebrig() ? 'Danach trainierst' : 'Du trainierst'} weiter, sobald dein Trainer das Paket gekauft hat, oder mit einem eigenen Jahresabo.` : 'Der Zugang deines Vereins ist abgelaufen. Du trainierst kostenlos weiter.'} Dein Code bleibt gültig und dein Fortschritt bleibt.</p></div>
@@ -1317,7 +1317,7 @@ function viewProfile() {
 // Echter Kauf über Apple (nur iPhone-App, Plugin @capgo/native-purchases, Prüfung auf dem Server). KAUF_AKTIV erst auf true stellen, wenn
 // die Produkte in App Store Connect angelegt sind, die Datenbank (docs/DB-KAUF.sql, docs/DB-PAKET.sql) und die Edge Function kauf-pruefen veröffentlicht sind.
 // Die Bezahl-Ansicht für alle (PAYWALL_FUER_ALLE) hängt daran, damit die beiden Schalter nie auseinanderlaufen. Die Web-Version bleibt unverändert (dort gibt es keinen echten Kauf).
-const KAUF_AKTIV = false;
+const KAUF_AKTIV = true; // 1.2: eingeschaltet am 05.12.2026 (Produkte, Datenbank, kauf-pruefen und Apple-Schlüssel stehen)
 const PAYWALL_FUER_ALLE = KAUF_AKTIV;
 // Version 1.1 hat keinen Kauf: Texte zu Paket, Preis und Testzeit sind dann aus, die Vereine schaltet der Betreiber frei (Entscheidung 30.11.2026). Mit KAUF_AKTIV = true (1.2) sind sie wieder da.
 // Gilt nur für die iPhone-App: Die Web-Version bleibt der neueste Stand für Admin und Testkonten (mit Werbe-Vorschau, Paketen und Preisen), siehe auch AD_ENABLED.
@@ -4429,7 +4429,7 @@ document.addEventListener('click', (e) => {
       gymDo(async () => {
         const r = await cloud.gymCreate(nm);
         if (r.error || (r.data && r.data.fehler)) return r;
-        return cloud.gymTestPackage(nPk); // Testkauf, nur Admin (die Datenbank prüft das), echter Kauf kommt mit der iPhone-App 1.1
+        return cloud.gymTestPackage(nPk); // Testkauf (nur Web-Version, nur Admin und Testkonten, die Datenbank prüft das); in der iPhone-App läuft der echte Kauf oben
       }, 'Verein angelegt');
       break;
     }
@@ -4989,12 +4989,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 189;
+const APP_BUILD = 190;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.1';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.1', datum: '21.11.2026', punkte: [
+    'iPhone-App: Jahresabo und Vereinspakete kaufst du direkt in der App, bezahlt wird über deine Apple-ID.',
     'iPhone-App: Nach einer fertigen Einheit kann die App dich um eine Bewertung im App Store bitten. Apple zeigt das höchstens dreimal im Jahr.',
     'Beim Jahresabo und bei den Vereinspaketen stehen jetzt Links zu Datenschutz und Nutzungsbedingungen.',
     'Training: „Abbrechen“ ist jetzt ein ruhiger Textknopf und stört den Timer nicht mehr.',
