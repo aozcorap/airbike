@@ -1477,7 +1477,7 @@ async function iapSync() {
     if (!meine.length) return false;
     let ok = false;
     for (const t of meine) {
-      const { error } = await withTimeout(cloud.aboApple(t.transactionId), 15000);
+      const { error } = await withTimeout(cloud.aboApple(t.transactionId), 30000);
       if (!error) ok = true;
     }
     if (!ok) return false;
@@ -1500,39 +1500,55 @@ async function gymKaufApple(n, name) {
       const r = await withTimeout(cloud.gymCreate(name), 12000);
       if (r.error || (r.data && r.data.fehler)) { gym.msg = r.error ? gymErr(r.error) : String(r.data.fehler); return; }
     }
-    const t = await withTimeout(p.purchaseProduct({ productIdentifier: IAP_VEREIN[n], productType: 'subs' }), 120000);
-    const { error } = await withTimeout(cloud.aboApple(t.transactionId), 15000);
-    if (error) throw error;
-    toast('Danke! Dein Paket ist aktiv');
+    let t = null;
+    try {
+      t = await withTimeout(p.purchaseProduct({ productIdentifier: IAP_VEREIN[n], productType: 'subs' }), 120000);
+    } catch (e) {
+      if (abgebrochen(e)) return; // vom Nutzer abgebrochen: still bleiben
+    }
+    // Vor einer Fehlermeldung den echten Stand beim Server prüfen (z. B. „Du hast diesen Artikel derzeit abonniert“ oder langsame Antwort)
+    if (t && t.transactionId) await withTimeout(cloud.aboApple(t.transactionId), 30000).catch(() => null);
     await loadGym();
-  } catch (e) {
-    const msg = String((e && (e.message || e.code)) || e).toLowerCase();
-    if (!/cancel|abgebrochen|usercancel/.test(msg)) gym.msg = 'Der Kauf hat nicht geklappt. Wurde dir etwas abgebucht, tippe auf „Käufe wiederherstellen“.';
+    if (!paketAktiv() && (await iapSync())) await loadGym();
+    if (paketAktiv()) toast('Danke! Dein Paket ist aktiv');
+    else gym.msg = 'Der Kauf hat nicht geklappt. Wurde dir etwas abgebucht, tippe auf „Käufe wiederherstellen“.';
+  } catch {
+    gym.msg = 'Der Kauf hat nicht geklappt. Wurde dir etwas abgebucht, tippe auf „Käufe wiederherstellen“.';
   } finally {
     gym.busy = false;
     gymRender();
   }
 }
+const abgebrochen = (e) => /cancel|abgebrochen|usercancel/.test(String((e && (e.message || e.code)) || e).toLowerCase());
+const paketAktiv = () => Boolean(gym.paket && gym.paket.quelle === 'apple' && gym.paket.bis && new Date(gym.paket.bis).getTime() > Date.now());
 async function aboBuyApple() {
   const p = iap();
+  let t = null;
   try {
-    const t = await withTimeout(p.purchaseProduct({ productIdentifier: IAP_ID[aboPick], productType: 'subs' }), 120000);
-    const { error } = await withTimeout(cloud.aboApple(t.transactionId), 15000);
-    if (error) throw error;
-    await loadAbo();
+    t = await withTimeout(p.purchaseProduct({ productIdentifier: IAP_ID[aboPick], productType: 'subs' }), 120000);
+  } catch (e) {
+    if (abgebrochen(e)) return; // vom Nutzer abgebrochen: still bleiben
+  }
+  // Vor einer Fehlermeldung den echten Stand beim Server prüfen (z. B. „Du hast diesen Artikel derzeit abonniert“ oder langsame Antwort)
+  if (t && t.transactionId) await withTimeout(cloud.aboApple(t.transactionId), 30000).catch(() => null);
+  await loadAbo();
+  if (!abo.aktiv) await iapSync();
+  if (abo.aktiv) {
     toast('Danke! Dein Jahresabo ist aktiv');
     route();
-  } catch (e) {
-    const msg = String((e && (e.message || e.code)) || e).toLowerCase();
-    if (/cancel|abgebrochen|usercancel/.test(msg)) return; // vom Nutzer abgebrochen: still bleiben
-    alert('Der Kauf hat nicht geklappt. Wurde dir etwas abgebucht, tippe auf „Käufe wiederherstellen“.');
-  }
+  } else alert('Der Kauf hat nicht geklappt. Wurde dir etwas abgebucht, tippe auf „Käufe wiederherstellen“.');
 }
 async function aboRestore() {
   const p = iap();
   if (!p) return;
   try { await withTimeout(p.restorePurchases(), 20000); } catch { /* weiter mit der Prüfung */ }
-  const ok = await iapSync(); // true, sobald ein Jahresabo oder ein Vereinspaket beim Server angekommen ist
+  let ok = await iapSync(); // true, sobald ein Jahresabo oder ein Vereinspaket beim Server angekommen ist
+  if (!ok) {
+    // Das Gerät meldet nichts: trotzdem den Stand beim Server prüfen
+    await loadAbo();
+    await loadGym();
+    ok = abo.aktiv || paketAktiv();
+  }
   if (ok) {
     toast(abo.aktiv ? 'Dein Jahresabo ist wieder aktiv' : 'Deine Käufe sind wiederhergestellt');
     route();
@@ -2940,7 +2956,7 @@ function clubHomeHtml() {
   } catch {
     /* Speicher nicht verfügbar */
   }
-  if (hidden) return '';
+  if (hidden || abo.aktiv) return ''; // wer ein eigenes Abo hat, braucht keinen Vereinscode (Code bleibt unter Profil, Verein möglich)
   return `<div class="card"><b>Du hast einen Vereinscode?</b><p class="muted small" style="margin:6px 0 0">Dein Trainer gibt ihn dir. Dann trainierst du über deinen Verein.</p><div class="btn-row"><a class="btn primary" href="#/verein">Code eingeben</a><button class="ghost" data-act="club-hide">Ausblenden</button></div></div>`;
 }
 // Frage „Hast du einen Code vom Verein?“ direkt nach der Anmeldung, einmal je Konto und Gerät (Entscheidung des Betreibers, 04.12.2026).
@@ -4989,13 +5005,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 191;
+const APP_BUILD = 192;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.2';
 // Neuigkeiten, neueste zuerst. Bei jeder sichtbaren Änderung oben einen Eintrag ergänzen (neue Version nur, wenn auch im App Store eine neue Version erscheint).
 const NEUES = [
   { v: '1.2', datum: '05.12.2026', punkte: [
     'iPhone-App: Jahresabo und Vereinspakete kaufst du direkt in der App, bezahlt wird über deine Apple-ID.',
+    'Mit eigenem Jahresabo zeigt die Startseite keinen Hinweis auf einen Vereinscode mehr.',
     'iPhone-App: Nach einer fertigen Einheit kann die App dich um eine Bewertung im App Store bitten. Apple zeigt das höchstens dreimal im Jahr.',
     'Beim Jahresabo und bei den Vereinspaketen stehen jetzt Links zu Datenschutz und Nutzungsbedingungen.',
     'Training: „Abbrechen“ ist jetzt ein ruhiger Textknopf und stört den Timer nicht mehr.',
