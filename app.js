@@ -562,8 +562,8 @@ function viewPlan() {
 
 // Plan zurücksetzen (Wunsch des Betreibers, 23.11.2026): Kampf abgesagt oder neu anfangen. Löscht Kampftermin, Startdatum, Test-Watt, erledigte Einheiten und den Stand der Einheiten
 // (den der Trainer sieht). Bleibt: Konto, Einstellungen (Runden, Tage, Erinnerungen, Altersklasse), Meldungen.
-function resetPlan() {
-  if (!confirm('Plan wirklich zurücksetzen?\n\nGelöscht werden: Kampftermin, Test-Watt, alle erledigten Einheiten und der Stand deiner Einheiten (auch für deinen Trainer).\n\nBleiben: dein Konto, deine Einstellungen (Runden, Trainingstage, Erinnerungen) und deine Meldungen.\n\nDanach trägst du einen neuen Kampftermin ein und machst den Fitness-Test neu.')) return;
+async function resetPlan() {
+  if (!(await fragSheet('Plan wirklich zurücksetzen?', 'Zurücksetzen', 'Gelöscht werden: Kampftermin, Test-Watt, alle erledigten Einheiten und der Stand deiner Einheiten (auch für deinen Trainer).\n\nBleiben: dein Konto, deine Einstellungen (Runden, Trainingstage, Erinnerungen) und deine Meldungen.\n\nDanach trägst du einen neuen Kampftermin ein und machst den Fitness-Test neu.'))) return;
   state.fightDate = '';
   state.startDate = '';
   state.planBase = '';
@@ -831,7 +831,7 @@ function adminHtml() {
 let adminBusy = false;
 async function adminDelete(id, mail) {
   if (adminBusy || !id) return;
-  if (!confirm(`Konto ${mail || ''} wirklich löschen?\n\nDas Konto und alle gespeicherten Daten dieses Nutzers werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.`)) return;
+  if (!(await fragSheet(`Konto ${mail || ''} wirklich löschen?`, 'Ja, löschen', 'Das Konto und alle gespeicherten Daten dieses Nutzers werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.'))) return;
   adminBusy = true;
   try {
     const { error } = await withTimeout(cloud.adminDeleteUser(id), 12000);
@@ -2690,7 +2690,7 @@ async function enableNativeNotif() {
     scheduleReminder();
     route();
     // Schon abgelehnt: gleich nach dem Tippen ein Fenster, das zu den Einstellungen der App führt (so machen es auch andere iPhone-Apps)
-    if (!state.notify && confirm('Mitteilungen sind für Nonstop Boxing ausgeschaltet. Das iPhone fragt nur einmal. Jetzt die Einstellungen öffnen und Mitteilungen einschalten?')) openAppSettings();
+    if (!state.notify && (await fragSheet('Mitteilungen sind ausgeschaltet', 'Einstellungen öffnen', 'Das iPhone fragt nur einmal. Jetzt die Einstellungen öffnen und Mitteilungen für Nonstop Boxing einschalten?', 'Nicht jetzt'))) openAppSettings();
   } catch (e) {
     alert(`Die Erlaubnis für Mitteilungen konnte nicht abgefragt werden. Bitte versuche es noch einmal. (${String((e && e.message) || e).slice(0, 80)})`);
   }
@@ -3831,7 +3831,7 @@ async function syncOnLogin(user) {
   const info = readSync();
   if (info.owner && info.owner !== user.id) {
     // Auf dem Gerät liegen Daten eines anderen Kontos: nicht übernehmen. Sind sie noch nicht gesichert, vorher fragen.
-    if (info.dirty && hasProgress(state) && !confirm(`Auf diesem Gerät liegen noch nicht gesicherte Änderungen von ${info.email || 'einem anderen Konto'}. Sie gehen verloren, wenn du dich mit diesem Konto anmeldest.\n\nOK = trotzdem anmelden\nAbbrechen = abmelden, damit du dich mit dem anderen Konto anmelden kannst`)) {
+    if (info.dirty && hasProgress(state) && !(await fragSheet('Nicht gesicherte Änderungen', 'Trotzdem anmelden', `Auf diesem Gerät liegen noch nicht gesicherte Änderungen von ${info.email || 'einem anderen Konto'}. Sie gehen verloren, wenn du dich mit diesem Konto anmeldest.\n\nOder melde dich ab, damit du dich mit dem anderen Konto anmelden kannst.`, 'Abmelden'))) {
       loginAborted = true;
       try {
         await cloud.signOut();
@@ -3861,7 +3861,7 @@ async function syncOnLogin(user) {
       await pushQuick();
     } else writeSync({ dirty: false });
   } else if (!info2.owner && hasProgress(state)) {
-    const useDevice = confirm('Auf diesem Gerät ist schon Fortschritt gespeichert.\n\nOK = Gerätedaten ins Konto übernehmen\nAbbrechen = Daten aus dem Konto laden');
+    const useDevice = await fragSheet('Fortschritt auf diesem Gerät', 'Gerätedaten übernehmen', 'Auf diesem Gerät ist schon Fortschritt gespeichert. Die Gerätedaten kommen ins Konto, oder du lädst stattdessen die Daten aus dem Konto.', 'Aus dem Konto laden');
     writeSync({ owner: user.id, email: user.email });
     if (useDevice) {
       writeSync({ syncedAt: remote.updated_at, dirty: true });
@@ -4374,7 +4374,7 @@ function clearDeviceData() {
 }
 async function doLogout() {
   const ok = await pushNow();
-  if (!ok && !confirm('Die letzten Änderungen konnten nicht gesichert werden. Trotzdem abmelden? Sie gehen dann verloren.')) return;
+  if (!ok && !(await fragSheet('Trotzdem abmelden?', 'Ja, abmelden', 'Die letzten Änderungen konnten nicht gesichert werden. Sie gehen dann verloren.'))) return;
   signingOut = true;
   if (pushSupported()) await pushDisable(); // dieses Gerät soll keine Mitteilungen des alten Kontos mehr bekommen
   try {
@@ -4389,8 +4389,8 @@ async function doLogout() {
 }
 async function doDeleteAccount() {
   const aboHinweis = iap() ? '\n\nWichtig: Ein Jahresabo oder Vereinspaket bei Apple endet dadurch nicht. Kündige es in den iPhone-Einstellungen unter deinem Namen, „Abonnements“, sonst wird es weiter abgebucht.' : '';
-  if (!confirm(`Konto wirklich löschen?\n\nDein Konto und alle gesicherten Daten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.${aboHinweis}`)) return;
-  if (!confirm('Letzte Rückfrage: Konto jetzt endgültig löschen?')) return;
+  if (!(await fragSheet('Konto wirklich löschen?', 'Ja, löschen', `Dein Konto und alle gesicherten Daten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.${aboHinweis}`))) return;
+  if (!(await fragSheet('Letzte Rückfrage', 'Endgültig löschen', 'Konto jetzt endgültig löschen?'))) return;
   // Zur Sicherheit muss man sich erneut ausweisen: Code an die E-Mail-Adresse des Kontos
   const email = account && account.email;
   if (!email) {
@@ -4629,10 +4629,17 @@ document.addEventListener('click', (e) => {
       gymDo(() => cloud.gymAddSeat(document.getElementById('gymSeatName')?.value || ''), 'Platz angelegt');
       break;
     case 'gym-del':
-      if (confirm(`${t.dataset.name || 'Diesen Boxer'} wirklich löschen?\n\nDer Code ist danach ungültig und der Boxer verliert den Zugang über den Verein. Sein Fortschritt bleibt erhalten.`)) gymDo(() => cloud.gymDeleteSeat(t.dataset.id), 'Boxer gelöscht');
+      {
+        const seatId = t.dataset.id;
+        fragSheet(`${t.dataset.name || 'Diesen Boxer'} wirklich löschen?`, 'Ja, löschen', 'Der Code ist danach ungültig und der Boxer verliert den Zugang über den Verein. Sein Fortschritt bleibt erhalten.').then((ja) => {
+          if (ja) gymDo(() => cloud.gymDeleteSeat(seatId), 'Boxer gelöscht');
+        });
+      }
       break;
     case 'gym-leave':
-      if (confirm('Verein wirklich verlassen?\n\nDein Trainer sieht dich danach nicht mehr. Dein Konto und dein Fortschritt bleiben.')) gymDo(() => cloud.gymLeave(), 'Du hast den Verein verlassen');
+      fragSheet('Verein wirklich verlassen?', 'Ja, verlassen', 'Dein Trainer sieht dich danach nicht mehr. Dein Konto und dein Fortschritt bleiben.').then((ja) => {
+        if (ja) gymDo(() => cloud.gymLeave(), 'Du hast den Verein verlassen');
+      });
       break;
     case 'gym-copy':
       copyText(t.dataset.code || '').then((okc) => (okc ? toast('Code kopiert') : alert(`Der Code konnte nicht kopiert werden. Bitte von Hand abschreiben: ${t.dataset.code || ''}`)));
@@ -4671,7 +4678,9 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'frei-end':
-      if (confirm('Freischaltung jetzt beenden? Die Boxer brauchen danach das Paket oder ein eigenes Abo.')) freiDo(null);
+      fragSheet('Freischaltung jetzt beenden?', 'Ja, beenden', 'Die Boxer brauchen danach das Paket oder ein eigenes Abo.').then((ja) => {
+        if (ja) freiDo(null);
+      });
       break;
     case 'gym-weekset':
       gymDo(() => cloud.gymTestWeekSet(Number(t.dataset.d)), 'Testzeit verschoben');
@@ -4865,7 +4874,12 @@ document.addEventListener('click', (e) => {
       document.getElementById('newsnote')?.remove();
       break;
     case 'update-reload':
-      if (document.body.classList.contains('running') && !confirm('Dein Training läuft noch. Trotzdem neu laden?')) break;
+      if (document.body.classList.contains('running')) {
+        fragSheet('Trotzdem neu laden?', 'Ja, neu laden', 'Dein Training läuft noch.').then((ja) => {
+          if (ja) hardReload();
+        });
+        break;
+      }
       hardReload();
       break;
     case 'pickdate':
@@ -4972,7 +4986,8 @@ document.addEventListener('click', (e) => {
       location.hash = '#/';
       break;
     case 'fight-remove':
-      if (confirm('Kampftermin entfernen? Der Plan läuft dann über 10 Wochen ab heute.')) {
+      fragSheet('Kampftermin entfernen?', 'Ja, entfernen', 'Der Plan läuft dann über 10 Wochen ab heute.').then((ja) => {
+        if (!ja) return;
         const n = new Date();
         state.fightDate = '';
         state.planBase = '';
@@ -4981,7 +4996,7 @@ document.addEventListener('click', (e) => {
         scheduleReminder();
         route();
         toast('Gespeichert');
-      }
+      });
       break;
     case 'ics':
       if (!plan().weeks[0]?.monday) {
@@ -5025,11 +5040,12 @@ document.addEventListener('click', (e) => {
       download(`nonstop-boxing-sicherung-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 2), 'application/json');
       break;
     case 'reset':
-      if (confirm('Fortschritt wirklich löschen? Deine Einstellungen bleiben erhalten.')) {
+      fragSheet('Fortschritt wirklich löschen?', 'Ja, löschen', 'Deine Einstellungen bleiben erhalten.').then((ja) => {
+        if (!ja) return;
         state.done = {};
         save();
         route();
-      }
+      });
       break;
     default:
   }
@@ -5044,7 +5060,7 @@ document.addEventListener('change', (e) => {
       alert('Die Datei ist zu groß für eine Sicherung.');
       return;
     }
-    file.text().then((txt) => {
+    file.text().then(async (txt) => {
       let next;
       try {
         next = sanitizeImport(JSON.parse(txt));
@@ -5052,7 +5068,7 @@ document.addEventListener('change', (e) => {
         alert('Datei konnte nicht gelesen werden. Es ist keine gültige Sicherung.');
         return;
       }
-      if (!confirm(`Sicherung einspielen? Dein aktueller Stand wird ersetzt. In der Datei: ${Object.keys(next.done).length} erledigte Einheiten.`)) return;
+      if (!(await fragSheet('Sicherung einspielen?', 'Ja, einspielen', `Dein aktueller Stand wird ersetzt. In der Datei: ${Object.keys(next.done).length} erledigte Einheiten.`))) return;
       state = state.test ? { ...next, test: state.test } : next; // der Zähler der freien Einheiten bleibt (eine Sicherung schenkt keine neuen)
       save();
       route();
@@ -5166,7 +5182,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 203;
+const APP_BUILD = 204;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.3';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
