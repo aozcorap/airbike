@@ -356,9 +356,9 @@ body.obopen { overflow: hidden; }
 /* Rückfrage als kleines Fenster, die Seite dahinter bleibt sichtbar */
 .frage-bg { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 20px;
   background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-.frage-box { width: 100%; max-width: 340px; padding: 20px 18px 16px; border-radius: 20px; background: #15151c; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 18px 50px rgba(0, 0, 0, .6); text-align: center; }
+.frage-box { max-height: 82vh; overflow-y: auto; width: 100%; max-width: 340px; padding: 20px 18px 16px; border-radius: 20px; background: #15151c; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 18px 50px rgba(0, 0, 0, .6); text-align: center; }
 .frage-box h2 { margin: 0; font-size: 20px; line-height: 1.2; }
-.frage-box p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.frage-box p { margin: 8px 0 0; font-size: 14px; color: var(--muted); white-space: pre-line; }
 .frage-btns { display: flex; gap: 10px; margin-top: 18px; }
 .frage-btns button { flex: 1; min-height: 48px; padding: 10px 8px; border-radius: 14px; font-size: 16px; font-weight: 700; }
 .frage-btns button.danger { border: 1px solid rgba(255, 45, 70, .6); }
