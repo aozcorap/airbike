@@ -1403,7 +1403,8 @@ const kaufVorschauAlert = () => alert('Bezahlen ist noch nicht freigeschaltet. D
 const trainerFrei = () => Boolean(clubInfo.trainer && ((clubInfo.seatsTotal || 0) > 0 || clubInfo.probe === 'laeuft'));
 const werbefreiBasis = () => Boolean((account && account.isAdmin) || trainerFrei() || abo.aktiv || (clubInfo.access && clubInfo.access.art === 'verein')); // access.art 'verein' ist ein Boxer mit Platz in einem Verein mit Paket
 // Zwei freie Einheiten (Entscheidung des Betreibers, 04.12.2026, ersetzt die Testzeit von 14 Tagen): Jeder, privat oder im Verein ohne Paket,
-// trainiert zwei Einheiten kostenlos. Eine Einheit zählt, sobald sie gestartet wurde. Danach braucht er das Jahresabo oder einen Platz
+// trainiert zwei Einheiten kostenlos. Eine Einheit zählt erst, wenn mindestens die Hälfte ihrer Zeit wirklich trainiert wurde (Betreiber, 06.12.2026,
+// vorher zählte schon der Start). Danach braucht er das Jahresabo oder einen Platz
 // in einem Verein mit Paket. Der Stand liegt im Konto (state.test.n). Kaufen geht jederzeit auch vorher (Profil, „Jahresabo“).
 const FREI_EINHEITEN = 2;
 const freiUebrig = () => Math.max(0, FREI_EINHEITEN - (Number(state.test && state.test.n) || 0));
@@ -1437,7 +1438,7 @@ function ensurePrivTest() {
   state.test = { start: Date.now(), n: 0 };
   save();
 }
-// Eine Einheit wurde gestartet: während der Testzeit mitzählen
+// Die Hälfte einer Einheit ist trainiert: bei den freien Einheiten mitzählen
 function privTestCount() {
   if (!account || werbefreiBasis() || zugangOffen()) return;
   ensurePrivTest();
@@ -2179,13 +2180,15 @@ function runView(id) {
   // Messung für die Traineransicht (alles in Echtzeit, unabhängig von ?speed=): gelaufene Zeit, Sprünge, Pausen, App verlassen
   let started = !paused; // Training hat wirklich begonnen (erster Start gedrückt)
   let startedIso = started ? new Date().toISOString() : '';
-  let counted = false; // Testzeit: Die Einheit zählt einmal, sobald sie gestartet wurde (nicht beim Fortsetzen)
-  const countStart = () => {
-    if (counted || resumeAt || id === 'test') return;
+  // Freie Einheiten: Die Einheit zählt einmal, sobald die Hälfte der geplanten Zeit trainiert wurde (ohne Pausen, ohne Überspringen).
+  // Beim Fortsetzen merkt sich der gespeicherte Stand, ob sie schon gezählt wurde und wie viel schon trainiert war.
+  let counted = Boolean(resumeAt && resumeAt.c);
+  let halfMs = resumeAt ? Math.max(0, Number(resumeAt.a) || 0) : 0; // trainierte Zeit (ms) für diese Zählung
+  const countHalf = () => {
+    if (counted || id === 'test') return;
     counted = true;
     privTestCount();
   };
-  if (started) countStart();
   let act = 0; // ms, in denen der Timer sichtbar und ohne Pause lief
   let skip = 0; // Tipps auf „Weiter“ oder „Zurück“
   let pz = 0; // Zahl der Pausen
@@ -2311,7 +2314,7 @@ function runView(id) {
     if (remain !== lastShownSec) {
       lastShownSec = remain;
       el.time.textContent = fmt(remain);
-      if (!finished) writeRun({ id, i, elapsed: Math.round(elapsed), t: Date.now() }); // Stand merken, einmal pro Sekunde
+      if (!finished) writeRun({ id, i, elapsed: Math.round(elapsed), t: Date.now(), c: counted ? 1 : 0, a: Math.round(halfMs) }); // Stand merken, einmal pro Sekunde
       // Dreimaliges Klopfen, je ein Schlag pro Sekunde (bei 10, 9 und 8 Sekunden Rest einer Pause), wie im Boxen das Zeichen für die nächste Runde.
       // Nur bei Pausen über 10 s, nicht bei angehaltenem Timer, jeder Schlag nur einmal pro Pause.
       if (seg.kind === 'rest' && seg.secs > 10 && remain <= 10 && remain >= 8 && !knocked.has(remain) && !paused) {
@@ -2428,7 +2431,13 @@ function runView(id) {
     const dt = real * speed;
     last = now;
     if (paused || finished) return;
-    if (!document.hidden) act += Math.min(real, 1000); // Echtzeit, in der der Timer sichtbar lief (ein Sprung nach langem Hintergrund zählt höchstens eine Sekunde)
+    if (!document.hidden) {
+      act += Math.min(real, 1000); // Echtzeit, in der der Timer sichtbar lief (ein Sprung nach langem Hintergrund zählt höchstens eine Sekunde)
+      if (!counted) {
+        halfMs += Math.min(real, 1000) * speed;
+        if (halfMs >= total * 500) countHalf(); // total in Sekunden: die Hälfte sind total * 500 ms
+      }
+    }
     elapsed += dt;
     let moved = false;
     while (!finished && elapsed >= segs[i].secs * 1000) {
@@ -2489,7 +2498,6 @@ function runView(id) {
         if (!started) {
           started = true;
           startedIso = new Date().toISOString();
-          countStart();
         }
       }
       el.play.textContent = paused ? 'Fortsetzen' : 'Pause';
@@ -5151,11 +5159,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 201;
+const APP_BUILD = 202;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.3';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
 const NEUES = [
+  { v: '1.3', datum: '06.12.2026', punkte: ['Kleinere Fehlerbehebungen.'] },
   { v: '1.2', datum: '05.12.2026', punkte: [
     'Zwei freie Einheiten: Danach trainierst du mit dem Jahresabo oder mit dem Code deines Vereins weiter.',
     'Jahresabo und Vereinspakete kaufst du direkt in der App, bezahlt wird über deine Apple-ID.',
