@@ -2115,7 +2115,7 @@ async function playStartAd() {
   }
 }
 
-function runView(id) {
+function runView(id, wahl) {
   const found = findInPlan(id);
   if (!found) {
     $app.innerHTML = notFound();
@@ -2144,7 +2144,14 @@ function runView(id) {
   let resumeAt = null;
   const saved = readRun();
   if (saved && saved.id === id && Date.now() - saved.t < RUN_MAX_AGE && Number.isInteger(saved.i) && saved.i >= 0 && saved.i < segs.length && (saved.i > 0 || saved.elapsed > 5000)) {
-    if (confirm(`Dein Training wurde unterbrochen (Schritt ${saved.i + 1} von ${segs.length}).\n\nOK = dort fortsetzen\nAbbrechen = von vorn beginnen`)) resumeAt = saved;
+    if (!wahl) {
+      // Eigene Rückfrage statt confirm() (englische Knöpfe auf iPhone und Android). Tippen neben das Fenster schließt es nicht, sonst ginge der Stand verloren.
+      fragSheet('Training fortsetzen?', 'Fortsetzen', `Dein Training wurde unterbrochen (Schritt ${saved.i + 1} von ${segs.length}).`, 'Von vorn').then((ja) => {
+        if (location.hash === `#/run/${id}`) runView(id, ja ? 'fort' : 'neu'); // nur, wenn man in der Zwischenzeit nicht woanders hin ist
+      });
+      return;
+    }
+    if (wahl === 'fort') resumeAt = saved;
     else writeRun(null);
   }
 
@@ -4423,7 +4430,7 @@ function closeDeleteSheet() {
 }
 // Rückfrage mit zwei Knöpfen im App-Stil. Gibt true (Ja) oder false (Abbrechen) zurück.
 // Kleines Fenster über der aktuellen Seite (der Timer bleibt dahinter sichtbar).
-function fragSheet(frage, jaText, hinweis) {
+function fragSheet(frage, jaText, hinweis, neinText) {
   return new Promise((resolve) => {
     let bg = document.getElementById('fragesheet');
     if (!bg) {
@@ -4435,11 +4442,11 @@ function fragSheet(frage, jaText, hinweis) {
       document.body.appendChild(bg);
     }
     bg.innerHTML = `<div class="frage-box"><h2>${esc(frage)}</h2>${hinweis ? `<p>${esc(hinweis)}</p>` : ''}
-      <div class="frage-btns"><button class="ghost" id="fragesheet-nein">Abbrechen</button><button class="danger" id="fragesheet-ja">${esc(jaText)}</button></div></div>`;
+      <div class="frage-btns"><button class="ghost" id="fragesheet-nein">${esc(neinText || 'Abbrechen')}</button><button class="danger" id="fragesheet-ja">${esc(jaText)}</button></div></div>`;
     const ende = (ja) => { bg.remove(); resolve(ja); };
     bg.querySelector('#fragesheet-ja').onclick = () => ende(true);
     bg.querySelector('#fragesheet-nein').onclick = () => ende(false);
-    bg.onclick = (e) => { if (e.target === bg) ende(false); };
+    if (!neinText) bg.onclick = (e) => { if (e.target === bg) ende(false); }; // mit eigenem Knopftext (zerstörerische Wahl) schließt das Tippen daneben nicht
   });
 }
 async function doDeleteConfirm(btn) {
@@ -5159,7 +5166,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 202;
+const APP_BUILD = 203;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.3';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
