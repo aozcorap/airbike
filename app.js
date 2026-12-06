@@ -4414,28 +4414,24 @@ function closeDeleteSheet() {
   if (!document.getElementById('onboard') && !document.getElementById('auth')) document.body.classList.remove('obopen');
 }
 // Rückfrage mit zwei Knöpfen im App-Stil. Gibt true (Ja) oder false (Abbrechen) zurück.
-function fragSheet(frage, jaText) {
+// Kleines Fenster über der aktuellen Seite (der Timer bleibt dahinter sichtbar).
+function fragSheet(frage, jaText, hinweis) {
   return new Promise((resolve) => {
-    let sheet = document.getElementById('fragesheet');
-    if (!sheet) {
-      sheet = document.createElement('div');
-      sheet.id = 'fragesheet';
-      sheet.className = 'sheet';
-      sheet.setAttribute('role', 'dialog');
-      sheet.setAttribute('aria-modal', 'true');
-      document.body.appendChild(sheet);
+    let bg = document.getElementById('fragesheet');
+    if (!bg) {
+      bg = document.createElement('div');
+      bg.id = 'fragesheet';
+      bg.className = 'frage-bg';
+      bg.setAttribute('role', 'dialog');
+      bg.setAttribute('aria-modal', 'true');
+      document.body.appendChild(bg);
     }
-    document.body.classList.add('obopen');
-    sheet.innerHTML = `<div class="sheet-in" style="justify-content:center"><h1 style="font-size:24px">${esc(frage)}</h1>
-      <button class="danger block" style="margin-top:16px" id="fragesheet-ja">${esc(jaText)}</button>
-      <button class="ghost block" style="margin-top:10px" id="fragesheet-nein">Abbrechen</button></div>`;
-    const ende = (ja) => {
-      sheet.remove();
-      if (!document.getElementById('delsheet') && !document.getElementById('onboard') && !document.getElementById('auth')) document.body.classList.remove('obopen');
-      resolve(ja);
-    };
-    sheet.querySelector('#fragesheet-ja').onclick = () => ende(true);
-    sheet.querySelector('#fragesheet-nein').onclick = () => ende(false);
+    bg.innerHTML = `<div class="frage-box"><h2>${esc(frage)}</h2>${hinweis ? `<p>${esc(hinweis)}</p>` : ''}
+      <div class="frage-btns"><button class="ghost" id="fragesheet-nein">Abbrechen</button><button class="danger" id="fragesheet-ja">${esc(jaText)}</button></div></div>`;
+    const ende = (ja) => { bg.remove(); resolve(ja); };
+    bg.querySelector('#fragesheet-ja').onclick = () => ende(true);
+    bg.querySelector('#fragesheet-nein').onclick = () => ende(false);
+    bg.onclick = (e) => { if (e.target === bg) ende(false); };
   });
 }
 async function doDeleteConfirm(btn) {
@@ -5112,7 +5108,7 @@ window.addEventListener('hashchange', () => {
       // Eigene Rückfrage statt confirm() (Android und iPhone zeigen dort englische Knöpfe). Bis zur Antwort bleibt das Training stehen.
       const ziel = location.hash;
       location.hash = runHash;
-      fragSheet('Training wirklich verlassen? Der Stand dieser Einheit geht verloren.', 'Ja, verlassen').then((ja) => {
+      fragSheet('Training wirklich verlassen?', 'Ja, verlassen', 'Der Stand dieser Einheit geht verloren.').then((ja) => {
         if (ja) { leaveOk = true; location.hash = ziel; }
       });
       return;
@@ -5155,7 +5151,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 200;
+const APP_BUILD = 201;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.2';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
