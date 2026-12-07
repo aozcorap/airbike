@@ -1,8 +1,16 @@
-# Einstieg für eine neue Sitzung (Stand 07.12.2026, Web-Build 204; ältere Abschnitte weiter unten)
+# Einstieg für eine neue Sitzung (Stand 07.12.2026, Web-Build 208; ältere Abschnitte weiter unten)
 
 Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf früherer Sitzungen steht nicht zur Verfügung, hier ist das Wichtigste.
 
-## Stand 07.12.2026 (Version 1.3 eingereicht, TikTok-Start)
+## Stand 07.12.2026 abends (Version 1.4 mit Werbung eingereicht, Web-Build 208)
+
+- **1.3 ist im Store.** **1.4 ist bei Apple eingereicht** (Build 2612071611), Veröffentlichung manuell durch den Betreiber. Nicht nach dem Stand fragen.
+- **Werbung:** Nach zwei freien Einheiten fragt ein kleines Fenster beim „Start“: Jahresabo (roter Knopf, zuerst), „Mit Werbung trainieren“, Vereinscode. Eine gesehene Werbung gilt für diese Einheit, bis sie fertig ist, höchstens 24 Stunden. Ohne Internet höchstens zwei Einheiten ohne Werbung. Nur iPhone, `AD_TESTING = false` (echter Anzeigenblock).
+- **Testen mit Werbung:** Das Gerät muss als Testgerät gelten, sonst riskiert man das AdMob-Konto. Weg: Die Gerätekennung steht beim ersten Anzeigenabruf im Protokoll der App (`devicectl … launch --console`, `OS_ACTIVITY_DT_MODE=YES`), dann nur in der lokalen Kopie `ios/App/App/public/app.js` bei `ad.initialize` `initializeForTesting` und `testingDevices` ergänzen (nicht ins Repo). Admin und Vereine mit Paket sehen keine Werbung.
+- **Store und Webseite:** Beschreibung, Prüfer-Hinweise, App-Datenschutz (Tracking) und nonstop-boxing.de sind auf Stand 1.4. Nutzungsbedingungen noch vom Anwalt prüfen lassen.
+- **Offen:** Webseite im TikTok-Profil, Android-Abbruch-Dialog im Emulator.
+
+## Stand 07.12.2026 vormittags (Version 1.3 eingereicht, TikTok-Start)
 
 - **App Store 1.3:** Bei Apple eingereicht (06.12.2026), Build 2612061333, Suchbild leer, fünf iPhone-Bildschirmfotos. Der Betreiber meldet sich, wenn Apple antwortet. Nicht nach dem Stand fragen.
 - **Web-Version:** Build 204 live (Abbruch- und Rückfragen als kleine Fenster). Der Android-Abbruch-Dialog ist nach dem Store-Update im Emulator zu prüfen.
