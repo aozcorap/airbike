@@ -1,6 +1,14 @@
-# Einstieg für eine neue Sitzung (Stand 01.12.2026, Web-Build 174; ältere Abschnitte weiter unten)
+# Einstieg für eine neue Sitzung (Stand 07.12.2026, Web-Build 204; ältere Abschnitte weiter unten)
 
 Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf früherer Sitzungen steht nicht zur Verfügung, hier ist das Wichtigste.
+
+## Stand 07.12.2026 (Version 1.3 eingereicht, TikTok-Start)
+
+- **App Store 1.3:** Bei Apple eingereicht (06.12.2026), Build 2612061333, Suchbild leer, fünf iPhone-Bildschirmfotos. Der Betreiber meldet sich, wenn Apple antwortet. Nicht nach dem Stand fragen.
+- **Web-Version:** Build 204 live (Abbruch- und Rückfragen als kleine Fenster). Der Android-Abbruch-Dialog ist nach dem Store-Update im Emulator zu prüfen.
+- **TikTok:** Biografie eingetragen. Offen ist nur die Webseite im Profil: Das Feld fehlt bei diesem Konto. Der Betreiber prüft den Kontotyp selbst (Einstellungen und Datenschutz → Konto). Schnittliste `video/trailer/tiktok-schnittliste.md` liegt lokal, ist aber noch nicht im Repo.
+- **App-Icon:** 1024 × 1024 als Datei in `ios-assets/AppIcon-1024.png` (Vorlage für das Xcode-Projekt).
+- Listen (privates Repo): `offene-punkte.md` und `archiv.md` sind auf dem Stand vom 07.12.2026.
 
 ## Stand 03.12.2026 (Nachmittag: Store-Bilder, Verfügbarkeit, Erklärvideo 2)
 
