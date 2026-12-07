@@ -361,6 +361,8 @@ body.obopen { overflow: hidden; }
 .frage-box p { margin: 8px 0 0; font-size: 14px; color: var(--muted); white-space: pre-line; }
 .frage-btns { display: flex; gap: 10px; margin-top: 18px; }
 .frage-btns button { flex: 1; min-height: 48px; padding: 10px 8px; border-radius: 14px; font-size: 16px; font-weight: 700; }
+.frage-btns.col { flex-direction: column; }
+.frage-btns.col button { flex: none; }
 .frage-btns button.danger { border: 1px solid rgba(255, 45, 70, .6); }
 .ob-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
 .ob-back, .ob-skip { background: none; min-height: 44px; padding: 10px 4px; font-size: 16px; font-weight: 600; color: var(--muted); }
