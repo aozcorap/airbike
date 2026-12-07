@@ -1063,7 +1063,7 @@ function gymHtml() {
     ${account && account.isAdmin && !iap() ? `<div class="card"><h2 style="margin-top:0">Test-Paket (nur für dich)</h2><p class="muted small">Ersetzt den Kauf, solange es ihn noch nicht gibt.</p><div class="btn-row">${[0, 3, 5, 10].map((n) => `<button class="ghost" data-act="gym-pkg" data-n="${n}" ${n === total ? 'aria-pressed="true"' : ''}>${n ? n + ' Boxer' : 'Kein Paket'}</button>`).join('')}</div><p class="muted small">Testzeit verschieben (nur ohne Paket). „Kein Paket“ setzt die Testzeit zurück.</p><div class="btn-row"><button class="ghost" data-act="gym-weekset" data-d="-1">Testzeit beenden</button><button class="ghost" data-act="gym-weekset" data-d="14">Neue 14 Tage</button></div></div>` : ''}`;
   }
   if (gym.access && gym.access.art === 'probe_vorbei') {
-    return `${msg}<div class="card"><div class="row between"><b>${esc(gym.access.verein)}</b><span class="chip amber">${paketUi() ? 'Noch kein Paket' : 'Zugang abgelaufen'}</span></div><p class="muted small" style="margin:8px 0 0">${paketUi() ? `Dein Verein hat noch kein Paket. ${freiUebrig() ? `Du hast noch ${freiUebrig() === 1 ? 'eine freie Einheit' : `${freiUebrig()} freie Einheiten`}.` : 'Deine freien Einheiten sind aufgebraucht.'} ${freiUebrig() ? 'Danach trainierst' : 'Du trainierst'} weiter, sobald dein Trainer das Paket gekauft hat, oder mit einem eigenen Jahresabo.` : 'Der Zugang deines Vereins ist abgelaufen. Du trainierst kostenlos weiter.'} Dein Code bleibt gültig und dein Fortschritt bleibt.</p></div>
+    return `${msg}<div class="card"><div class="row between"><b>${esc(gym.access.verein)}</b><span class="chip amber">${paketUi() ? 'Noch kein Paket' : 'Zugang abgelaufen'}</span></div><p class="muted small" style="margin:8px 0 0">${paketUi() ? `Dein Verein hat noch kein Paket. ${freiUebrig() ? `Du hast noch ${freiUebrig() === 1 ? 'eine freie Einheit' : `${freiUebrig()} freie Einheiten`}.` : 'Deine freien Einheiten sind aufgebraucht.'} ${freiUebrig() ? 'Danach trainierst' : 'Du trainierst'} weiter, sobald dein Trainer das Paket gekauft hat, oder mit einem eigenen Jahresabo.${werbungStattAbo() ? ' Es geht auch mit Werbung.' : ''}` : 'Der Zugang deines Vereins ist abgelaufen. Du trainierst kostenlos weiter.'} Dein Code bleibt gültig und dein Fortschritt bleibt.</p></div>
     <div class="card"><h2 style="margin-top:0">Verein verlassen</h2><p class="muted small">Dein Trainer sieht dich danach nicht mehr. Dein Konto und dein Fortschritt bleiben. Du kannst später einen neuen Code einlösen.</p><button class="ghost block" data-act="gym-leave" ${gym.busy ? 'disabled' : ''}>Verein verlassen</button></div>`;
   }
   if (gym.access) {
@@ -1342,9 +1342,9 @@ const IAP_VEREIN = { 3: 'de.ozcorapci.nonstopboxing.verein3', 5: 'de.ozcorapci.n
 const iap = () => (KAUF_AKTIV ? nativePlugin('NativePurchases') : null);
 // Preise in Euro für Deutschland; in der iPhone-App ersetzt iapPreise() sie durch Apples Preise im Land und in der Währung des Nutzers
 const PRICE = { jahr: '14,99 €', monat: '1,25 €' };
-// Werbung als Alternative zum Abo: aus, bis Google die App in AdMob bestätigt hat (Entscheidung des Betreibers, 04.12.2026).
-// Solange aus, gibt es nach den freien Einheiten nur das Abo (oder den Vereinsplatz), keine Auswahl „Weiter mit Werbung“.
-const WERBUNG_STATT_ABO = false;
+// Werbung als Alternative zum Abo (Betreiber, 07.12.2026, Google hat die App freigegeben): Nach den freien Einheiten wählt man
+// Jahresabo oder „Weiter mit Werbung“. Gilt überall, wo Werbung an ist (AD_ENABLED).
+const werbungStattAbo = () => AD_ENABLED;
 const PAKETE = [
   { n: 3, preis: '39,99 €', je: '13,33 €', tag: '' },
   { n: 5, preis: '49,99 €', je: '10,00 €', tag: 'beliebt' },
@@ -1453,9 +1453,10 @@ const privTestHtml = () => {
   const einh = freiUebrig();
   const ziel = clubInfo.trainer ? '#/verein' : '#/abo';
   const weg = clubInfo.trainer ? 'mit dem Paket für deinen Verein kostenlos weiter, oder mit dem Jahresabo' : `mit dem Jahresabo (${PRICE.jahr} im Jahr) weiter, oder mit dem Code deines Vereins`;
+  const werbung = werbungStattAbo() ? ' Es geht auch mit Werbung.' : '';
   const karte = (titel, text) => `<a class="card link row" href="${ziel}"><span class="grow"><b>${titel}</b><br><span class="muted small">${text}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
-  if (!einh) return karte('Deine freien Einheiten sind aufgebraucht', `Du trainierst ${weg}.`);
-  return karte(einh === 1 ? 'Noch 1 freie Einheit' : `Noch ${einh} freie Einheiten`, `Danach trainierst du ${weg}.`);
+  if (!einh) return karte('Deine freien Einheiten sind aufgebraucht', `Du trainierst ${weg}.${werbung}`);
+  return karte(einh === 1 ? 'Noch 1 freie Einheit' : `Noch ${einh} freie Einheiten`, `Danach trainierst du ${weg}.${werbung}`);
 };
 const adDue = (id) => Boolean(account) && id !== 'test' && !werbefrei() && (!payUi() || adChoiceId === id);
 const adPlaceholderOn = () => AD_ENABLED && !nativePlugin('AdMob') && Boolean(account && (testPay() || vorschau())); // ohne Werbung in der App (1.1) auch kein Platzhalter; in der Web-Version bleibt er für Admin und Testkonten
@@ -1493,7 +1494,7 @@ function viewAbo(id) {
   const verein = clubInfo.access && clubInfo.access.art === 'probe_vorbei'; // Boxer mit Platz in einem Verein, der noch kein Paket hat
   const einh = freiUebrig();
   const intro = id
-    ? `Deine zwei freien Einheiten sind vorbei. ${clubInfo.trainer ? 'Kaufe das Paket für deinen Verein, dann trainierst du als Trainer kostenlos mit. Oder trainiere mit deinem eigenen Jahresabo weiter.' : verein ? `Dein Verein „${esc(clubInfo.access.verein)}“ hat noch kein Paket. Frag deinen Trainer danach, oder trainiere mit deinem eigenen Jahresabo weiter.` : 'Mit dem Jahresabo trainierst du weiter.'}`
+    ? `Deine zwei freien Einheiten sind vorbei. ${clubInfo.trainer ? 'Kaufe das Paket für deinen Verein, dann trainierst du als Trainer kostenlos mit. Oder trainiere mit deinem eigenen Jahresabo weiter.' : verein ? `Dein Verein „${esc(clubInfo.access.verein)}“ hat noch kein Paket. Frag deinen Trainer danach, oder trainiere mit deinem eigenen Jahresabo weiter.` : 'Mit dem Jahresabo trainierst du weiter.'}${werbungStattAbo() ? ' Es geht auch mit Werbung.' : ''}`
     : werbefreiBasis() ? 'Du brauchst kein Abo, du trainierst schon ohne Grenze.' : einh ? `Du hast noch ${einh === 1 ? '1 freie Einheit' : `${einh} freie Einheiten`}. Das Abo kannst du schon jetzt abschließen.` : 'Mit dem Jahresabo trainierst du ohne Grenze weiter.';
   return `${id ? '<a href="#/" class="back">← Zurück</a>' : '<a href="#/profile" class="back">← Profil</a>'}<h1>${id ? 'Weiter trainieren' : 'Jahresabo'}</h1>
   <p class="muted">${intro}</p>
@@ -1503,7 +1504,7 @@ function viewAbo(id) {
   ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}
   ${kaufLinks()}`}
   ${id && clubInfo.trainer ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Paket für meinen Verein</a>' : !verein && !clubInfo.access && !werbefreiBasis() ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Ich habe einen Vereinscode</a>' : ''}
-  ${id && WERBUNG_STATT_ABO ? `<button class="ghost block" style="margin-top:14px" data-act="abo-skip" data-id="${esc(id)}">Weiter mit Werbung</button>` : ''}`;
+  ${id && werbungStattAbo() ? `<button class="ghost block" style="margin-top:14px" data-act="abo-skip" data-id="${esc(id)}">Weiter mit Werbung</button>` : ''}`;
 }
 // Meldet dem Server die laufenden Apple-Abos dieses Geräts (nach dem Anmelden, nach Verlängerungen, nach „Käufe wiederherstellen“)
 async function iapSync() {
@@ -2025,13 +2026,12 @@ function unlockScreen() {
 // AD_TESTING = true: Das Paket nimmt dann Googles Test-Anzeigen und ignoriert die eigene ID (keine echte Werbung, kein Geld, keine ungültigen Klicks auf eigene Anzeigen).
 // Erst auf false stellen, wenn echte Werbung laufen soll (AdMob-Konto von Google genehmigt).
 // Vor der ersten Anzeige fragt die App die Einwilligung (Googles UMP, Nachricht „Nonstop Boxing EU“ in AdMob) und danach die Tracking-Abfrage von Apple (ATT) ab.
-// Noch nicht eingebaut: Sperre bei dauerhaft fehlender Werbung. Ist keine Werbung verfügbar, startet die Einheit trotzdem.
+// Ist mit Internet keine Werbung verfügbar, startet die Einheit trotzdem. Ohne Internet höchstens OHNE_VIDEO_MAX Einheiten (Zähler state.test.ov).
 const AD_REWARDED_ID = 'ca-app-pub-6801495414031100/2952160370';
-// AD_ENABLED = true: Werbung für Version 1.1 (Entscheidung des Betreibers 28.11.2026), vorerst mit Googles Test-Anzeigen (AD_TESTING). Bei false ist die Werbung ganz abgeschaltet (Version 1.0), der Datenschutztext passt sich an.
-// Erst auf true stellen, wenn echte Werbung kommt: App im Store, in AdMob den Shop hinzugefügt, Google hat die App geprüft, AD_TESTING dann auf false. Auch img/datenschutz.html von Hand anpassen.
-const AD_APP_AKTIV = false; // Die iPhone-App 1.1 kommt ohne Werbung (Entscheidung des Betreibers, 30.11.2026), Werbung kommt mit 1.2: dann auf true
+const AD_APP_AKTIV = Boolean(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'); // Werbung seit 1.4, nur iPhone (für Android fehlen die eigenen AdMob-Kennungen)
 const AD_ENABLED = AD_APP_AKTIV || !isNativeApp(); // Web-Version: immer der neueste Stand (Werbe-Vorschau für Admin und Testkonten)
-const AD_TESTING = true;
+const AD_TESTING = false; // echter Anzeigenblock: eigene Geräte vorher in AdMob als Testgerät eintragen
+const OHNE_VIDEO_MAX = 2; // so viele Einheiten gehen ohne Internet ohne Video (Betreiber, 30.11.2026)
 let adInit = null;
 let adInitMode = ''; // für welche Altersstufe die Werbe-Bibliothek eingerichtet wurde (bei Kontowechsel neu einrichten)
 // Altersstufe für die Werbung (Entscheidung des Betreibers, 28.11.2026): unter 18 nur nicht-personalisierte Werbung, unter 16 zusätzlich Altersmarkierung
@@ -2082,7 +2082,12 @@ async function adPrivacyOptions() {
     alert('Das Fenster ließ sich nicht öffnen. Bitte versuche es später noch einmal.');
   }
 }
-// Ergebnis: 'ok' (Video gesehen oder keine Werbung verfügbar) oder 'abbruch' (Video vorzeitig geschlossen)
+// Kein Video möglich: mit Internet immer starten, ohne Internet nur begrenzt
+const ohneVideo = () => {
+  if (navigator.onLine) return 'ok';
+  return (Number(state.test && state.test.ov) || 0) < OHNE_VIDEO_MAX ? 'ohne' : 'offline';
+};
+// Ergebnis: 'ok' (Video gesehen oder mit Internet keines verfügbar), 'ohne' (ohne Internet, wird mitgezählt), 'offline' (Grenze erreicht) oder 'abbruch' (Video vorzeitig geschlossen)
 async function playStartAd() {
   if (!nativePlugin('AdMob') && adPlaceholderOn()) return placeholderAd();
   const ad = AD_ENABLED ? nativePlugin('AdMob') : null;
@@ -2097,21 +2102,25 @@ async function playStartAd() {
     if (!ready) {
       adInit = null; // ohne Einwilligung keine Anzeige, beim nächsten Mal wieder fragen
       adFail('keine Anzeige, weil die Einwilligung fehlt.');
-      return 'ok';
+      return ohneVideo();
     }
     await withTimeout(ad.prepareRewardVideoAd({ adId: AD_REWARDED_ID, isTesting: AD_TESTING, npa: mode !== 'normal' }), 10000); // npa: unter 18 nur nicht-personalisierte Werbung
   } catch (e) {
     adInit = null;
     adFail(`Fehler bei Einwilligung oder Laden: ${String((e && (e.message || e.code)) || e).slice(0, 120)}`);
-    return 'ok'; // keine Werbung verfügbar (kein Netz, keine Anzeige, Einwilligung nicht abrufbar): die Einheit nicht sperren
+    return ohneVideo(); // kein Netz, keine Anzeige oder Einwilligung nicht abrufbar
   }
   try {
     await ad.showRewardVideoAd();
+    if (state.test && state.test.ov) {
+      state.test = { ...state.test, ov: 0 };
+      save();
+    }
     return 'ok';
   } catch (e) {
     if (e && e.code === 'REWARDED_AD_CANCELLED') return 'abbruch';
     adFail(`Video konnte nicht gezeigt werden: ${String((e && (e.message || e.code)) || e).slice(0, 120)}`);
-    return 'ok';
+    return ohneVideo();
   }
 }
 
@@ -2183,6 +2192,7 @@ function runView(id, wahl) {
   // Neue Einheit: erst das Video (iPhone-App mit Werbung, in der Web-Version ein Platzhalter nur für Admins). Das erste Training ist gratis, Abo, Verein und Trainer sehen keine Werbung.
   let adGate = !resumeAt && adDue(id) && ((AD_ENABLED && Boolean(nativePlugin('AdMob'))) || adPlaceholderOn());
   let adBusy = false;
+  let ohneVideoStart = false; // ohne Internet ohne Video: zählt, sobald die Einheit wirklich startet
   let paused = !actx || Boolean(resumeAt) || adGate; // nach dem Fortsetzen wartet der Timer auf „Fortsetzen“
   // Messung für die Traineransicht (alles in Echtzeit, unabhängig von ?speed=): gelaufene Zeit, Sprünge, Pausen, App verlassen
   let started = !paused; // Training hat wirklich begonnen (erster Start gedrückt)
@@ -2482,6 +2492,12 @@ function runView(id, wahl) {
       toast('Bitte sieh das Video bis zum Ende an, dann startet die Einheit.');
       return;
     }
+    if (r === 'offline') {
+      el.play.textContent = 'Video ansehen';
+      toast('Ohne Internet gehen nur 2 Einheiten ohne Video. Bitte geh online.');
+      return;
+    }
+    ohneVideoStart = r === 'ohne';
     adGate = false;
     el.play.textContent = 'Start';
   }
@@ -2505,6 +2521,11 @@ function runView(id, wahl) {
         if (!started) {
           started = true;
           startedIso = new Date().toISOString();
+          if (ohneVideoStart) {
+            const t = state.test || { start: Date.now(), n: 0 };
+            state.test = { ...t, ov: (Number(t.ov) || 0) + 1 };
+            save();
+          }
         }
       }
       el.play.textContent = paused ? 'Fortsetzen' : 'Pause';
@@ -3036,7 +3057,7 @@ function clubHomeHtml() {
     return `<a class="card link accent row" href="#/verein"><span class="grow"><span class="kicker">Dein Verein</span><br><b>${head}</b><br><span class="muted small">${sub}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
   }
   if (!clubInfo.loaded) return '';
-  if (clubInfo.access && clubInfo.access.art === 'probe_vorbei') return `<a class="card link row" href="#/verein"><span class="grow"><span class="chip amber">${paketUi() ? 'Noch kein Paket' : 'Zugang abgelaufen'}</span> <b>${esc(clubInfo.access.verein)}</b><br><span class="muted small">${paketUi() ? `${freiUebrig() ? `Noch ${freiUebrig() === 1 ? '1 freie Einheit' : `${freiUebrig()} freie Einheiten`}. Danach` : 'Deine freien Einheiten sind aufgebraucht. Jetzt'} brauchst du das Paket deines Vereins oder ein eigenes Jahresabo.` : 'Du trainierst kostenlos weiter.'}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
+  if (clubInfo.access && clubInfo.access.art === 'probe_vorbei') return `<a class="card link row" href="#/verein"><span class="grow"><span class="chip amber">${paketUi() ? 'Noch kein Paket' : 'Zugang abgelaufen'}</span> <b>${esc(clubInfo.access.verein)}</b><br><span class="muted small">${paketUi() ? `${freiUebrig() ? `Noch ${freiUebrig() === 1 ? '1 freie Einheit' : `${freiUebrig()} freie Einheiten`}. Danach` : 'Deine freien Einheiten sind aufgebraucht. Jetzt'} brauchst du das Paket deines Vereins oder ein eigenes Jahresabo.${werbungStattAbo() ? ' Es geht auch mit Werbung.' : ''}` : 'Du trainierst kostenlos weiter.'}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
   if (clubInfo.access) return `<a class="card link row" href="#/verein"><span class="grow"><span class="chip ok">Dein Verein</span> <b>${esc(clubInfo.access.verein)}</b><br><span class="muted small">Du trainierst über deinen Verein.</span></span><span class="chev" aria-hidden="true">›</span></a>`;
   let hidden = false;
   try {
@@ -4489,8 +4510,8 @@ function legalPrivacy() {
   <li><b>Verein und Trainer:</b> Nur wenn du einen Vereins-Code einlöst, sieht dein Trainer einen Teil deiner Trainingsdaten: den Namen, den der Trainer für deinen Platz eingetragen hat, deine erledigten Einheiten, deine Plan-Woche und Phase, ob und wie lange du die letzten Einheiten gelaufen bist und ob du sie ohne Pause und ohne Überspringen durchgezogen hast, deinen Test-Watt mit Datum sowie den Zeitpunkt deiner letzten Anmeldung und Speicherung. Deine E-Mail-Adresse sieht der Trainer nicht. Ohne eingelösten Code sieht dein Trainer diese Daten nicht. Auch der Betreiber der App kann den Stand der Boxer eines Vereins einsehen, um die Vereine zu betreuen. Das Konto bleibt dein Konto: Du kannst den Verein jederzeit unter „Profil“, „Verein“ selbst verlassen. Dann sieht der Trainer dich nicht mehr. Löschst du dein Konto, ist dein Platz ebenfalls frei.</li>
   ${paketUi() ? '<li><b>Kauf über Apple:</b> Das Jahresabo und das Vereinspaket kaufst du in der iPhone-App über Apple. Apple wickelt die Zahlung ab, wir bekommen keine Zahlungsdaten. Damit der Kauf zu deinem Konto passt, schickt die App die Kaufnummer von Apple an unseren Server. Er fragt bei Apple nach, ob der Kauf gültig ist, und speichert Kaufnummer, Art des Kaufs (Jahresabo oder Vereinspaket mit Zahl der Plätze), ob es ein Testkauf war, und bis wann er gilt.</li><li><b>Verein:</b> Registrierst du einen Verein, speichern wir den Vereinsnamen, die E-Mail-Adresse des Trainers, das Paket und bis wann es gilt. Der Betreiber der App sieht im Admin-Bereich die Vereine mit E-Mail-Adresse des Trainers, Paket und Nutzung.</li>' : '<li><b>Verein:</b> Registrierst du einen Verein, speichern wir den Vereinsnamen, die E-Mail-Adresse des Trainers und ob und bis wann der Verein freigeschaltet ist. Der Betreiber der App sieht im Admin-Bereich die Vereine mit E-Mail-Adresse des Trainers und Nutzung.</li>'}</ul>
   <h2>Wozu?</h2><p>Zur Anmeldung und damit dein Fortschritt gesichert ist und auf einem neuen Gerät wieder zur Verfügung steht.${AD_ENABLED ? '' : ' Es gibt keine Werbung und keine Auswertung deines Verhaltens durch Dritte.'}</p>
-  ${AD_ENABLED ? `<h2>Werbung (iPhone-App)</h2><p>Die iPhone-App zeigt vor einer neuen Einheit ein Werbevideo (Google AdMob), wenn du kein Abo und keinen Vereinsplatz hast. Dafür kann Google Geräte- und Nutzungsdaten verarbeiten, zum Beispiel deine IP-Adresse, Kennungen deines Geräts und Angaben dazu, welche Anzeige gezeigt und angesehen wurde. Das Training startet immer, auch wenn keine Werbung verfügbar ist. In der Web-Version gibt es keine Werbung und keine Auswertung deines Verhaltens durch Dritte.</p>
-  <h2>Deine Auswahl bei der Werbung</h2><p>Ob personalisierte Werbung erlaubt ist, entscheidest du in der Abfrage der App (Einwilligungsfenster von Google). Du kannst deine Auswahl jederzeit unter „Mehr“, „Einstellungen“, „Werbe-Einstellungen“ ändern, mit Wirkung für die Zukunft. Zusätzlich fragt dich Apple, ob die App dich über andere Apps hinweg verfolgen darf. Diese Erlaubnis kannst du jederzeit in den iPhone-Einstellungen unter „Datenschutz &amp; Sicherheit“, „Tracking“ ändern.</p>` : ''}
+  ${AD_ENABLED ? `<h2>Werbung (iPhone-App)</h2><p>Die iPhone-App zeigt vor einer neuen Einheit ein Werbevideo (Google AdMob), wenn du nach den freien Einheiten „Weiter mit Werbung“ wählst. Dafür kann Google Geräte- und Nutzungsdaten verarbeiten, zum Beispiel deine IP-Adresse, Kennungen deines Geräts und Angaben dazu, welche Anzeige gezeigt und angesehen wurde. Ist keine Werbung verfügbar, startet das Training trotzdem. Ohne Internet gehen höchstens zwei Einheiten ohne Video. In der Web-Version gibt es keine Werbung und keine Auswertung deines Verhaltens durch Dritte.</p>
+  <h2>Deine Auswahl bei der Werbung</h2><p>Ob personalisierte Werbung erlaubt ist, entscheidest du in der Abfrage der App (Einwilligungsfenster von Google). Du kannst deine Auswahl jederzeit unter „Profil“, „Einstellungen“, „Werbe-Einstellungen“ ändern, mit Wirkung für die Zukunft. Zusätzlich fragt dich Apple, ob die App dich über andere Apps hinweg verfolgen darf. Diese Erlaubnis kannst du jederzeit in den iPhone-Einstellungen unter „Datenschutz &amp; Sicherheit“, „Tracking“ ändern.</p>` : ''}
   <h2>Rechtsgrundlage</h2><p>${AD_ENABLED ? 'Konto, Plan und Verein: Bereitstellung der App (Art. 6 Abs. 1 Buchst. b DSGVO). Werbung und der Zugriff auf Kennungen deines Geräts: deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 TDDDG). Zugriffsdaten auf dem Server: unser Interesse am sicheren Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Fehlermeldungen: dein Absenden (Art. 6 Abs. 1 Buchst. a DSGVO).' : 'Deine Einwilligung und die Bereitstellung der App (Art. 6 Abs. 1 Buchst. a und b DSGVO).'}</p>
   <h2>Alter</h2><p>Dein Geburtsjahr bestimmt deine Altersklasse und damit den Umfang deines Plans. Es gibt kein Mindestalter und keine Einwilligung der Eltern, das Alter wird nicht nachgewiesen.${AD_ENABLED ? ' Wenn du unter 18 bist, zeigt die iPhone-App nur nicht-personalisierte Werbung. Wenn du unter 16 bist, fragt die App dich nicht nach der Einwilligung für zugeschnittene Werbung und markiert deine Altersgruppe gegenüber dem Werbeanbieter.' : ''}</p>
   <h2>Wer erhält die Daten?</h2><p>Konto und Trainingsdaten liegen bei Supabase (Datenbank in Frankfurt am Main). Die Info-Seite unter nonstop-boxing.de liegt bei STROTHMANN IT, die Web-Version für Tester wird über GitHub Pages ausgeliefert. Meldungen laufen über Supabase zu GitHub.${paketUi() ? ' Käufe in der iPhone-App wickelt Apple ab.' : ''}${AD_ENABLED ? ' In der iPhone-App erhält außerdem Google (AdMob) die Daten für die Werbung, siehe oben.' : ''} Wenn du unter „Meine Meldungen“ den Stand abrufst, verbindet sich dein Gerät direkt mit GitHub, das dabei deine IP-Adresse verarbeitet. Google, GitHub und Apple sitzen in den USA. Deine Daten können dabei auch in den USA verarbeitet werden. Dafür gelten die Schutzregeln der EU, zum Beispiel Standardvertragsklauseln.</p>
@@ -5182,11 +5203,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 204;
+const APP_BUILD = 205;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
-const APP_VERSION = '1.3';
+const APP_VERSION = '1.4';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
 const NEUES = [
+  { v: '1.4', datum: '07.12.2026', punkte: ['Nach den zwei freien Einheiten kannst du auch mit Werbung weitertrainieren.'] },
   { v: '1.3', datum: '06.12.2026', punkte: ['Kleinere Fehlerbehebungen.'] },
   { v: '1.2', datum: '05.12.2026', punkte: [
     'Zwei freie Einheiten: Danach trainierst du mit dem Jahresabo oder mit dem Code deines Vereins weiter.',
