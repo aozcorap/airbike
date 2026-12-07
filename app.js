@@ -2508,13 +2508,13 @@ function runView(id, wahl) {
     el.play.disabled = false;
     last = Date.now();
     if (r === 'abbruch') {
-      el.play.textContent = 'Video ansehen';
-      toast('Bitte sieh das Video bis zum Ende an, dann startet die Einheit.');
+      el.play.textContent = 'Werbung ansehen';
+      toast('Bitte sieh die Werbung bis zum Ende an, dann startet die Einheit.');
       return;
     }
     if (r === 'offline') {
-      el.play.textContent = 'Video ansehen';
-      toast('Ohne Internet gehen nur 2 Einheiten ohne Video. Bitte geh online.');
+      el.play.textContent = 'Werbung ansehen';
+      toast('Ohne Internet gehen nur 2 Einheiten ohne Werbung. Bitte geh online.');
       return;
     }
     ohneVideoStart = r === 'ohne';
@@ -4480,9 +4480,9 @@ function startWahl() {
     bg.className = 'frage-bg';
     bg.setAttribute('role', 'dialog');
     bg.setAttribute('aria-modal', 'true');
-    const verein = clubInfo.trainer ? 'Paket für meinen Verein' : clubInfo.access ? '' : 'Ich habe einen Vereinscode';
+    const verein = clubInfo.trainer ? 'Paket für meinen Verein' : clubInfo.access ? '' : 'Mit Vereinscode trainieren';
     bg.innerHTML = `<div class="frage-box"><h2>Wie willst du trainieren?</h2><p>Deine freien Einheiten sind aufgebraucht.</p>
-      <div class="frage-btns col"><button class="primary" data-w="video">Video ansehen</button><button class="ghost" data-w="#/abo">Jahresabo · ${esc(PRICE.jahr)} im Jahr</button>${verein ? `<button class="ghost" data-w="#/verein">${verein}</button>` : ''}<button class="ghost" data-w="">Abbrechen</button></div></div>`;
+      <div class="frage-btns col"><button class="primary" data-w="#/abo">Jahresabo · ${esc(PRICE.jahr)} im Jahr</button><button class="ghost" data-w="video">Mit Werbung trainieren</button>${verein ? `<button class="ghost" data-w="#/verein">${verein}</button>` : ''}<button class="ghost" data-w="">Abbrechen</button></div></div>`;
     bg.onclick = (e) => {
       const b = e.target.closest('button');
       if (!b && e.target !== bg) return;
@@ -4551,7 +4551,7 @@ function legalPrivacy() {
   <li><b>Verein und Trainer:</b> Nur wenn du einen Vereins-Code einlöst, sieht dein Trainer einen Teil deiner Trainingsdaten: den Namen, den der Trainer für deinen Platz eingetragen hat, deine erledigten Einheiten, deine Plan-Woche und Phase, ob und wie lange du die letzten Einheiten gelaufen bist und ob du sie ohne Pause und ohne Überspringen durchgezogen hast, deinen Test-Watt mit Datum sowie den Zeitpunkt deiner letzten Anmeldung und Speicherung. Deine E-Mail-Adresse sieht der Trainer nicht. Ohne eingelösten Code sieht dein Trainer diese Daten nicht. Auch der Betreiber der App kann den Stand der Boxer eines Vereins einsehen, um die Vereine zu betreuen. Das Konto bleibt dein Konto: Du kannst den Verein jederzeit unter „Profil“, „Verein“ selbst verlassen. Dann sieht der Trainer dich nicht mehr. Löschst du dein Konto, ist dein Platz ebenfalls frei.</li>
   ${paketUi() ? '<li><b>Kauf über Apple:</b> Das Jahresabo und das Vereinspaket kaufst du in der iPhone-App über Apple. Apple wickelt die Zahlung ab, wir bekommen keine Zahlungsdaten. Damit der Kauf zu deinem Konto passt, schickt die App die Kaufnummer von Apple an unseren Server. Er fragt bei Apple nach, ob der Kauf gültig ist, und speichert Kaufnummer, Art des Kaufs (Jahresabo oder Vereinspaket mit Zahl der Plätze), ob es ein Testkauf war, und bis wann er gilt.</li><li><b>Verein:</b> Registrierst du einen Verein, speichern wir den Vereinsnamen, die E-Mail-Adresse des Trainers, das Paket und bis wann es gilt. Der Betreiber der App sieht im Admin-Bereich die Vereine mit E-Mail-Adresse des Trainers, Paket und Nutzung.</li>' : '<li><b>Verein:</b> Registrierst du einen Verein, speichern wir den Vereinsnamen, die E-Mail-Adresse des Trainers und ob und bis wann der Verein freigeschaltet ist. Der Betreiber der App sieht im Admin-Bereich die Vereine mit E-Mail-Adresse des Trainers und Nutzung.</li>'}</ul>
   <h2>Wozu?</h2><p>Zur Anmeldung und damit dein Fortschritt gesichert ist und auf einem neuen Gerät wieder zur Verfügung steht.${AD_ENABLED ? '' : ' Es gibt keine Werbung und keine Auswertung deines Verhaltens durch Dritte.'}</p>
-  ${AD_ENABLED ? `<h2>Werbung (iPhone-App)</h2><p>Die iPhone-App zeigt vor einer neuen Einheit ein Werbevideo (Google AdMob), wenn du nach den freien Einheiten „Video ansehen“ wählst. Dafür kann Google Geräte- und Nutzungsdaten verarbeiten, zum Beispiel deine IP-Adresse, Kennungen deines Geräts und Angaben dazu, welche Anzeige gezeigt und angesehen wurde. Ist keine Werbung verfügbar, startet das Training trotzdem. Ohne Internet gehen höchstens zwei Einheiten ohne Video. In der Web-Version gibt es keine Werbung und keine Auswertung deines Verhaltens durch Dritte.</p>
+  ${AD_ENABLED ? `<h2>Werbung (iPhone-App)</h2><p>Die iPhone-App zeigt vor einer neuen Einheit ein Werbevideo (Google AdMob), wenn du nach den freien Einheiten „Mit Werbung trainieren“ wählst. Dafür kann Google Geräte- und Nutzungsdaten verarbeiten, zum Beispiel deine IP-Adresse, Kennungen deines Geräts und Angaben dazu, welche Anzeige gezeigt und angesehen wurde. Ist keine Werbung verfügbar, startet das Training trotzdem. Ohne Internet gehen höchstens zwei Einheiten ohne Werbung. In der Web-Version gibt es keine Werbung und keine Auswertung deines Verhaltens durch Dritte.</p>
   <h2>Deine Auswahl bei der Werbung</h2><p>Ob personalisierte Werbung erlaubt ist, entscheidest du in der Abfrage der App (Einwilligungsfenster von Google). Du kannst deine Auswahl jederzeit unter „Profil“, „Einstellungen“, „Werbe-Einstellungen“ ändern, mit Wirkung für die Zukunft. Zusätzlich fragt dich Apple, ob die App dich über andere Apps hinweg verfolgen darf. Diese Erlaubnis kannst du jederzeit in den iPhone-Einstellungen unter „Datenschutz &amp; Sicherheit“, „Tracking“ ändern.</p>` : ''}
   <h2>Rechtsgrundlage</h2><p>${AD_ENABLED ? 'Konto, Plan und Verein: Bereitstellung der App (Art. 6 Abs. 1 Buchst. b DSGVO). Werbung und der Zugriff auf Kennungen deines Geräts: deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 TDDDG). Zugriffsdaten auf dem Server: unser Interesse am sicheren Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Fehlermeldungen: dein Absenden (Art. 6 Abs. 1 Buchst. a DSGVO).' : 'Deine Einwilligung und die Bereitstellung der App (Art. 6 Abs. 1 Buchst. a und b DSGVO).'}</p>
   <h2>Alter</h2><p>Dein Geburtsjahr bestimmt deine Altersklasse und damit den Umfang deines Plans. Es gibt kein Mindestalter und keine Einwilligung der Eltern, das Alter wird nicht nachgewiesen.${AD_ENABLED ? ' Wenn du unter 18 bist, zeigt die iPhone-App nur nicht-personalisierte Werbung. Wenn du unter 16 bist, fragt die App dich nicht nach der Einwilligung für zugeschnittene Werbung und markiert deine Altersgruppe gegenüber dem Werbeanbieter.' : ''}</p>
@@ -5240,7 +5240,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 206;
+const APP_BUILD = 207;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
