@@ -1343,7 +1343,7 @@ const iap = () => (KAUF_AKTIV ? nativePlugin('NativePurchases') : null);
 // Preise in Euro für Deutschland; in der iPhone-App ersetzt iapPreise() sie durch Apples Preise im Land und in der Währung des Nutzers
 const PRICE = { jahr: '14,99 €', monat: '1,25 €' };
 // Werbung als Alternative zum Abo (Betreiber, 07.12.2026, Google hat die App freigegeben): Nach den freien Einheiten wählt man
-// Jahresabo oder „Weiter mit Werbung“. Gilt überall, wo Werbung an ist (AD_ENABLED).
+// beim Tippen auf „Start“ zwischen Video und Jahresabo. Gilt überall, wo Werbung an ist (AD_ENABLED).
 const werbungStattAbo = () => AD_ENABLED;
 const PAKETE = [
   { n: 3, preis: '39,99 €', je: '13,33 €', tag: '' },
@@ -1389,7 +1389,15 @@ async function iapPreise(nochmal = true) {
 setTimeout(iapPreise, 1500);
 let abo = { loaded: false, aktiv: false, art: '', bis: '' };
 let aboPick = 'jahr'; // das Jahresabo ist vorgewählt
-let adChoiceId = ''; // Einheit, für die „Weiter mit Werbung“ gewählt wurde
+// Ein gesehenes Video gilt für diese eine Einheit, bis sie zu Ende trainiert ist, höchstens 24 Stunden (Betreiber, 07.12.2026)
+const videoGilt = (id) => Date.now() - (Number(state.test && state.test.video && state.test.video[id]) || 0) < DAY;
+function videoMerken(id, gesehen) {
+  const t = state.test || { start: Date.now(), n: 0 };
+  const video = Object.fromEntries(Object.entries(t.video || {}).filter(([k, at]) => k !== id && Date.now() - at < DAY));
+  if (gesehen) video[id] = Date.now();
+  state.test = { ...t, video };
+  save();
+}
 // Vorschau (Entscheidung des Betreibers, 28.11.2026): Die Web-Version ist nur für Tester. Die Auswahl „Ohne Werbung“ und die Werbung (Platzhalter mit Countdown)
 // zeigt sie nur dem Admin und Testkonten. Alle anderen trainieren in der Web-Version ohne Werbung und ohne Auswahl. Der Kauf ist auch beim Admin nur ein Hinweis
 // („noch nicht freigeschaltet“), gespielte Käufe gibt es nur für Testkonten.
@@ -1458,7 +1466,7 @@ const privTestHtml = () => {
   if (!einh) return karte('Deine freien Einheiten sind aufgebraucht', `Du trainierst ${weg}.${werbung}`);
   return karte(einh === 1 ? 'Noch 1 freie Einheit' : `Noch ${einh} freie Einheiten`, `Danach trainierst du ${weg}.${werbung}`);
 };
-const adDue = (id) => Boolean(account) && id !== 'test' && !werbefrei() && (!payUi() || adChoiceId === id);
+const adDue = (id) => Boolean(account) && id !== 'test' && !werbefrei() && !videoGilt(id);
 const adPlaceholderOn = () => AD_ENABLED && !nativePlugin('AdMob') && Boolean(account && (testPay() || vorschau())); // ohne Werbung in der App (1.1) auch kein Platzhalter; in der Web-Version bleibt er für Admin und Testkonten
 async function loadAbo() {
   if (!account) return;
@@ -1477,9 +1485,9 @@ const aboBisText = () => {
   const d = new Date(abo.bis);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('de-DE');
 };
-// Vor einer Einheit ab dem zweiten Training: Auswahl zeigen (nur wer die Bezahl-Ansicht sieht, nicht werbefrei ist und nicht schon „mit Werbung“ gewählt hat)
+// Vor einer Einheit ab dem zweiten Training: Auswahl zeigen (nur ohne Werbung, also Android; mit Werbung fragt das Start-Fenster im Timer, siehe startWahl)
 function runNeedsChoice(id) {
-  if (!payUi() || id === 'test' || werbefrei() || adChoiceId === id) return false; // in der Testzeit (14 Tage oder zwei Einheiten) ist alles frei
+  if (!payUi() || id === 'test' || werbefrei() || werbungStattAbo()) return false; // in der Testzeit (14 Tage oder zwei Einheiten) ist alles frei
   const saved = readRun();
   return !(saved && saved.id === id); // eine unterbrochene Einheit darf man ohne Auswahl fortsetzen
 }
@@ -1503,8 +1511,7 @@ function viewAbo(id) {
   ${kaufHint()}
   ${iap() ? `<p class="muted small" style="margin:10px 0 0">Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf kündigst. Bezahlt wird über deine Apple-ID. Kündigen kannst du in den iPhone-Einstellungen unter deinem Namen, „Abonnements“.</p><button class="ghost block" style="margin-top:10px" data-act="abo-restore">Käufe wiederherstellen</button>` : ''}
   ${kaufLinks()}`}
-  ${id && clubInfo.trainer ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Paket für meinen Verein</a>' : !verein && !clubInfo.access && !werbefreiBasis() ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Ich habe einen Vereinscode</a>' : ''}
-  ${id && werbungStattAbo() ? `<button class="ghost block" style="margin-top:14px" data-act="abo-skip" data-id="${esc(id)}">Weiter mit Werbung</button>` : ''}`;
+  ${id && clubInfo.trainer ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Paket für meinen Verein</a>' : !verein && !clubInfo.access && !werbefreiBasis() ? '<a class="btn ghost block" style="display:block;text-align:center;margin-top:14px" href="#/verein">Ich habe einen Vereinscode</a>' : ''}`;
 }
 // Meldet dem Server die laufenden Apple-Abos dieses Geräts (nach dem Anmelden, nach Verlängerungen, nach „Käufe wiederherstellen“)
 async function iapSync() {
@@ -1665,7 +1672,7 @@ function placeholderAd() {
       if (n <= 0) {
         clearInterval(iv);
         box.remove();
-        resolve('ok');
+        resolve('gesehen');
       }
     }, 1000);
   });
@@ -1878,6 +1885,7 @@ function route() {
     const active = (nav === 'home' && !view) || (nav === 'plan' && (view === 'plan' || view === 'week' || view === 's')) || (nav === 'progress' && (view === 'progress' || view === 'test')) || (nav === 'more' && ['more', 'info', 'feedback', 'reports', 'datenschutz', 'impressum', 'news'].includes(view));
     a.classList.toggle('active', active);
   });
+  document.getElementById('startwahl')?.remove();
   if (view === 'run') {
     if (runNeedsChoice(arg)) {
       $app.innerHTML = profileBtn() + viewAbo(arg); // ab dem zweiten Training: Abo ohne Werbung oder mit Werbung weiter
@@ -2087,7 +2095,7 @@ const ohneVideo = () => {
   if (navigator.onLine) return 'ok';
   return (Number(state.test && state.test.ov) || 0) < OHNE_VIDEO_MAX ? 'ohne' : 'offline';
 };
-// Ergebnis: 'ok' (Video gesehen oder mit Internet keines verfügbar), 'ohne' (ohne Internet, wird mitgezählt), 'offline' (Grenze erreicht) oder 'abbruch' (Video vorzeitig geschlossen)
+// Ergebnis: 'gesehen', 'ok' (mit Internet keines verfügbar), 'ohne' (ohne Internet, wird mitgezählt), 'offline' (Grenze erreicht) oder 'abbruch' (Video vorzeitig geschlossen)
 async function playStartAd() {
   if (!nativePlugin('AdMob') && adPlaceholderOn()) return placeholderAd();
   const ad = AD_ENABLED ? nativePlugin('AdMob') : null;
@@ -2116,7 +2124,7 @@ async function playStartAd() {
       state.test = { ...state.test, ov: 0 };
       save();
     }
-    return 'ok';
+    return 'gesehen';
   } catch (e) {
     if (e && e.code === 'REWARDED_AD_CANCELLED') return 'abbruch';
     adFail(`Video konnte nicht gezeigt werden: ${String((e && (e.message || e.code)) || e).slice(0, 120)}`);
@@ -2382,6 +2390,7 @@ function runView(id, wahl) {
 
   function finish() {
     finished = true;
+    if (videoGilt(id)) videoMerken(id, false); // Einheit zu Ende: beim nächsten Mal wieder ein Video
     snapRun(true);
     writeRun(null);
     unlockScreen();
@@ -2475,11 +2484,22 @@ function runView(id, wahl) {
     paintTime();
   }
 
-  // Video vor der Einheit. Danach wartet der Timer auf „Start“ (das Tippen weckt auch den Ton nach dem Video wieder auf).
+  // Start-Fenster (nach den freien Einheiten) und Video vor der Einheit. Danach wartet der Timer auf „Start“ (das Tippen weckt auch den Ton nach dem Video wieder auf).
   async function runAd() {
     if (adBusy) return;
     adBusy = true;
     paused = true;
+    if (payUi()) {
+      const wahl = await startWahl();
+      if (wahl !== 'video') {
+        adBusy = false;
+        if (wahl) {
+          leaveOk = true; // noch nichts gestartet: ohne Rückfrage wechseln
+          location.hash = wahl;
+        }
+        return;
+      }
+    }
     el.play.disabled = true;
     el.play.textContent = 'Start'; // grau und gesperrt, solange das Video läuft
     const r = await playStartAd();
@@ -2498,6 +2518,7 @@ function runView(id, wahl) {
       return;
     }
     ohneVideoStart = r === 'ohne';
+    if (r === 'gesehen') videoMerken(id, true);
     adGate = false;
     el.play.textContent = 'Start';
   }
@@ -2524,7 +2545,7 @@ function runView(id, wahl) {
           if (ohneVideoStart) {
             const t = state.test || { start: Date.now(), n: 0 };
             state.test = { ...t, ov: (Number(t.ov) || 0) + 1 };
-            save();
+            videoMerken(id, true); // ein neuer Start derselben Einheit zählt nicht noch einmal
           }
         }
       }
@@ -2553,7 +2574,7 @@ function runView(id, wahl) {
     lockScreen();
     last = Date.now();
   }
-  if (adGate) runAd();
+  if (adGate && !payUi()) runAd(); // mit Bezahl-Ansicht fragt erst der Tipp auf „Start“
   const timer = setInterval(tick, 100);
   const onVis = () => {
     if (document.visibilityState === 'hidden') {
@@ -4451,6 +4472,26 @@ function closeDeleteSheet() {
 }
 // Rückfrage mit zwei Knöpfen im App-Stil. Gibt true (Ja) oder false (Abbrechen) zurück.
 // Kleines Fenster über der aktuellen Seite (der Timer bleibt dahinter sichtbar).
+// Kleines Fenster beim Tippen auf „Start“: Ergebnis 'video', eine Adresse zum Öffnen oder '' (abgebrochen)
+function startWahl() {
+  return new Promise((resolve) => {
+    const bg = document.createElement('div');
+    bg.id = 'startwahl';
+    bg.className = 'frage-bg';
+    bg.setAttribute('role', 'dialog');
+    bg.setAttribute('aria-modal', 'true');
+    const verein = clubInfo.trainer ? 'Paket für meinen Verein' : clubInfo.access ? '' : 'Ich habe einen Vereinscode';
+    bg.innerHTML = `<div class="frage-box"><h2>Wie willst du trainieren?</h2><p>Deine freien Einheiten sind aufgebraucht.</p>
+      <div class="frage-btns col"><button class="primary" data-w="video">Video ansehen</button><button class="ghost" data-w="#/abo">Jahresabo · ${esc(PRICE.jahr)} im Jahr</button>${verein ? `<button class="ghost" data-w="#/verein">${verein}</button>` : ''}<button class="ghost" data-w="">Abbrechen</button></div></div>`;
+    bg.onclick = (e) => {
+      const b = e.target.closest('button');
+      if (!b && e.target !== bg) return;
+      bg.remove();
+      resolve(b ? b.dataset.w : '');
+    };
+    document.body.appendChild(bg);
+  });
+}
 function fragSheet(frage, jaText, hinweis, neinText) {
   return new Promise((resolve) => {
     let bg = document.getElementById('fragesheet');
@@ -4510,7 +4551,7 @@ function legalPrivacy() {
   <li><b>Verein und Trainer:</b> Nur wenn du einen Vereins-Code einlöst, sieht dein Trainer einen Teil deiner Trainingsdaten: den Namen, den der Trainer für deinen Platz eingetragen hat, deine erledigten Einheiten, deine Plan-Woche und Phase, ob und wie lange du die letzten Einheiten gelaufen bist und ob du sie ohne Pause und ohne Überspringen durchgezogen hast, deinen Test-Watt mit Datum sowie den Zeitpunkt deiner letzten Anmeldung und Speicherung. Deine E-Mail-Adresse sieht der Trainer nicht. Ohne eingelösten Code sieht dein Trainer diese Daten nicht. Auch der Betreiber der App kann den Stand der Boxer eines Vereins einsehen, um die Vereine zu betreuen. Das Konto bleibt dein Konto: Du kannst den Verein jederzeit unter „Profil“, „Verein“ selbst verlassen. Dann sieht der Trainer dich nicht mehr. Löschst du dein Konto, ist dein Platz ebenfalls frei.</li>
   ${paketUi() ? '<li><b>Kauf über Apple:</b> Das Jahresabo und das Vereinspaket kaufst du in der iPhone-App über Apple. Apple wickelt die Zahlung ab, wir bekommen keine Zahlungsdaten. Damit der Kauf zu deinem Konto passt, schickt die App die Kaufnummer von Apple an unseren Server. Er fragt bei Apple nach, ob der Kauf gültig ist, und speichert Kaufnummer, Art des Kaufs (Jahresabo oder Vereinspaket mit Zahl der Plätze), ob es ein Testkauf war, und bis wann er gilt.</li><li><b>Verein:</b> Registrierst du einen Verein, speichern wir den Vereinsnamen, die E-Mail-Adresse des Trainers, das Paket und bis wann es gilt. Der Betreiber der App sieht im Admin-Bereich die Vereine mit E-Mail-Adresse des Trainers, Paket und Nutzung.</li>' : '<li><b>Verein:</b> Registrierst du einen Verein, speichern wir den Vereinsnamen, die E-Mail-Adresse des Trainers und ob und bis wann der Verein freigeschaltet ist. Der Betreiber der App sieht im Admin-Bereich die Vereine mit E-Mail-Adresse des Trainers und Nutzung.</li>'}</ul>
   <h2>Wozu?</h2><p>Zur Anmeldung und damit dein Fortschritt gesichert ist und auf einem neuen Gerät wieder zur Verfügung steht.${AD_ENABLED ? '' : ' Es gibt keine Werbung und keine Auswertung deines Verhaltens durch Dritte.'}</p>
-  ${AD_ENABLED ? `<h2>Werbung (iPhone-App)</h2><p>Die iPhone-App zeigt vor einer neuen Einheit ein Werbevideo (Google AdMob), wenn du nach den freien Einheiten „Weiter mit Werbung“ wählst. Dafür kann Google Geräte- und Nutzungsdaten verarbeiten, zum Beispiel deine IP-Adresse, Kennungen deines Geräts und Angaben dazu, welche Anzeige gezeigt und angesehen wurde. Ist keine Werbung verfügbar, startet das Training trotzdem. Ohne Internet gehen höchstens zwei Einheiten ohne Video. In der Web-Version gibt es keine Werbung und keine Auswertung deines Verhaltens durch Dritte.</p>
+  ${AD_ENABLED ? `<h2>Werbung (iPhone-App)</h2><p>Die iPhone-App zeigt vor einer neuen Einheit ein Werbevideo (Google AdMob), wenn du nach den freien Einheiten „Video ansehen“ wählst. Dafür kann Google Geräte- und Nutzungsdaten verarbeiten, zum Beispiel deine IP-Adresse, Kennungen deines Geräts und Angaben dazu, welche Anzeige gezeigt und angesehen wurde. Ist keine Werbung verfügbar, startet das Training trotzdem. Ohne Internet gehen höchstens zwei Einheiten ohne Video. In der Web-Version gibt es keine Werbung und keine Auswertung deines Verhaltens durch Dritte.</p>
   <h2>Deine Auswahl bei der Werbung</h2><p>Ob personalisierte Werbung erlaubt ist, entscheidest du in der Abfrage der App (Einwilligungsfenster von Google). Du kannst deine Auswahl jederzeit unter „Profil“, „Einstellungen“, „Werbe-Einstellungen“ ändern, mit Wirkung für die Zukunft. Zusätzlich fragt dich Apple, ob die App dich über andere Apps hinweg verfolgen darf. Diese Erlaubnis kannst du jederzeit in den iPhone-Einstellungen unter „Datenschutz &amp; Sicherheit“, „Tracking“ ändern.</p>` : ''}
   <h2>Rechtsgrundlage</h2><p>${AD_ENABLED ? 'Konto, Plan und Verein: Bereitstellung der App (Art. 6 Abs. 1 Buchst. b DSGVO). Werbung und der Zugriff auf Kennungen deines Geräts: deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, § 25 TDDDG). Zugriffsdaten auf dem Server: unser Interesse am sicheren Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO). Fehlermeldungen: dein Absenden (Art. 6 Abs. 1 Buchst. a DSGVO).' : 'Deine Einwilligung und die Bereitstellung der App (Art. 6 Abs. 1 Buchst. a und b DSGVO).'}</p>
   <h2>Alter</h2><p>Dein Geburtsjahr bestimmt deine Altersklasse und damit den Umfang deines Plans. Es gibt kein Mindestalter und keine Einwilligung der Eltern, das Alter wird nicht nachgewiesen.${AD_ENABLED ? ' Wenn du unter 18 bist, zeigt die iPhone-App nur nicht-personalisierte Werbung. Wenn du unter 16 bist, fragt die App dich nicht nach der Einwilligung für zugeschnittene Werbung und markiert deine Altersgruppe gegenüber dem Werbeanbieter.' : ''}</p>
@@ -4635,10 +4676,6 @@ document.addEventListener('click', (e) => {
       break;
     case 'plan-reset':
       resetPlan();
-      break;
-    case 'abo-skip':
-      adChoiceId = t.dataset.id || '';
-      route();
       break;
     case 'gym-invite': {
       const vn = (gym.data && gym.data.name) || '';
@@ -5203,7 +5240,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 205;
+const APP_BUILD = 206;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
