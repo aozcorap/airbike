@@ -1945,9 +1945,92 @@ function setChrome(kind) {
     document.body.appendChild(tint);
   }
 }
+// Timer-Töne. Am iPhone bleibt Web Audio nach einem App-Wechsel (Spotify, WhatsApp) stumm, deshalb drei Wege (08.12.2026):
+// iPhone-App: iOS spielt selbst ab (Plugin „Ton“, ios-assets/Ton.swift). iPhone im Browser: Tondateien, die beim Tippen freigeschaltet werden.
+// Alles andere: Web Audio wie bisher. Musik aus anderen Apps läuft weiter („ambient“).
+const tonWeg = () => (nativePlugin('Ton') ? 'ios' : 'audioSession' in navigator ? 'datei' : 'web');
+const TOENE = [[1100, 420, 0.5], [520, 300, 0.5], [900, 180, 0.5], [1100, 180, 0.5], [1400, 360, 0.5], [820, 90, 0.9], [420, 80, 0.7]];
+const tonName = (freq, ms, vol) => `${freq}-${ms}-${vol}`;
+const tonDateien = new Map(); // Name → Audio-Element (Weg „datei“) oder true (Weg „ios“)
+let tonGeladen = false;
+let tonGetippt = false; // erst nach dem ersten Start läuft der Timer gleich los
 let actx = null;
+const tonBereit = () => (tonWeg() === 'web' ? Boolean(actx) : tonGetippt);
+function wavDaten(freq, ms, vol) {
+  const rate = 22050;
+  const n = Math.floor((rate * ms) / 1000);
+  const d = new DataView(new ArrayBuffer(44 + n * 2));
+  const text = (pos, t) => [...t].forEach((c, k) => d.setUint8(pos + k, c.charCodeAt(0)));
+  text(0, 'RIFF');
+  d.setUint32(4, 36 + n * 2, true);
+  text(8, 'WAVEfmt ');
+  d.setUint32(16, 16, true);
+  d.setUint16(20, 1, true);
+  d.setUint16(22, 1, true);
+  d.setUint32(24, rate, true);
+  d.setUint32(28, rate * 2, true);
+  d.setUint16(32, 2, true);
+  d.setUint16(34, 16, true);
+  text(36, 'data');
+  d.setUint32(40, n * 2, true);
+  // Rechteckton wie bisher; die Lautstärke steckt in der Datei (iOS ignoriert volume)
+  for (let k = 0; k < n; k++) d.setInt16(44 + k * 2, (Math.sin((2 * Math.PI * freq * k) / rate) < 0 ? -1 : 1) * vol * 32767, true);
+  return d.buffer;
+}
+function tonAnlegen(name, daten) {
+  if (tonWeg() === 'ios') {
+    let roh = '';
+    new Uint8Array(daten).forEach((x) => {
+      roh += String.fromCharCode(x);
+    });
+    nativePlugin('Ton').load({ id: name, data: btoa(roh) }).then(() => tonDateien.set(name, true)).catch(() => {});
+  } else {
+    const e = new Audio(URL.createObjectURL(new Blob([daten], { type: 'audio/wav' })));
+    e.preload = 'auto';
+    tonDateien.set(name, e);
+  }
+}
+function tonLaden() {
+  if (tonGeladen) return;
+  tonGeladen = true;
+  if (tonWeg() === 'datei') navigator.audioSession.type = 'ambient';
+  TOENE.forEach(([f, ms, vol]) => tonAnlegen(tonName(f, ms, vol), wavDaten(f, ms, vol)));
+  KNOCK_FILES.forEach((f, k) => fetch(f).then((r) => r.arrayBuffer()).then((buf) => tonAnlegen(`klopf${k}`, buf)).catch(() => {}));
+}
+// Weg „datei“: jedes Element einmal beim Tippen stumm anspielen, danach darf es ohne Tippen spielen
+function tonFreischalten() {
+  tonDateien.forEach((e) => {
+    if (e.frei) return;
+    e.muted = true;
+    e.play().then(() => {
+      e.frei = true;
+      if (e.muted) {
+        e.pause();
+        e.currentTime = 0;
+      }
+    }).catch(() => {});
+  });
+}
+function spiele(name) {
+  const e = tonDateien.get(name);
+  if (!e) return false;
+  if (tonWeg() === 'ios') {
+    nativePlugin('Ton').play({ id: name }).catch(() => {});
+  } else {
+    e.muted = false;
+    e.currentTime = 0;
+    e.play().catch(() => {});
+  }
+  return true;
+}
 function ensureAudio() {
   try {
+    if (tonWeg() !== 'web') {
+      tonGetippt = true;
+      tonLaden();
+      if (tonWeg() === 'datei') tonFreischalten();
+      return;
+    }
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state !== 'running') actx.resume().catch(() => {}); // auch „interrupted“ (iOS nach Sperre oder Anruf)
     loadKnocks();
@@ -1955,30 +2038,11 @@ function ensureAudio() {
     actx = null;
   }
 }
-// Nach einem App-Wechsel (Spotify, WhatsApp) hält iOS den Ton an oder lässt ihn stumm weiterlaufen. Ohne Tippen wieder anwerfen:
-// erst anhalten und fortsetzen, und wenn die Tonuhr dann immer noch steht, den Ton ganz neu aufbauen (Betreiber, 08.12.2026).
-let tonWeckt = false;
-async function wakeAudio() {
-  if (!actx || tonWeckt) return;
-  tonWeckt = true;
-  const warte = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const kurz = (p) => Promise.race([p.catch(() => {}), warte(500)]); // iOS antwortet manchmal gar nicht
-  try {
-    if (actx.state === 'running') await kurz(actx.suspend());
-    await kurz(actx.resume());
-    const vorher = actx.currentTime;
-    await warte(250);
-    if (!document.hidden && (actx.state !== 'running' || actx.currentTime === vorher)) {
-      actx.close().catch(() => {});
-      actx = null;
-      ensureAudio();
-    }
-  } catch {
-    /* beim nächsten Tippen noch einmal */
-  }
-  tonWeckt = false;
-}
 function beep(freq, ms, vol = 0.5) {
+  if (tonWeg() !== 'web') {
+    spiele(tonName(freq, ms, vol));
+    return;
+  }
   if (!actx) return;
   try {
     const o = actx.createOscillator();
@@ -1994,6 +2058,10 @@ function beep(freq, ms, vol = 0.5) {
     /* kein Ton möglich */
   }
 }
+// Tondateien schon beim App-Start anlegen, damit der erste Tipp alle freischalten kann (auch das Klopfen)
+setTimeout(() => {
+  if (tonWeg() !== 'web') tonLaden();
+}, 0);
 // Holzklopfen vor dem Ende einer Pause: drei echte Aufnahmen (Knöchel an der Tür, vom Betreiber aufgenommen), je eine pro Sekunde.
 // Die Dateien werden beim ersten Audio-Start geladen. Solange sie fehlen, kommt ersatzweise ein kurzer Ton.
 const KNOCK_FILES = ['img/ton/klopf1.wav', 'img/ton/klopf2.wav', 'img/ton/klopf3.wav'];
@@ -2012,6 +2080,10 @@ function loadKnocks() {
     });
 }
 function knock(nr) {
+  if (tonWeg() !== 'web') {
+    if (!spiele(`klopf${nr % KNOCK_FILES.length}`)) beep(420, 80, 0.7);
+    return;
+  }
   if (!actx) return;
   const buf = knockBuffers && knockBuffers[nr % KNOCK_FILES.length];
   if (!buf) {
@@ -2224,7 +2296,7 @@ function runView(id, wahl) {
   let adGate = !resumeAt && adDue(id) && ((AD_ENABLED && Boolean(nativePlugin('AdMob'))) || adPlaceholderOn());
   let adBusy = false;
   let ohneVideoStart = false; // ohne Internet ohne Video: zählt, sobald die Einheit wirklich startet
-  let paused = !actx || Boolean(resumeAt) || adGate; // nach dem Fortsetzen wartet der Timer auf „Fortsetzen“
+  let paused = !tonBereit() || Boolean(resumeAt) || adGate; // nach dem Fortsetzen wartet der Timer auf „Fortsetzen“
   // Messung für die Traineransicht (alles in Echtzeit, unabhängig von ?speed=): gelaufene Zeit, Sprünge, Pausen, App verlassen
   let started = !paused; // Training hat wirklich begonnen (erster Start gedrückt)
   let startedIso = started ? new Date().toISOString() : '';
@@ -2483,7 +2555,7 @@ function runView(id, wahl) {
     if (paused || finished) return;
     if (!document.hidden) {
       // Ton unterbrochen (Anruf, andere App): jede Sekunde neu versuchen
-      if (actx && actx.state !== 'running' && !tonWeckt && now - tonVersuch > 1000) {
+      if (actx && actx.state !== 'running' && now - tonVersuch > 1000) {
         tonVersuch = now;
         ensureAudio();
       }
@@ -2621,7 +2693,7 @@ function runView(id, wahl) {
     }
     if (document.visibilityState === 'visible' && !finished) {
       if (!paused) lockScreen();
-      wakeAudio();
+      ensureAudio();
     }
     tick();
   };
@@ -5271,11 +5343,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 209;
+const APP_BUILD = 210;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
-const APP_VERSION = '1.4';
+const APP_VERSION = '1.4.1';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
 const NEUES = [
+  { v: '1.4.1', datum: '08.12.2026', punkte: ['Kleinere Fehlerbehebungen.'] },
   { v: '1.4', datum: '07.12.2026', punkte: ['Kleinere Fehlerbehebungen.'] },
   { v: '1.3', datum: '06.12.2026', punkte: ['Kleinere Fehlerbehebungen.'] },
   { v: '1.2', datum: '05.12.2026', punkte: [
