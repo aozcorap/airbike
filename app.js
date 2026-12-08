@@ -1995,6 +1995,7 @@ function tonLaden() {
   tonGeladen = true;
   if (tonWeg() === 'datei') navigator.audioSession.type = 'ambient';
   TOENE.forEach(([f, ms, vol]) => tonAnlegen(tonName(f, ms, vol), wavDaten(f, ms, vol)));
+  if (tonWeg() === 'ios') tonAnlegen('stille', wavDaten(440, 1000, 0)); // hält die App im Hintergrund wach, solange der Timer läuft
   KNOCK_FILES.forEach((f, k) => fetch(f).then((r) => r.arrayBuffer()).then((buf) => tonAnlegen(`klopf${k}`, buf)).catch(() => {}));
 }
 // Weg „datei“: jedes Element einmal beim Tippen stumm anspielen, danach darf es ohne Tippen spielen
@@ -2023,6 +2024,42 @@ function spiele(name) {
   }
   return true;
 }
+// iPhone-App: Die Töne sollen wie Musik weiterlaufen, auch wenn man in einer anderen App ist oder der Bildschirm aus ist (08.12.2026).
+// Dafür bekommt iOS beim Start den ganzen restlichen Signalplan und spielt ihn selbst ab. Solange er läuft, spielt die Web-Ansicht nichts.
+let tonPlanLaeuft = false;
+// Signale ab der aktuellen Stelle, t in Sekunden ab jetzt (dieselben Zeitpunkte wie im Timer unten)
+function tonPlanListe(segs, i, elapsed, speed) {
+  const liste = [];
+  const dazu = (ms, id) => {
+    if (ms > 50) liste.push({ t: ms / 1000 / speed, id });
+  };
+  let start = -elapsed; // Beginn des Abschnitts, ms ab jetzt
+  for (let k = i; k < segs.length; k++) {
+    const seg = segs[k];
+    const ende = start + seg.secs * 1000;
+    if (k > i && (seg.kind === 'work' || seg.kind === 'easy')) dazu(start, tonName(1100, 420, 0.5));
+    if (k > i && seg.kind === 'rest') dazu(start, tonName(520, 300, 0.5));
+    if (seg.kind === 'rest' && seg.secs > 10) [10, 9, 8].forEach((rest, nr) => dazu(ende - rest * 1000, `klopf${nr}`));
+    if (seg.secs > 5) [3, 2, 1].forEach((rest) => dazu(ende - rest * 1000, tonName(820, 90, 0.9)));
+    start = ende;
+  }
+  dazu(start, tonName(900, 180, 0.5));
+  dazu(start + 240, tonName(1100, 180, 0.5));
+  dazu(start + 480, tonName(1400, 360, 0.5));
+  return liste;
+}
+function tonPlanStart(segs, i, elapsed, speed) {
+  if (tonWeg() !== 'ios') return;
+  tonPlanLaeuft = true;
+  nativePlugin('Ton').plan({ cues: tonPlanListe(segs, i, elapsed, speed) }).catch(() => {
+    tonPlanLaeuft = false; // ohne Plan spielt die App die Signale wie sonst selbst
+  });
+}
+function tonPlanStopp() {
+  if (!tonPlanLaeuft) return;
+  tonPlanLaeuft = false;
+  nativePlugin('Ton').stop().catch(() => {});
+}
 function ensureAudio() {
   try {
     if (tonWeg() !== 'web') {
@@ -2039,6 +2076,7 @@ function ensureAudio() {
   }
 }
 function beep(freq, ms, vol = 0.5) {
+  if (tonPlanLaeuft) return;
   if (tonWeg() !== 'web') {
     spiele(tonName(freq, ms, vol));
     return;
@@ -2060,6 +2098,7 @@ function beep(freq, ms, vol = 0.5) {
 }
 // Tondateien schon beim App-Start anlegen, damit der erste Tipp alle freischalten kann (auch das Klopfen)
 setTimeout(() => {
+  if (tonWeg() === 'ios') nativePlugin('Ton').stop().catch(() => {}); // Rest eines Plans von vor einem Neuladen
   if (tonWeg() !== 'web') tonLaden();
 }, 0);
 // Holzklopfen vor dem Ende einer Pause: drei echte Aufnahmen (Knöchel an der Tür, vom Betreiber aufgenommen), je eine pro Sekunde.
@@ -2080,6 +2119,7 @@ function loadKnocks() {
     });
 }
 function knock(nr) {
+  if (tonPlanLaeuft) return;
   if (tonWeg() !== 'web') {
     if (!spiele(`klopf${nr % KNOCK_FILES.length}`)) beep(420, 80, 0.7);
     return;
@@ -2534,6 +2574,7 @@ function runView(id, wahl) {
   }
 
   function goto(n) {
+    tonPlanStopp(); // beim Springen passt der Plan nicht mehr
     if (n < 0) n = 0;
     if (n >= segs.length) {
       finish();
@@ -2544,6 +2585,7 @@ function runView(id, wahl) {
     paintSegment();
     cue(segs[i]);
     paintTime();
+    if (!paused) tonPlanStart(segs, i, 0, speed);
   }
 
   let tonVersuch = 0;
@@ -2651,7 +2693,11 @@ function runView(id, wahl) {
         }
       }
       el.play.textContent = paused ? 'Fortsetzen' : 'Pause';
-      if (!paused) lockScreen();
+      if (paused) tonPlanStopp();
+      else {
+        tonPlanStart(segs, i, elapsed, speed);
+        lockScreen();
+      }
     },
     prev() {
       if (finished || adGate) return;
@@ -2676,6 +2722,7 @@ function runView(id, wahl) {
   if (!paused) {
     lockScreen();
     last = Date.now();
+    tonPlanStart(segs, i, elapsed, speed);
   }
   if (adGate && !payUi()) runAd(); // mit Bezahl-Ansicht fragt erst der Tipp auf „Start“
   const timer = setInterval(tick, 100);
@@ -2696,6 +2743,8 @@ function runView(id, wahl) {
       ensureAudio();
     }
     tick();
+    // zurück in der App: Plan neu übergeben (falls ein Anruf ihn angehalten oder verschoben hat)
+    if (document.visibilityState === 'visible' && !paused && !finished) tonPlanStart(segs, i, elapsed, speed);
   };
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('resize', fitTarget); // auch beim Drehen des Handys
@@ -2707,6 +2756,7 @@ function runView(id, wahl) {
     window.removeEventListener('resize', placeEntry);
     unlockScreen();
     runCtl = null;
+    tonPlanStopp();
     writeRun(null); // Training bewusst verlassen: nichts mehr zum Fortsetzen
   };
 }
@@ -5343,7 +5393,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 210;
+const APP_BUILD = 211;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4.1';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.

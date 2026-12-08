@@ -132,6 +132,12 @@ try {
   scene = scene.replace('rootViewController = CAPBridgeViewController()', 'rootViewController = TonViewController()');
   if (!scene.includes('rootViewController = TonViewController()')) throw new Error('Start-Ansicht nicht gefunden');
   writeFileSync(scenePath, scene + '\n' + readFileSync(join(root, 'ios-assets', 'Ton.swift'), 'utf8'));
+  // Töne auch im Hintergrund und bei gesperrtem Bildschirm
+  let info = readFileSync(plistPath, 'utf8');
+  if (!info.includes('UIBackgroundModes')) {
+    info = info.replace(/<\/dict>\s*<\/plist>\s*$/, '\t<key>UIBackgroundModes</key>\n\t<array>\n\t\t<string>audio</string>\n\t</array>\n</dict>\n</plist>\n');
+    writeFileSync(plistPath, info);
+  }
   say('Timer-Töne über iOS eingebaut');
 } catch (e) {
   warn(`Timer-Töne nicht eingebaut (${e.message}).`);
