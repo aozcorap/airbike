@@ -124,5 +124,18 @@ try {
   warn(`Gerätefamilie nicht angepasst (${e.message}).`);
 }
 
+// 6. Timer-Töne über iOS abspielen (eigenes kleines Plugin aus ios-assets/Ton.swift)
+try {
+  const scenePath = join(ios, 'App', 'App', 'SceneDelegate.swift');
+  let scene = readFileSync(scenePath, 'utf8').split('\n// TON (Anfang)')[0].trimEnd() + '\n';
+  if (!scene.includes('import AVFoundation')) scene = scene.replace('import UIKit', 'import AVFoundation\nimport UIKit');
+  scene = scene.replace('rootViewController = CAPBridgeViewController()', 'rootViewController = TonViewController()');
+  if (!scene.includes('rootViewController = TonViewController()')) throw new Error('Start-Ansicht nicht gefunden');
+  writeFileSync(scenePath, scene + '\n' + readFileSync(join(root, 'ios-assets', 'Ton.swift'), 'utf8'));
+  say('Timer-Töne über iOS eingebaut');
+} catch (e) {
+  warn(`Timer-Töne nicht eingebaut (${e.message}).`);
+}
+
 console.log(problems ? `Fertig mit ${problems} Warnung(en).` : 'Fertig.');
 process.exit(problems ? 2 : 0);
