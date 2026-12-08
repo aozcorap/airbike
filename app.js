@@ -1955,6 +1955,29 @@ function ensureAudio() {
     actx = null;
   }
 }
+// Nach einem App-Wechsel (Spotify, WhatsApp) hält iOS den Ton an oder lässt ihn stumm weiterlaufen. Ohne Tippen wieder anwerfen:
+// erst anhalten und fortsetzen, und wenn die Tonuhr dann immer noch steht, den Ton ganz neu aufbauen (Betreiber, 08.12.2026).
+let tonWeckt = false;
+async function wakeAudio() {
+  if (!actx || tonWeckt) return;
+  tonWeckt = true;
+  const warte = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const kurz = (p) => Promise.race([p.catch(() => {}), warte(500)]); // iOS antwortet manchmal gar nicht
+  try {
+    if (actx.state === 'running') await kurz(actx.suspend());
+    await kurz(actx.resume());
+    const vorher = actx.currentTime;
+    await warte(250);
+    if (!document.hidden && (actx.state !== 'running' || actx.currentTime === vorher)) {
+      actx.close().catch(() => {});
+      actx = null;
+      ensureAudio();
+    }
+  } catch {
+    /* beim nächsten Tippen noch einmal */
+  }
+  tonWeckt = false;
+}
 function beep(freq, ms, vol = 0.5) {
   if (!actx) return;
   try {
@@ -2451,6 +2474,7 @@ function runView(id, wahl) {
     paintTime();
   }
 
+  let tonVersuch = 0;
   function tick() {
     const now = Date.now();
     const real = now - last;
@@ -2458,6 +2482,11 @@ function runView(id, wahl) {
     last = now;
     if (paused || finished) return;
     if (!document.hidden) {
+      // Ton unterbrochen (Anruf, andere App): jede Sekunde neu versuchen
+      if (actx && actx.state !== 'running' && !tonWeckt && now - tonVersuch > 1000) {
+        tonVersuch = now;
+        ensureAudio();
+      }
       act += Math.min(real, 1000); // Echtzeit, in der der Timer sichtbar lief (ein Sprung nach langem Hintergrund zählt höchstens eine Sekunde)
       if (!counted) {
         halfMs += Math.min(real, 1000) * speed;
@@ -2554,11 +2583,13 @@ function runView(id, wahl) {
     },
     prev() {
       if (finished || adGate) return;
+      ensureAudio();
       skip += 1;
       goto(elapsed > 2000 ? i : i - 1);
     },
     next() {
       if (finished || adGate) return;
+      ensureAudio();
       skip += 1;
       goto(i + 1);
     },
@@ -2588,9 +2619,9 @@ function runView(id, wahl) {
         bgMs += gap;
       }
     }
-    if (document.visibilityState === 'visible' && !paused && !finished) {
-      lockScreen();
-      ensureAudio();
+    if (document.visibilityState === 'visible' && !finished) {
+      if (!paused) lockScreen();
+      wakeAudio();
     }
     tick();
   };
@@ -5240,7 +5271,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 208;
+const APP_BUILD = 209;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
