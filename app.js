@@ -2595,15 +2595,18 @@ function runView(id, wahl) {
     const dt = real * speed;
     last = now;
     if (paused || finished) return;
-    if (!document.hidden) {
+    // iPhone-App mit laufendem Signalplan: Auch die Zeit in anderen Apps ist trainiert (Betreiber, 08.12.2026), höchstens bis zum Ende der Einheit
+    if (!document.hidden || tonPlanLaeuft) {
+      const restMs = (segs.slice(i).reduce((a, s) => a + s.secs * 1000, 0) - elapsed) / speed;
+      const zaehlt = Math.max(0, tonPlanLaeuft ? Math.min(real, restMs) : Math.min(real, 1000));
       // Ton unterbrochen (Anruf, andere App): jede Sekunde neu versuchen
       if (actx && actx.state !== 'running' && now - tonVersuch > 1000) {
         tonVersuch = now;
         ensureAudio();
       }
-      act += Math.min(real, 1000); // Echtzeit, in der der Timer sichtbar lief (ein Sprung nach langem Hintergrund zählt höchstens eine Sekunde)
+      act += zaehlt; // Echtzeit, in der trainiert wurde (ohne Signalplan zählt ein Sprung nach langem Hintergrund höchstens eine Sekunde)
       if (!counted) {
-        halfMs += Math.min(real, 1000) * speed;
+        halfMs += zaehlt * speed;
         if (halfMs >= total * 500) countHalf(); // total in Sekunden: die Hälfte sind total * 500 ms
       }
     }
@@ -2733,7 +2736,7 @@ function runView(id, wahl) {
     } else if (hiddenAt) {
       const gap = Date.now() - hiddenAt;
       hiddenAt = 0;
-      if (gap > 3000) {
+      if (gap > 3000 && !tonPlanLaeuft) {
         bg += 1;
         bgMs += gap;
       }
@@ -5393,7 +5396,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 211;
+const APP_BUILD = 212;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4.1';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
