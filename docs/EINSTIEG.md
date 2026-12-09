@@ -1,6 +1,13 @@
-# Einstieg für eine neue Sitzung (Stand 08.12.2026, Web-Build 212; ältere Abschnitte weiter unten)
+# Einstieg für eine neue Sitzung (Stand 09.12.2026, Web-Build 213; ältere Abschnitte weiter unten)
 
 Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf früherer Sitzungen steht nicht zur Verfügung, hier ist das Wichtigste.
+
+## Stand 09.12.2026 (neue Plan-Regel, Web-Build 213, TestFlight 2612091950)
+
+- **Neue Plan-Regel (Pull Request 278, live):** Ein Kampf in N Wochen ergibt genau N Plan-Wochen (vorher rechnete die App Start- und Kampfwoche mit, aus „4 Wochen“ wurden 5). Die Phasen Tempo (Woche 1–2), Sprints (3–5) und Belastbarkeit (6–8) werden im Verhältnis 2:3:3 zusammengezogen, jede Phase endet auf ihrer höchsten Belastung, Kampfrunden (9) und Auslaufwoche (10) bleiben. Technik: `templateWeeksForV2` und `planStartMondayV2` in `plan.js`, `buildPlan(..., ver)`, in `app.js` das Feld `state.planVer` (2 = neu, 0 = alt). **Nur für neu eingetragene oder geänderte Kampftermine** (`freezePlan()` setzt `planVer` 2), bestehende Pläne bleiben auf der alten Regel (Entscheidung des Betreibers, 09.12.2026). Neuer Plan beginnt am nächsten Montag, außer heute ist Montag.
+- **Annahmen, nicht trainergeprüft:** das Verhältnis 2:3:3, das Zusammenziehen und der Start am nächsten Montag. Für Jugendliche gibt es noch keine eigene Regel, dass kürzere Pläne nicht steiler ansteigen.
+- **TestFlight:** Build 2612091950 (Version 1.4.1) ist hochgeladen, nicht eingereicht. 1.4.1 enthält damit auch die neue Plan-Regel. Der Punkt steht in `NEUES` unter 1.4.1; das Feld „Was ist neu“ bei Apple entsprechend füllen. Ob das eher 1.5 sein soll, entscheidet der Betreiber. Der ältere Build 2612081554 (nur Töne im Hintergrund) liegt daneben.
+- **Planvergleich-Dashboard** (Claude-Artefakt „Planvergleich Airbike“, Link https://claude.ai/artifact/9pxdNEMTuB4Mt3oRmwEELU): vergleicht zwei Optionen Woche für Woche, auch „Heute (App)“ gegen „Vorschlag (neu)“. Enthält eine Kopie der Plan-Logik von heute und muss bei Änderungen an `plan.js` oder `data.js` neu gebaut werden. Bau-Skripte liegen nur im Scratchpad der Sitzung und sind nicht im Repo.
 
 ## Stand 08.12.2026 (1.4 im Store, 1.4.1 nur in TestFlight, Build 212)
 
