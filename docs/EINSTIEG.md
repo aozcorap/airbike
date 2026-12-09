@@ -1,6 +1,15 @@
-# Einstieg für eine neue Sitzung (Stand 07.12.2026, Web-Build 208; ältere Abschnitte weiter unten)
+# Einstieg für eine neue Sitzung (Stand 08.12.2026, Web-Build 212; ältere Abschnitte weiter unten)
 
 Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf früherer Sitzungen steht nicht zur Verfügung, hier ist das Wichtigste.
+
+## Stand 08.12.2026 (1.4 im Store, 1.4.1 nur in TestFlight, Build 212)
+
+- **1.4 ist im App Store**, Werbung läuft. AdMob-Bericht „Airbike Werbung“ ist gespeichert (Kampagnen-Zähler zeigt 0, normal). AdMob schickt Berichte nicht per Mail, der Betreiber will es so lassen. Nicht nach dem Stand bei Apple fragen.
+- **1.4.1 (Build 212, TestFlight 2612081554) ist vom Betreiber getestet und ok, aber NICHT eingereicht.** Inhalt: Timer-Töne (Klopfen 10 s vor Ende, Piepen 3-2-1, Endtöne) laufen in der iPhone-App auch weiter, wenn man in einer anderen App ist (wie Spotify), und die Zeit dort zählt als trainiert. Technik: lokales Capacitor-Plugin „Ton“ (`ios-assets/Ton.swift`, wird von `tools/prepare-ios.mjs` ins Xcode-Projekt eingefügt: AVAudioSession `.playback` + `.mixWithOthers`, `UIBackgroundModes audio`, Stille-Schleife, Signalplan nativ per Zeitgeber). In `app.js`: `tonWeg()` (ios/datei/web), `tonPlanStart/Stopp/Liste`, Zählung in `tick` und `onVis` mit `tonPlanLaeuft`. Beim App-Start `Ton.stop()` gegen Geistertöne.
+- **Freigabe von 1.4.1 (nur wenn der Betreiber es sagt):** Version in App Store Connect anlegen, Build 2612081554, Neu: „Kleinere Fehlerbehebungen.“, Hinweis für Prüfer: Hintergrund-Audio dient nur den Timer-Signalen des laufenden Trainings (Apple könnte Richtlinie 2.5.4 anführen). Einreichen und Veröffentlichen macht der Betreiber selbst.
+- **Web-Version:** Töne verstummen nach dem Wechsel in eine andere App (Safari-Einschränkung). Keine Priorität, Betreiber nutzt Web nur selbst. Mögliche Lösung steht in `offene-punkte.md`.
+- Frei-Einheiten zählen erst, wenn mindestens die Hälfte der geplanten Zeit trainiert ist (so gewollt). Werbung in der Web-Version gibt es nicht und wird nicht eingerichtet (Klickbetrug).
+- Listen (privates Repo): `offene-punkte.md` und `archiv.md` sind auf Stand 08.12.2026 (PR 6 dort gemergt).
 
 ## Stand 07.12.2026 abends (Version 1.4 mit Werbung eingereicht, Web-Build 208)
 
