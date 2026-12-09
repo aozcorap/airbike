@@ -1,7 +1,7 @@
 import { PHASES, PROFILES, RECOVERY_OPTIONS, TEST_SESSION, TEST_PAUSE_SECS, weekOrder as weekOrderRaw, ageBand, flatten, sessionBlocks as sessionBlocksRaw, totalSecs, fmtSecs, resolveTarget } from './data.js';
 import * as cloud from './cloud.js';
 import { legalImprint } from './vendor/legal.js'; // Impressum steht in eigener Datei (Kontaktdaten nicht in app.js); liegt in vendor/, weil der Pages-Lauf nur diesen Ordner mitnimmt
-import { buildPlan, parseDay, sessionDate, tooCloseToFight, startOfDay, addDays, mondayOf, planStartMonday, DAY } from './plan.js';
+import { buildPlan, parseDay, sessionDate, tooCloseToFight, startOfDay, addDays, mondayOf, planStartMonday, planStartMondayV2, DAY } from './plan.js';
 
 /* ---------------- Zustand ---------------- */
 const KEY = 'redline.v1';
@@ -10,6 +10,7 @@ const DEFAULTS = {
   startDate: '',
   fightDate: '',
   planBase: '', // eingefrorener Planstart (Montag als Datum), damit der Plan nicht jeden Tag wandert
+  planVer: 0, // 2 = neue Plan-Regel (genau so viele Plan-Wochen wie Wochen bis zum Kampf), nur für Kampftermine ab Build 213
   freq: 3,
   maxWDate: '',
   sprints: [],
@@ -135,7 +136,8 @@ let planCache = { key: '', value: null };
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 // Plan einfrieren: Der Plan beginnt an dem Montag, an dem er angelegt wurde, und wandert danach nicht mehr
 function freezePlan() {
-  state.planBase = state.fightDate ? ymd(planStartMonday(new Date())) : '';
+  state.planVer = state.fightDate ? 2 : 0;
+  state.planBase = state.fightDate ? ymd(planStartMondayV2(new Date())) : '';
 }
 function plan() {
   // Konten ohne gespeicherten Planstart (vor Version 86): Der Plan bleibt so, wie er in dieser Woche ist (Montag der laufenden Woche)
@@ -147,10 +149,10 @@ function plan() {
       /* Speicher blockiert */
     }
   }
-  const key = [state.fightDate, state.startDate, state.planBase, effFreq(), userFreq(), new Date().toDateString()].join('|');
+  const key = [state.fightDate, state.startDate, state.planBase, state.planVer, effFreq(), userFreq(), new Date().toDateString()].join('|');
   if (planCache.key !== key) {
     dayKeyOf.clear();
-    planCache = { key, value: buildPlan({ today: new Date(), fightDate: state.fightDate, startDate: state.startDate, freq: effFreq(), base: state.fightDate ? state.planBase : '' }) };
+    planCache = { key, value: buildPlan({ today: new Date(), fightDate: state.fightDate, startDate: state.startDate, freq: effFreq(), base: state.fightDate ? state.planBase : '', ver: state.planVer }) };
   }
   // Den Plan gibt es erst mit Kampftermin UND Test-Watt (Wunsch des Betreibers, 23.11.2026; Entscheidung 28.11.2026: ein Startdatum allein reicht nicht). Vorher: leer, mit Hinweis was fehlt.
   const v = planCache.value;
@@ -567,6 +569,7 @@ async function resetPlan() {
   state.fightDate = '';
   state.startDate = '';
   state.planBase = '';
+  state.planVer = 0;
   state.maxW = 0;
   state.maxWDate = '';
   state.sprints = [];
@@ -3796,6 +3799,7 @@ function obNext(noDate = false) {
       const n = new Date();
       state.fightDate = '';
       state.planBase = '';
+      state.planVer = 0;
       state.startDate = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
       ob.fightDraft = undefined;
     } else {
@@ -3915,6 +3919,7 @@ function sanitizeImport(obj) {
   c.startDate = isDayStr(obj.startDate) ? obj.startDate : '';
   c.fightDate = isDayStr(obj.fightDate) ? obj.fightDate : '';
   c.planBase = c.fightDate && isDayStr(obj.planBase) ? obj.planBase : '';
+  c.planVer = c.fightDate && obj.planVer === 2 ? 2 : 0;
   c.freq = num(obj.freq, 1, 3, DEFAULTS.freq);
   c.rounds = num(obj.rounds, 3, 12, DEFAULTS.rounds);
   c.roundMin = [0, 2, 3].includes(Number(obj.roundMin)) ? Number(obj.roundMin) : 0;
@@ -5205,6 +5210,7 @@ document.addEventListener('click', (e) => {
         const n = new Date();
         state.fightDate = '';
         state.planBase = '';
+        state.planVer = 0;
         state.startDate = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
         save();
         scheduleReminder();
@@ -5396,12 +5402,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 212;
+const APP_BUILD = 213;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4.1';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
 const NEUES = [
-  { v: '1.4.1', datum: '08.12.2026', punkte: ['Kleinere Fehlerbehebungen.'] },
+  { v: '1.4.1', datum: '09.12.2026', punkte: ['Plan: Bei kurzer Zeit bis zum Kampf hat der Plan genau so viele Wochen wie bis zum Kampf, die Phasen rücken zusammen. Gilt für neu eingetragene Kampftermine.', 'Kleinere Fehlerbehebungen.'] },
   { v: '1.4', datum: '07.12.2026', punkte: ['Kleinere Fehlerbehebungen.'] },
   { v: '1.3', datum: '06.12.2026', punkte: ['Kleinere Fehlerbehebungen.'] },
   { v: '1.2', datum: '05.12.2026', punkte: [
