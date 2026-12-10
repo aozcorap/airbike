@@ -9,7 +9,7 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 
 ## Store-Bilder für die Suche (03.12.2026)
 
-- Fünf Querformat-Bilder (3:2, 1920×1280) aus den Store-Originalen 1.0 erstellt, in der Inhalts-Mediathek hochgeladen und zur Prüfung an Apple übermittelt. Die Hochformat-Bilder in `app-bilder/store-1290x2796/` sind für die Suche nicht geeignet, sondern für die Bildschirmfotos. Die fertigen Querformat-Bilder liegen in `store-bilder/` (`querformat-1.jpg` bis `querformat-5.jpg`), erzeugt mit `store-bilder/querformat.py`.
+- Fünf Querformat-Bilder (3:2, 1920×1280) aus den Store-Originalen 1.0 erstellt, in der Inhalts-Mediathek hochgeladen und zur Prüfung an Apple übermittelt. Die Hochformat-Bilder in `Store - Apple und Google/app-store/screenshots-hochformat/` sind für die Suche nicht geeignet, sondern für die Bildschirmfotos. Die fertigen Querformat-Bilder liegen in `Store - Apple und Google/app-store/querformat/` (`querformat-1.jpg` bis `querformat-5.jpg`), erzeugt mit `Store - Apple und Google/app-store/querformat/querformat.py`.
 
 ## Erklärvideo 1 „Was ist Nonstop Boxing?“ (Stand 03.12.2026)
 
@@ -20,13 +20,12 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
   - `Trailer 03 - Was ist Nonstop Boxing - Deutsch.mp4`: deutsche Fassung.
   - `Trailer 03 - Was ist Nonstop Boxing - Deutsch - Nur Audio benutzen.mp4`: deutsche Tonspur, die über das englische Video gelegt wird. Im Schnitt nur den Ton daraus nehmen.
 - **Bekannter Fehler:** Im Timer-Bild (21 bis 26 s) laufen die Zahlen auf dem Bildschirm zu schnell, Higgsfield bewegt den Bildschirminhalt. Der Prompt verbietet das jetzt. Liegt es im Video trotzdem vor, wird das Bild im Schnitt als Standbild eingesetzt (`referenzen/app-timer-v2.png`).
-- **Offen:** Google-Play-Abzeichen (`nonstop-boxing-info/img/badge-google-play.png` nicht gefunden, Datei hochladen oder `abzeichen/google-play-deutsch.png` nehmen). Prüfen, ob die Abzeichen in Higgsfield unverändert ankommen. Video nach dem Schnitt vom Betreiber abnehmen lassen.
+- **Offen:** Google-Play-Abzeichen (`nonstop-boxing-info/img/badge-google-play.png` nicht gefunden, Datei hochladen oder `Store - Apple und Google/google-play/abzeichen/google-play-deutsch.png` nehmen). Prüfen, ob die Abzeichen in Higgsfield unverändert ankommen. Video nach dem Schnitt vom Betreiber abnehmen lassen.
 
 ## Aktueller Stand (29.11.2026, neuer Abschnitt, geht vor dem alten Stand unten)
 
 - **Aktueller Prompt:** `higgsfield/prompts/trailer-prompt.md` (englische Erzählung, Abspann mit App-Icon und zwei Store-Abzeichen, „Download Now“). Vorlage für das Generieren in Higgsfield.
 - **Element `app_icon_v1`** (Requisit) ist in Higgsfield angelegt. Die Abzeichen `badge_appstore_v1` und `badge_googleplay_v1` sind noch **nicht** angelegt.
-- **Abspann-Vorschau** (nur Layout, lokal gebaut): `abspann-vorschau.png`. Die Abzeichen darin sind deutsch.
 - **Deutsche Sprechzeilen** mit Zeitangaben: `higgsfield/prompts/sprechzeilen-deutsch.md`.
 - **Endkarte geändert (29.11.):** Die Musik und der Jubel aus dem K.o. laufen unter dem Abspann weiter, kein ruhiges Klavier. Der Herzschlag klingt erst am Ende aus. Prompt: `higgsfield/prompts/trailer-prompt.md`.
 - **Zeile 8,5 bis 10 s:** „You need a gas tank like a machine. The air bike helps you build it.“ Die deutsche Übersetzung „Ausdauer wie eine Maschine“ für „gas tank“ ist noch nicht entschieden.
@@ -53,7 +52,7 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 
 **Boxer-Trailer**
 1. Schnitt: Herzschlag lauter (CapCut). Deutsche Dubbing-Version aus Higgsfield übernehmen (Lippen und Wortwahl prüfen, Stimme erfassen). Zeiten an das Video anpassen.
-2. **Abzeichen (30.11., entschieden):** Die Abzeichen entstehen nicht in Higgsfield, sondern werden im Schnitt als Bild auf die Endkarte gelegt (ab 25,6 s, unter „Download Now“, Ton unverändert). Dateien: `abzeichen/app-store-deutsch.png`, `abzeichen/google-play-deutsch.png` (Original: `abzeichen-original.jpg`). Entwürfe `Trailer_Englisch_Entwurf_mit_Abzeichen.mp4` und `Trailer_Deutsch_Entwurf_mit_Abzeichen.mp4` im Download-Ordner des Betreibers, vom Betreiber abgenommen. Offen: Auf der Endkarte des deutschen Videos steht noch englischer Text („Endurance until the last round.“, „Download Now“). Abzeichen erst veröffentlichen, wenn die App in DE/AT erhältlich ist (Google Play geparkt).
+2. **Abzeichen (30.11., entschieden):** Die Abzeichen entstehen nicht in Higgsfield, sondern werden im Schnitt als Bild auf die Endkarte gelegt (ab 25,6 s, unter „Download Now“, Ton unverändert). Dateien: `Store - Apple und Google/app-store/abzeichen/app-store-deutsch.png`, `Store - Apple und Google/google-play/abzeichen/google-play-deutsch.png` (Original: `Store - Apple und Google/gemeinsam/abzeichen/abzeichen-original.jpg`). Entwürfe `Trailer_Englisch_Entwurf_mit_Abzeichen.mp4` und `Trailer_Deutsch_Entwurf_mit_Abzeichen.mp4` im Download-Ordner des Betreibers, vom Betreiber abgenommen. Offen: Auf der Endkarte des deutschen Videos steht noch englischer Text („Endurance until the last round.“, „Download Now“). Abzeichen erst veröffentlichen, wenn die App in DE/AT erhältlich ist (Google Play geparkt).
 3. Abspann-Clip: nicht mehr nötig, die Endkarte kommt aus Higgsfield.
 4. Musik-Prüfung und Lizenz, Untertitel, Export.
 
@@ -95,15 +94,15 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 1. **Airbike** (eigenes Foto, keine Herstellerfotos wegen Rechten)
 2. **Held** (Gesicht aus dem Umkleide-Clip)
 3. **Gegner** (Standbild vom Sandsack, Glatze, im Gegenlicht, Gesicht im Schatten)
-4. **Fitness-Test** → `app-bilder/b2_fitnesstest.png`
-5. **Timer** → `app-bilder/b5_timer.png`
-6. **Plan** → `app-bilder/b3_plan.png`
+4. **Fitness-Test** → `Store - Apple und Google/gemeinsam/app-bilder/b2_fitnesstest.png`
+5. **Timer** → `Store - Apple und Google/gemeinsam/app-bilder/b5_timer.png`
+6. **Plan** → `Store - Apple und Google/gemeinsam/app-bilder/b3_plan.png`
 
 Stimmt die Reihenfolge in Higgsfield nicht, müssen die Nummern im Prompt angepasst werden (so ist es heute passiert).
 
 ## App-Bilder (echte Aufnahmen, Hochformat 1080×1920)
 
-Liegen in `app-bilder/` (`b1_kampftermin`, `b2_fitnesstest`, `b3_plan`, `b4_alter`, `b5_timer`, `b6a_fortschritt`, `b6b_kalender`). Verwendet werden im Trailer nur b2, b3, b5. Neu aufnehmen mit `app-bilder/aufnehmen.js` (Playwright, simuliertes Konto, Alter 40–49, Test-Watt 1000). Die Aufnahmen stammen aus Chromium im Handyformat, nicht vom iPhone.
+Liegen in `Store - Apple und Google/gemeinsam/app-bilder/` (`b1_kampftermin`, `b2_fitnesstest`, `b3_plan`, `b4_alter`, `b5_timer`, `b6a_fortschritt`, `b6b_kalender`). Verwendet werden im Trailer nur b2, b3, b5. Neu aufnehmen mit `Store - Apple und Google/gemeinsam/app-bilder/aufnehmen.js` (Playwright, simuliertes Konto, Alter 40–49, Test-Watt 1000). Die Aufnahmen stammen aus Chromium im Handyformat, nicht vom iPhone.
 **Nicht verwenden:** die Startseite der App. Das Heldenfoto dort hat ein iStock-Wasserzeichen.
 
 ## Entscheidungen und Erfahrungen (damit sie nicht verloren gehen)
@@ -137,8 +136,8 @@ Liegen in `app-bilder/` (`b1_kampftermin`, `b2_fitnesstest`, `b3_plan`, `b4_alte
 
 ## Zusätzlich für morgen (vom Betreiber, 18.11. abends)
 
-- **ERLEDIGT am 19.11.: App-Bilder neu aufgenommen, 1440×2560** (Skript auf `deviceScaleFactor: 4`, vom Betreiber auf seinem Mac aufgenommen, Fitness-Test, Plan und Timer geprüft und für gut befunden). Das Timer-Bild zeigt „Erweitertes Warm-up, Runde 1 von 4“ mit 540–810 W, bewusst so gelassen. Die neuen Dateien liegen auf dem Mac des Betreibers (`~/trailer-bilder/app`), nicht im Repo (die Bilder in `app-bilder/` sind noch die alten). Noch offen: in Higgsfield die Referenzbilder 4 bis 6 ersetzen (Fitness-Test, Timer, Plan).
-- *(Ursprünglicher Auftrag, erledigt)* **App-Bilder neu aufnehmen, schärfer.** Die drei verwendeten Bilder (Fitness-Test, Plan, Timer) sind in der Auflösung nicht scharf genug. Neu aufnehmen mit höherer Auflösung, z. B. Seitenverhältnis 9:16 bei mindestens 1440×2560 (im Skript `app-bilder/aufnehmen.js` den Wert `deviceScaleFactor` von 3 auf 4 erhöhen oder größeres Fenster nehmen), danach in Higgsfield als Referenzbilder 4 bis 6 ersetzen. Der Prompt bleibt gleich.
+- **ERLEDIGT am 19.11.: App-Bilder neu aufgenommen, 1440×2560** (Skript auf `deviceScaleFactor: 4`, vom Betreiber auf seinem Mac aufgenommen, Fitness-Test, Plan und Timer geprüft und für gut befunden). Das Timer-Bild zeigt „Erweitertes Warm-up, Runde 1 von 4“ mit 540–810 W, bewusst so gelassen. Die neuen Dateien liegen auf dem Mac des Betreibers (`~/trailer-bilder/app`), nicht im Repo (die Bilder in `Store - Apple und Google/gemeinsam/app-bilder/` sind noch die alten). Noch offen: in Higgsfield die Referenzbilder 4 bis 6 ersetzen (Fitness-Test, Timer, Plan).
+- *(Ursprünglicher Auftrag, erledigt)* **App-Bilder neu aufnehmen, schärfer.** Die drei verwendeten Bilder (Fitness-Test, Plan, Timer) sind in der Auflösung nicht scharf genug. Neu aufnehmen mit höherer Auflösung, z. B. Seitenverhältnis 9:16 bei mindestens 1440×2560 (im Skript `Store - Apple und Google/gemeinsam/app-bilder/aufnehmen.js` den Wert `deviceScaleFactor` von 3 auf 4 erhöhen oder größeres Fenster nehmen), danach in Higgsfield als Referenzbilder 4 bis 6 ersetzen. Der Prompt bleibt gleich.
 - **„Die Seite entsprechend bauen"** (Wortlaut des Betreibers): Gemeint ist vermutlich die **Webseite mit dem Knopf „Jetzt installieren"** (Landingpage) für den Trailer. Beim Start morgen kurz bestätigen, was genau gemeint ist, bevor gebaut wird.
 - **Installation ohne App Store:** Auf Android ein echter Installieren-Knopf, auf dem iPhone eine geführte Anleitung (Teilen, Zum Home-Bildschirm). Siehe `OFFENE-PUNKTE.md`, Abschnitt Geschäftsmodell und Technik.
 
