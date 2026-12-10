@@ -1,10 +1,10 @@
 # Trailer „Nonstop Boxing" – Arbeitsstand (18.11.2026)
 
-Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Ort. Die Prompts selbst stehen in `higgsfield-prompts/higgsfield-prompts.md` (Abschnitt „Ein-Prompt-Fassung"), der Ablauf in `storyboard.md`.
+Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Ort. Die Prompts selbst stehen in `higgsfield/prompts/higgsfield-prompts.md` (Abschnitt „Ein-Prompt-Fassung"), der Ablauf in `storyboard.md`.
 
 ## Erklärvideo 2 „Warum Periodisierung?“ (Konzept Entwurf 3, 03.12.2026, nicht freigegeben)
 
-- **Konzept:** `higgsfield-prompts/erklaervideo-2-konzept.md` (30 s, englische Erzählung, 49 Wörter, ca. 2 Wörter pro Sekunde). Noch kein Prompt, keine Erzeugung.
+- **Konzept:** `higgsfield/prompts/erklaervideo-2-konzept.md` (30 s, englische Erzählung, 49 Wörter, ca. 2 Wörter pro Sekunde). Noch kein Prompt, keine Erzeugung.
 - **Offen:** Freigabe des Sprechtexts, ob die Timer-Funktion vorkommt, Phasen-Grafik in Szene 2 neu bauen, Plan-Bild für Phase 1 und 4 (Testumgebung), Google-Play-Abzeichen-Pfad.
 
 ## Store-Bilder für die Suche (03.12.2026)
@@ -13,25 +13,25 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 
 ## Erklärvideo 1 „Was ist Nonstop Boxing?“ (Stand 03.12.2026)
 
-- **Prompt:** `higgsfield-prompts/erklaervideo-1-prompt.md` (30 s, englische Erzählung, Endkarte mit „Download Now“ und beiden Abzeichen). Die Datei enthält auch die Elemente und den Sprechtext mit deutscher Vorlage.
+- **Prompt:** `higgsfield/prompts/erklaervideo-1-prompt.md` (30 s, englische Erzählung, Endkarte mit „Download Now“ und beiden Abzeichen). Die Datei enthält auch die Elemente und den Sprechtext mit deutscher Vorlage.
 - **Elemente in Higgsfield:** neu `@app_kampftermin_v1` (`referenzen/app-kampftermin.png`). Ersetzt: `@app_plan_v1` und `@app_timer_v1` (Bilder `app-plan-v2.png` und `app-timer-v2.png`, aufgenommen am 03.12.2026 in 1440 × 2560).
-- **Fertige Videos** (lokal, nicht im Git, liegen in `video/trailer/Trailer - Was ist Nonstop Boxing/`):
-  - `Trailer - Was ist Nonstop Boxing - Englisch.mp4`: Original mit englischer Erzählung.
-  - `Trailer - Was ist Nonstop Boxing - Deutsch.mp4`: deutsche Fassung.
-  - `Trailer - Was ist Nonstop Boxing - Deutsch - Nur Audio verwenden.mp4`: deutsche Tonspur, die über das englische Video gelegt wird. Im Schnitt nur den Ton daraus nehmen.
+- **Fertige Videos** (lokal, nicht im Git, liegen in `video/trailer/Trailer 03 - Was ist Nonstop Boxing/`):
+  - `Trailer 03 - Was ist Nonstop Boxing - Englisch.mp4`: Original mit englischer Erzählung.
+  - `Trailer 03 - Was ist Nonstop Boxing - Deutsch.mp4`: deutsche Fassung.
+  - `Trailer 03 - Was ist Nonstop Boxing - Deutsch - Nur Audio benutzen.mp4`: deutsche Tonspur, die über das englische Video gelegt wird. Im Schnitt nur den Ton daraus nehmen.
 - **Bekannter Fehler:** Im Timer-Bild (21 bis 26 s) laufen die Zahlen auf dem Bildschirm zu schnell, Higgsfield bewegt den Bildschirminhalt. Der Prompt verbietet das jetzt. Liegt es im Video trotzdem vor, wird das Bild im Schnitt als Standbild eingesetzt (`referenzen/app-timer-v2.png`).
 - **Offen:** Google-Play-Abzeichen (`nonstop-boxing-info/img/badge-google-play.png` nicht gefunden, Datei hochladen oder `abzeichen/google-play-deutsch.png` nehmen). Prüfen, ob die Abzeichen in Higgsfield unverändert ankommen. Video nach dem Schnitt vom Betreiber abnehmen lassen.
 
 ## Aktueller Stand (29.11.2026, neuer Abschnitt, geht vor dem alten Stand unten)
 
-- **Aktueller Prompt:** `higgsfield-prompts/trailer-prompt.md` (englische Erzählung, Abspann mit App-Icon und zwei Store-Abzeichen, „Download Now“). Vorlage für das Generieren in Higgsfield.
+- **Aktueller Prompt:** `higgsfield/prompts/trailer-prompt.md` (englische Erzählung, Abspann mit App-Icon und zwei Store-Abzeichen, „Download Now“). Vorlage für das Generieren in Higgsfield.
 - **Element `app_icon_v1`** (Requisit) ist in Higgsfield angelegt. Die Abzeichen `badge_appstore_v1` und `badge_googleplay_v1` sind noch **nicht** angelegt.
 - **Abspann-Vorschau** (nur Layout, lokal gebaut): `abspann-vorschau.png`. Die Abzeichen darin sind deutsch.
-- **Deutsche Sprechzeilen** mit Zeitangaben: `higgsfield-prompts/sprechzeilen-deutsch.md`.
-- **Endkarte geändert (29.11.):** Die Musik und der Jubel aus dem K.o. laufen unter dem Abspann weiter, kein ruhiges Klavier. Der Herzschlag klingt erst am Ende aus. Prompt: `higgsfield-prompts/trailer-prompt.md`.
+- **Deutsche Sprechzeilen** mit Zeitangaben: `higgsfield/prompts/sprechzeilen-deutsch.md`.
+- **Endkarte geändert (29.11.):** Die Musik und der Jubel aus dem K.o. laufen unter dem Abspann weiter, kein ruhiges Klavier. Der Herzschlag klingt erst am Ende aus. Prompt: `higgsfield/prompts/trailer-prompt.md`.
 - **Zeile 8,5 bis 10 s:** „You need a gas tank like a machine. The air bike helps you build it.“ Die deutsche Übersetzung „Ausdauer wie eine Maschine“ für „gas tank“ ist noch nicht entschieden.
-- **Deutsche Version in Higgsfield:** Der Betreiber hat die englische Version in Higgsfield ins Deutsche übersetzen lassen (Dubbing, nicht neu erzeugt). Die Datei liegt in seinem Konto, nicht im Repo. Aus dem früheren Test bekannt: Lippen bewegen sich bei sichtbaren Gesichtern, die Übersetzung ist wörtlich. Die Zeilen in `higgsfield-prompts/sprechzeilen-deutsch.md` sind dann nicht die Sprache im Video, deshalb gegen das fertige Video prüfen. Stimme noch nicht erfasst.
-- **Die englische Prompt-Datei `higgsfield-prompts/higgsfield-prompts-30s-englisch.md` ist veraltet** und wird nicht mehr verwendet. Gültig ist `higgsfield-prompts/trailer-prompt.md`.
+- **Deutsche Version in Higgsfield:** Der Betreiber hat die englische Version in Higgsfield ins Deutsche übersetzen lassen (Dubbing, nicht neu erzeugt). Die Datei liegt in seinem Konto, nicht im Repo. Aus dem früheren Test bekannt: Lippen bewegen sich bei sichtbaren Gesichtern, die Übersetzung ist wörtlich. Die Zeilen in `higgsfield/prompts/sprechzeilen-deutsch.md` sind dann nicht die Sprache im Video, deshalb gegen das fertige Video prüfen. Stimme noch nicht erfasst.
+- **Die englische Prompt-Datei `higgsfield/prompts/higgsfield-prompts-30s-englisch.md` ist veraltet** und wird nicht mehr verwendet. Gültig ist `higgsfield/prompts/trailer-prompt.md`.
 - **Deutsche Stimmen in Higgsfield (Text to Speech, ElevenLabs-Engine), vom Betreiber erzeugt:**
   - **Vlad**
   - **Gideon**
@@ -41,10 +41,10 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 
 ## Trainer-Trailer (Stand 02.12.2026: Higgsfield-Teil abgeschlossen)
 
-- **Fertiger Prompt (freigegeben, Video generiert, vom Betreiber als gut bewertet):** `higgsfield-prompts/trainer-trailer-prompt.md`. Englische Erzählung, 30 s, 9:16. Ablauf: Trainer am Ringrand mit trainierenden Boxern im Hintergrund, Trainingsplan auf dem Handy, Held auf dem Airbike, Traineransicht auf dem Handy mit dem Helden im Hintergrund, K.o. im Ring (der Held gewinnt, der Gegner liegt am Boden), Nicken des Trainers, Abspann „Download Now“.
+- **Fertiger Prompt (freigegeben, Video generiert, vom Betreiber als gut bewertet):** `higgsfield/prompts/trainer-trailer-prompt.md`. Englische Erzählung, 30 s, 9:16. Ablauf: Trainer am Ringrand mit trainierenden Boxern im Hintergrund, Trainingsplan auf dem Handy, Held auf dem Airbike, Traineransicht auf dem Handy mit dem Helden im Hintergrund, K.o. im Ring (der Held gewinnt, der Gegner liegt am Boden), Nicken des Trainers, Abspann „Download Now“.
 - **Elemente in Higgsfield:** `@char_trainer_v1` (Bild `referenzen/trainer-gesicht.jpg`, Jacke mit erfundenem Logo, bleibt so), `@char_held_v1`, `@char_gegner_v1` (`referenzen/gegner-sandsack.jpg`), `@szene_airbike_v1`, `@szene_ring_v1`, `@app_plan_v1`, `@app_profil_v1` (`referenzen/trainer-profil.png`, Testdaten mit fiktiven Namen), `@app_icon_v1`, beide Abzeichen. Die Tabelle mit allen Dateien steht im Prompt.
 - **Vertonung:** Die Higgsfield-Übersetzung (Dubbing) ist verworfen, sie bewegt die Lippen und klingt amerikanisch. Stattdessen wird die deutsche Tonspur des übersetzten Videos über das englische Video gelegt (Betreiber, 02.12.2026). Die englische Erzählung ist dann nicht mehr zu hören.
-- **Fertiges Video (02.12.2026, Betreiber bestätigt):** `Nonstop Boxing Trailer_Gym_Deutsch.mp4` in `video/trailer/trainer-trailer-videos/` (lokal, nicht im Git). Hochformat 720 × 1280, 25 s, deutsche Tonspur über dem englischen Video. Für die Store-Nutzung wäre 1080 × 1920 besser, das ist offen. Die Länge weicht von den 30 s des Prompts ab (von Higgsfield so ausgegeben). Alle Dateien liegen im Ordner `video/trailer/trainer-trailer-videos/` (lokal auf dem Mac, nicht im Git, wegen der Größe): `Nonstop Boxing Trailer_Gym_Englisch.mp4` (Original, Hochformat, 480 × 854, 25 s), `Nonstop Boxing Trailer_Gym_Deutsch - Nur Audiospur verwenden.mp4` (Zwischenstand, Hochformat, 480 × 854, deutscher Ton, nicht mehr nötig), `Nonstop Boxing Trailer_Gym_Deutsch.mp4` (fertig, siehe oben).
+- **Fertiges Video (02.12.2026, Betreiber bestätigt):** `Trailer 02 - Du bist Boxtrainer - Deutsch.mp4` in `video/trailer/Trailer 02 - Du bist Boxtrainer/` (lokal, nicht im Git). Hochformat 720 × 1280, 25 s, deutsche Tonspur über dem englischen Video. Für die Store-Nutzung wäre 1080 × 1920 besser, das ist offen. Die Länge weicht von den 30 s des Prompts ab (von Higgsfield so ausgegeben). Alle Dateien liegen im Ordner `video/trailer/Trailer 02 - Du bist Boxtrainer/` (lokal auf dem Mac, nicht im Git, wegen der Größe): `Nonstop Boxing Trailer_Gym_Englisch.mp4` (Original, Hochformat, 480 × 854, 25 s), `Nonstop Boxing Trailer_Gym_Deutsch - Nur Audiospur verwenden.mp4` (Zwischenstand, Hochformat, 480 × 854, deutscher Ton, nicht mehr nötig), `Trailer 02 - Du bist Boxtrainer - Deutsch.mp4` (fertig, siehe oben).
 - **Offen:** Namen auf dem Screen (`Max Muster`, `Jonas Probe`) so lassen oder unkenntlich machen. Veröffentlichung erst, wenn die Vereinspakete bezahlt werden können und das Verein-Paket in der Store-Version ist.
 - **Ältere Stände:** Konzept `trainer-trailer-konzept.md`, Sprechtext Version 3 `trainer-trailer-v3-sprechtext.md` (dort steht noch der Satz mit der 14-tägigen Testzeit, der im Video nicht mehr vorkommt).
 - Trainer-Screens (`t1_deine_boxer`, `t2_uebersicht`, `t3_einheiten`) sind zu klein, müssen neu aufgenommen werden (1440 × 2560).
@@ -112,8 +112,8 @@ Liegen in `app-bilder/` (`b1_kampftermin`, `b2_fitnesstest`, `b3_plan`, `b4_alte
 - **Held über mehrere Szenen gleich halten:** immer das Gesichts-Standbild aus der Umkleide als Referenz, im Prompt „keep his face identical".
 - **Kein „ein Prompt für 58 s":** Die Modelle schaffen höchstens 30 s. Deshalb 25 s Higgsfield plus 5 s Abspann separat.
 - **Texte und Zahlen** der App im Video nur als Referenzbild „exakt und unverändert". Text im Bild erzeugt die KI schlecht. Untertitel entstehen im Schnitt.
-- **Sprache:** zuerst Englisch erzeugen. Deutsche Zeilen stehen in `higgsfield-prompts/higgsfield-prompts.md`.
-- **Alte Prompts (Einzelszenen)** liegen am Ende von `higgsfield-prompts/higgsfield-prompts.md` nur als Reserve.
+- **Sprache:** zuerst Englisch erzeugen. Deutsche Zeilen stehen in `higgsfield/prompts/higgsfield-prompts.md`.
+- **Alte Prompts (Einzelszenen)** liegen am Ende von `higgsfield/prompts/higgsfield-prompts.md` nur als Reserve.
 
 ## Für morgen offen
 
@@ -142,6 +142,6 @@ Liegen in `app-bilder/` (`b1_kampftermin`, `b2_fitnesstest`, `b3_plan`, `b4_alte
 - **„Die Seite entsprechend bauen"** (Wortlaut des Betreibers): Gemeint ist vermutlich die **Webseite mit dem Knopf „Jetzt installieren"** (Landingpage) für den Trailer. Beim Start morgen kurz bestätigen, was genau gemeint ist, bevor gebaut wird.
 - **Installation ohne App Store:** Auf Android ein echter Installieren-Knopf, auf dem iPhone eine geführte Anleitung (Teilen, Zum Home-Bildschirm). Siehe `OFFENE-PUNKTE.md`, Abschnitt Geschäftsmodell und Technik.
 
-## Prompt in Kurzform (Quelle: `higgsfield-prompts/higgsfield-prompts.md`)
+## Prompt in Kurzform (Quelle: `higgsfield/prompts/higgsfield-prompts.md`)
 
 Der vollständige, gültige Prompt steht dort im Abschnitt „EIN-PROMPT-FASSUNG". Er enthält Sound-Design mit lautem Herzschlag, die drei Figuren-Beschreibungen (Airbike, Held, Gegner), die Szenen mit Zeiten und Sprechertext (Englisch), die App-Beats und die Liste „Avoid".

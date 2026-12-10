@@ -58,13 +58,13 @@ Avoid: collage, split screen, several screens at once, bicycle, road bike, other
 
 | Element | Verweis im Prompt | Datei |
 |---|---|---|
-| Held | `@char_held_v1` | `video/trailer/higgsfield-prompts/referenzen/held-gesicht.jpg` |
-| Gegner | `@char_gegner_v1` | `video/trailer/higgsfield-prompts/referenzen/gegner-sandsack.jpg` |
-| Airbike-Schauplatz | `@szene_airbike_v1` | `video/trailer/higgsfield-prompts/referenzen/szene-airbike.jpg` |
-| Ring-Schauplatz | `@szene_ring_v1` | `video/trailer/higgsfield-prompts/referenzen/szene-ring-voll.jpg` |
-| Fitness-Test | `@app_fitnesstest_v1` | `video/trailer/higgsfield-prompts/referenzen/app-fitnesstest.png` |
-| Plan | `@app_plan_v1` | `video/trailer/higgsfield-prompts/referenzen/app-plan.png` |
-| Timer | `@app_timer_v1` | `video/trailer/higgsfield-prompts/referenzen/app-timer.png` |
+| Held | `@char_held_v1` | `video/trailer/higgsfield/referenzen/held-gesicht.jpg` |
+| Gegner | `@char_gegner_v1` | `video/trailer/higgsfield/referenzen/gegner-sandsack.jpg` |
+| Airbike-Schauplatz | `@szene_airbike_v1` | `video/trailer/higgsfield/referenzen/szene-airbike.jpg` |
+| Ring-Schauplatz | `@szene_ring_v1` | `video/trailer/higgsfield/referenzen/szene-ring-voll.jpg` |
+| Fitness-Test | `@app_fitnesstest_v1` | `video/trailer/higgsfield/referenzen/app-fitnesstest.png` |
+| Plan | `@app_plan_v1` | `video/trailer/higgsfield/referenzen/app-plan.png` |
+| Timer | `@app_timer_v1` | `video/trailer/higgsfield/referenzen/app-timer.png` |
 | App-Icon | `@app_icon_v1` | `ios-assets/AppIcon-1024.png` |
 | App-Store-Abzeichen | `@badge_appstore_v1` | `video/trailer/badge-app-store.svg.png` (Rand noch zuschneiden) |
 | Google-Play-Abzeichen | `@badge_googleplay_v1` | `nonstop-boxing-info/img/badge-google-play.png` |

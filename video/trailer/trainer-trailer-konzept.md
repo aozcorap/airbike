@@ -1,6 +1,6 @@
 # Trainer-Trailer (30 Sekunden), Konzept
 
-Stand: 29.11.2026. Zielgruppe: Trainer und Gym-Inhaber. Gegenstück zum Boxer-Trailer (`higgsfield-prompts/trailer-prompt.md`). Noch kein Prompt, noch nichts generiert.
+Stand: 29.11.2026. Zielgruppe: Trainer und Gym-Inhaber. Gegenstück zum Boxer-Trailer (`higgsfield/prompts/trailer-prompt.md`). Noch kein Prompt, noch nichts generiert.
 
 **Veröffentlichung:** Erst, wenn die App in den Stores erhältlich ist und das Verein-Paket bezahlt werden kann. Bis dahin unveröffentlicht.
 

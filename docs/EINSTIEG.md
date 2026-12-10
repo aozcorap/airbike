@@ -30,7 +30,7 @@ Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf
 
 - **App Store 1.3:** Bei Apple eingereicht (06.12.2026), Build 2612061333, Suchbild leer, fünf iPhone-Bildschirmfotos. Der Betreiber meldet sich, wenn Apple antwortet. Nicht nach dem Stand fragen.
 - **Web-Version:** Build 204 live (Abbruch- und Rückfragen als kleine Fenster). Der Android-Abbruch-Dialog ist nach dem Store-Update im Emulator zu prüfen.
-- **TikTok:** Biografie eingetragen. Offen ist nur die Webseite im Profil: Das Feld fehlt bei diesem Konto. Der Betreiber prüft den Kontotyp selbst (Einstellungen und Datenschutz → Konto). Schnittliste `video/trailer/tiktok-schnittliste.md` liegt lokal, ist aber noch nicht im Repo.
+- **TikTok:** Biografie eingetragen. Offen ist nur die Webseite im Profil: Das Feld fehlt bei diesem Konto. Der Betreiber prüft den Kontotyp selbst (Einstellungen und Datenschutz → Konto). Schnittliste und Auswertung liegen im privaten Planungs-Repo (Ordner `tiktok/`, seit 10.12.2026).
 - **App-Icon:** 1024 × 1024 als Datei in `ios-assets/AppIcon-1024.png` (Vorlage für das Xcode-Projekt).
 - Listen (privates Repo): `offene-punkte.md` und `archiv.md` sind auf dem Stand vom 07.12.2026.
 
@@ -38,7 +38,7 @@ Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf
 
 - **Store-Bilder für die Suche:** Fünf Querformat-Bilder (3:2) sind in der Inhalts-Mediathek hochgeladen und am 03.12.2026 zur Prüfung an Apple übermittelt. Apple prüft bis zu 48 Std. Hochformat-Bilder nimmt der Suchergebnis-Slot nicht. Danach prüfen, ob die Suche Bilder zeigt.
 - **Verfügbarkeit:** Von 3 Ländern (DE, AT, CH) auf alle 175 Länder umgestellt (Betreiber-Okay), bis 24 Std. wirksam. Im US-Store war die App vorher nicht zu finden. Ob das die AdMob-Bestätigung löst, ist offen.
-- **Erklärvideo 2 „Warum Periodisierung?“:** Konzept Entwurf 3 in `video/trailer/higgsfield-prompts/erklaervideo-2-konzept.md`, nicht freigegeben.
+- **Erklärvideo 2 „Warum Periodisierung?“:** Konzept Entwurf 3 in `video/trailer/higgsfield/prompts/erklaervideo-2-konzept.md`, nicht freigegeben.
 - Listen (privates Repo): `offene-punkte.md`, `archiv.md` und Sitzungsstand sind aktualisiert (PR 2 dort gemergt).
 
 ## Stand 03.12.2026 (Anmelde-Codes kamen nicht an, behoben)
@@ -64,12 +64,12 @@ Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf
 - **Nächster Build** (Pull Request 240, Build 171): Datenschutz der App ohne Abo und Paket, Verbraucherschlichtung im Impressum. Nicht im eingereichten Build 169.
 - **Was in dieser Sitzung neu im App Store Connect steht:** Version 1.1, Support- und Marketing-URL `https://www.nonstop-boxing.de`, Untertitel „Airbike-Training für Boxer“, Datenschutz-URL `https://www.nonstop-boxing.de/datenschutz.html`, aktualisierte Prüfer-Hinweise. Händler-E-Mail ist noch die private Adresse (Umstellung nur mit Okay).
 - **Arbeitsregeln neu (Betreiber, 30.11.2026):** Für App-Änderungen über mehrere Dateien, Rechtstexte, Store-Einträge, Datenbank, Server und Geld das Modell **Sonnet** nutzen, vorher auf den Wechsel hinweisen. In App Store Connect nichts einreichen, das macht der Betreiber selbst. Keine Passwörter eintragen. Änderungen an Branches auf GitHub nur nach Okay.
-- **Werkzeuge:** Testumgebung `python3 tools/testumgebung/server.py 8140`. Store-Build: `npm run ios:testflight` (der Betreiber startet ihn, die Datenschutz-Sperre blockiert `npm run sync` für die KI). Lokal liegt `ablage/` (nicht im Repo) und `video/trailer/Nonstop Boxing Trailer/` (nicht im Repo).
+- **Werkzeuge:** Testumgebung `python3 tools/testumgebung/server.py 8140`. Store-Build: `npm run ios:testflight` (der Betreiber startet ihn, die Datenschutz-Sperre blockiert `npm run sync` für die KI). Lokal liegt `ablage/` (nicht im Repo) und `video/trailer/Trailer 01 - Fight Night/` (nicht im Repo).
 
 ## Zuerst lesen
 
 1. **Offene Punkte (seit 28.11.2026 im privaten Repo):** `/Users/Ahmet/nonstop-boxing-planung/offene-punkte.md` (nur Offenes, kurz), Archiv `archiv.md` und eingefrorener Wortlaut der alten Liste `snapshot-2026-11-28.md` im selben Ordner. Das Repo ist privat (`aozcorap/nonstop-boxing-planung`), die Listen verweisen nur aufeinander (`[S 151]` = Zeile 151 im Snapshot). `OFFENE-PUNKTE.md` hier im Projekt ist nur noch die öffentliche Technik-Kurzliste. Fehlt der Ordner auf dem Mac: `gh repo clone aozcorap/nonstop-boxing-planung`.
-2. `video/trailer/STAND.md`: Arbeitsstand des Werbetrailers (Prompts, Einstellungen, was morgen offen ist). Die Prompts selbst: `video/trailer/higgsfield-prompts/higgsfield-prompts.md`, der Ablauf: `video/trailer/storyboard.md`.
+2. `video/trailer/STAND.md`: Arbeitsstand des Werbetrailers (Prompts, Einstellungen, was morgen offen ist). Die Prompts selbst: `video/trailer/higgsfield/prompts/higgsfield-prompts.md`, der Ablauf: `video/trailer/storyboard.md`.
 3. `CLAUDE.md`: Regeln für Änderungen an der App.
 4. `docs/ORDNUNG.md`: Wo liegen die Dateien des Projekts, Vorschlag für eine zentrale Ablage, Liste „behalten, verschieben oder löschen“. **Bei jeder neuen Datei oder jedem neuen Ordner (Mac, Repo, Higgsfield, Stores) dort mitpflegen.**
 

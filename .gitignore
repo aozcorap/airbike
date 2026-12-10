@@ -4,9 +4,9 @@ build/
 
 # Lokale Ablage (Videos, Audio, Originale): bleibt auf dem Mac, geht nie zu GitHub
 /ablage/
-/video/trailer/Nonstop Boxing Trailer/
+/video/trailer/Trailer 01 - Fight Night/
 
 # Trailer-Videos für die Trainer (zu groß für Git, nur lokal)
-video/trailer/trainer-trailer-videos/
+video/trailer/Trailer 02 - Du bist Boxtrainer/
 # Erklärvideo 1 (lokal, zu groß für Git)
-/video/trailer/Trailer - Was ist Nonstop Boxing/
+/video/trailer/Trailer 03 - Was ist Nonstop Boxing/

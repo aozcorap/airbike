@@ -1,6 +1,6 @@
 # Trainer-Trailer, Version 3 (Sprechtext, 30 Sekunden)
 
-Stand: 01.12.2026. Sicht: Boxtrainer, der mit dem Airbike seine Boxer konditionell fitter machen will. Noch kein Higgsfield-Prompt, noch nichts generiert. Gehört zum Konzept `trainer-trailer-konzept.md`. Nächster Schritt: Prompt für Higgsfield schreiben (Vorlage: `higgsfield-prompts/trailer-prompt.md`).
+Stand: 01.12.2026. Sicht: Boxtrainer, der mit dem Airbike seine Boxer konditionell fitter machen will. Noch kein Higgsfield-Prompt, noch nichts generiert. Gehört zum Konzept `trainer-trailer-konzept.md`. Nächster Schritt: Prompt für Higgsfield schreiben (Vorlage: `higgsfield/prompts/trailer-prompt.md`).
 
 **Veröffentlichung:** Erst, wenn die App in den Stores erhältlich ist und das Verein-Paket bezahlt werden kann.
 
