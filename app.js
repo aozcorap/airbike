@@ -2460,7 +2460,10 @@ function runView(id, wahl) {
     fitTarget();
     el.sub.textContent = seg.target.sub;
     const nx = segs[i + 1];
-    el.next.textContent = nx ? (nx.kind === 'rest' ? `Danach: Pause · ${fmtSecs(nx.secs)}` : `Danach: ${nx.label.replace(/^\d+(?:[.,]\d+)?\s*(?:s|min)\s+/i, '')} · ${fmtSecs(nx.secs)} · ${nx.target.main.replace(/ W$/, '\u00A0W')}`) : 'Letztes Intervall';
+    // „Danach“ groß und in Zeilen, damit es vom Bike aus lesbar ist: Übung mit Dauer, darunter die Wattzahl
+    const naechste = !nx ? 'Letztes Intervall' : nx.kind === 'rest' ? `Pause · ${fmtSecs(nx.secs)}` : `${nx.label.replace(/^\d+(?:[.,]\d+)?\s*(?:s|min)\s+|\s*·\s*\d+(?:[.,]\d+)?\s*(?:s|min)$/gi, '')} · ${fmtSecs(nx.secs)}`;
+    const ziel = nx && nx.kind !== 'rest' ? nx.target.main.replace(/ W$/, '\u00A0W') : '';
+    el.next.innerHTML = `${nx ? '<span class="tn-k">Danach</span>' : ''}<span>${esc(naechste)}</span>${ziel ? `<span>${esc(ziel)}</span>` : ''}`;
     lastShownSec = -1;
     beepedAt = -1;
     knocked = new Set();
@@ -5402,12 +5405,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 213;
+const APP_BUILD = 214;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4.1';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
 const NEUES = [
-  { v: '1.4.1', datum: '09.12.2026', punkte: ['Plan: Bei kurzer Zeit bis zum Kampf hat der Plan genau so viele Wochen wie bis zum Kampf, die Phasen rücken zusammen. Gilt für neu eingetragene Kampftermine.', 'Kleinere Fehlerbehebungen.'] },
+  { v: '1.4.1', datum: '09.12.2026', punkte: ['Plan: Bei kurzer Zeit bis zum Kampf hat der Plan genau so viele Wochen wie bis zum Kampf, die Phasen rücken zusammen. Gilt für neu eingetragene Kampftermine.', 'Im Timer ist „Danach“ größer und besser lesbar.', 'Kleinere Fehlerbehebungen.'] },
   { v: '1.4', datum: '07.12.2026', punkte: ['Kleinere Fehlerbehebungen.'] },
   { v: '1.3', datum: '06.12.2026', punkte: ['Kleinere Fehlerbehebungen.'] },
   { v: '1.2', datum: '05.12.2026', punkte: [
