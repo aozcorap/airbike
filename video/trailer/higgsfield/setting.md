@@ -1,6 +1,6 @@
 # Trailer-Setting „Nonstop Boxing“
 
-Zweck: Feste Vorlage für alle Higgsfield-Prompts des Trailers. Damit sehen alle Videos gleich aus und klingen gleich. Bei jedem neuen Prompt werden die Teile unten unverändert übernommen. Die Prompts selbst stehen in `higgsfield-prompts.md`, der Ablauf in `storyboard.md`, der Stand in `STAND.md`.
+Zweck: Feste Vorlage für alle Higgsfield-Prompts des Trailers. Damit sehen alle Videos gleich aus und klingen gleich. Bei jedem neuen Prompt werden die Teile unten unverändert übernommen. Die Prompts selbst stehen in `prompts/higgsfield-prompts.md`, der Ablauf in `storyboard.md`, der Stand in `STAND.md`.
 
 ## Elements in Higgsfield (einmal anlegen, dann mit @ verweisen)
 
@@ -34,7 +34,7 @@ Fotorealistisch, dunkle Halle, Gegenlicht, Staub und Dampf im Licht, Glut, rote 
 ## Stimme (fest, Entscheidung offen wegen Sprache)
 
 - Männlich, ruhig, tief (Entscheidung des Betreibers). Erzähler, kurze Sätze.
-- Sprache: deutsch (Entscheidung des Betreibers). Die Prompts sind auf Englisch, die Sprechzeilen für die Stimme stehen in `higgsfield-prompts.md`.
+- Sprache: deutsch (Entscheidung des Betreibers). Die Prompts sind auf Englisch, die Sprechzeilen für die Stimme stehen in `prompts/higgsfield-prompts.md`.
 
 ## Botschaft (fest)
 
@@ -67,4 +67,4 @@ bicycle, road bike, different faces, two heroes, bald hero, hero exhausted on th
 
 ## Offene Punkte
 
-1. Deutsche Sprechzeilen: Die Stimme wird in Higgsfield mit den deutschen Zeilen erzeugt (Entscheidung des Betreibers). Die deutschen Zeilen stehen in `higgsfield-prompts.md` unter „Deutsche Sprechzeilen“. In den Prompts stehen noch die englischen Zeilen, sie müssen ersetzt werden.
+1. Deutsche Sprechzeilen: Die Stimme wird in Higgsfield mit den deutschen Zeilen erzeugt (Entscheidung des Betreibers). Die deutschen Zeilen stehen in `prompts/higgsfield-prompts.md` unter „Deutsche Sprechzeilen“. In den Prompts stehen noch die englischen Zeilen, sie müssen ersetzt werden.

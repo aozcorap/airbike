@@ -8,7 +8,7 @@ Erstellung: Boxer-Szenen mit Higgsfield, App-Szenen als echte Bildschirmaufnahme
 
 **Aktuelle Entscheidungen (haben Vorrang vor der Tabelle unten):**
 - **Ahmet tritt im Trailer nicht auf**, weder als Trainer noch als Boxer. Der Trailer beginnt mit dem Helden in der Umkleide, der Herzschlag ist laut und klar zu hören.
-- **Aufbau:** Story-Teil (ca. 30 s) mit einem einzigen Higgsfield-Prompt (siehe `higgsfield-prompts/higgsfield-prompts.md`, „Ein-Prompt-Fassung"), danach der **App-Teil (ca. 30 s, echte Aufnahmen, Deutsch)** und zum Schluss Logo und Adresse.
+- **Aufbau:** Story-Teil (ca. 30 s) mit einem einzigen Higgsfield-Prompt (siehe `higgsfield/prompts/higgsfield-prompts.md`, „Ein-Prompt-Fassung"), danach der **App-Teil (ca. 30 s, echte Aufnahmen, Deutsch)** und zum Schluss Logo und Adresse.
 - **App-Teil (6 Punkte, bestätigt):** 1. Kampftermin und Rundenzahl, 2. Fitness-Test mit drei Sprints und Test-Watt, 3. Plan mit 10 Wochen bis zum Kampf, 4. Anpassung an Alter und Level, 5. Timer mit großer Watt-Zahl, 6. Kalender-Export und Fortschritt.
 - **Sprache:** zuerst Englisch erzeugen, die deutsche Fassung mit dem Modell „Dubbing". Einblendungen im App-Teil auf Deutsch. Untertitel entstehen im Schnitt, nicht in Higgsfield.
 

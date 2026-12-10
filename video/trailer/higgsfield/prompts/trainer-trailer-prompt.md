@@ -57,13 +57,13 @@ Avoid: the opponent standing or winning at the end, the hero on the canvas, coll
 
 | Element | Verweis im Prompt | Datei | Stand |
 |---|---|---|---|
-| Trainer | `@char_trainer_v1` | `video/trailer/higgsfield-prompts/referenzen/trainer-gesicht.jpg` | Bild da, in Higgsfield anlegen |
-| Boxer | `@char_held_v1` | `video/trailer/higgsfield-prompts/referenzen/held-gesicht.jpg` | vorhanden |
-| Airbike-Schauplatz | `@szene_airbike_v1` | `video/trailer/higgsfield-prompts/referenzen/szene-airbike.jpg` | vorhanden |
-| Gegner | `@char_gegner_v1` | `video/trailer/higgsfield-prompts/referenzen/gegner-sandsack.jpg` | vorhanden |
-| Ring-Schauplatz | `@szene_ring_v1` | `video/trailer/higgsfield-prompts/referenzen/szene-ring-voll.jpg` | vorhanden |
-| Plan | `@app_plan_v1` | `video/trailer/higgsfield-prompts/referenzen/app-plan.png` | vorhanden |
-| Traineransicht | `@app_profil_v1` | `video/trailer/higgsfield-prompts/referenzen/trainer-profil.png` | aus der Testumgebung, fiktive Namen |
+| Trainer | `@char_trainer_v1` | `video/trailer/higgsfield/referenzen/trainer-gesicht.jpg` | Bild da, in Higgsfield anlegen |
+| Boxer | `@char_held_v1` | `video/trailer/higgsfield/referenzen/held-gesicht.jpg` | vorhanden |
+| Airbike-Schauplatz | `@szene_airbike_v1` | `video/trailer/higgsfield/referenzen/szene-airbike.jpg` | vorhanden |
+| Gegner | `@char_gegner_v1` | `video/trailer/higgsfield/referenzen/gegner-sandsack.jpg` | vorhanden |
+| Ring-Schauplatz | `@szene_ring_v1` | `video/trailer/higgsfield/referenzen/szene-ring-voll.jpg` | vorhanden |
+| Plan | `@app_plan_v1` | `video/trailer/higgsfield/referenzen/app-plan.png` | vorhanden |
+| Traineransicht | `@app_profil_v1` | `video/trailer/higgsfield/referenzen/trainer-profil.png` | aus der Testumgebung, fiktive Namen |
 | App-Icon | `@app_icon_v1` | `ios-assets/AppIcon-1024.png` | vorhanden |
 | App-Store-Abzeichen | `@badge_appstore_v1` | `video/trailer/badge-app-store.svg.png` (Rand noch zuschneiden) | vorhanden |
 | Google-Play-Abzeichen | `@badge_googleplay_v1` | `nonstop-boxing-info/img/badge-google-play.png` | Pfad prüfen, im Ordner nicht gefunden |
