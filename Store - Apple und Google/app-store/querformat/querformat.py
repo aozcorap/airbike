@@ -1,7 +1,7 @@
 # Querformat-Bilder für die App-Store-Suche (3:2, 1920x1280), Stand 03.12.2026.
 # Eingabe: 1206x2622-Store-Originale aus Version 1.0 in einem Ordner 'orig' neben diesem Skript,
-# Namen 1_plan.png ... 5_fortschritt.png. Ausgabe: ../querformat-N.jpg (im Ordner 'store-bilder').
-# Der Ordner 'orig' liegt nicht im Repo. Start: cd video/trailer/store-bilder/orig && python3 ../querformat.py
+# Namen 1_plan.png ... 5_fortschritt.png. Ausgabe: ../querformat-N.jpg (im Ordner 'querformat').
+# Der Ordner 'orig' liegt nicht im Repo. Start: cd Store - Apple und Google/app-store/querformat/orig && python3 ../querformat.py
 from PIL import Image, ImageDraw, ImageFont
 W, H = 1920, 1280
 bold = "/System/Library/Fonts/Supplemental/Arial Black.ttf"

@@ -66,5 +66,5 @@ Avoid: collage, split screen, several screens at once, bicycle, road bike, other
 | Plan | `@app_plan_v1` | `video/trailer/higgsfield/referenzen/app-plan.png` |
 | Timer | `@app_timer_v1` | `video/trailer/higgsfield/referenzen/app-timer.png` |
 | App-Icon | `@app_icon_v1` | `ios-assets/AppIcon-1024.png` |
-| App-Store-Abzeichen | `@badge_appstore_v1` | `video/trailer/badge-app-store.svg.png` (Rand noch zuschneiden) |
+| App-Store-Abzeichen | `@badge_appstore_v1` | `Store - Apple und Google/app-store/abzeichen/app-store-deutsch.png` (Rand noch zuschneiden) |
 | Google-Play-Abzeichen | `@badge_googleplay_v1` | `nonstop-boxing-info/img/badge-google-play.png` |

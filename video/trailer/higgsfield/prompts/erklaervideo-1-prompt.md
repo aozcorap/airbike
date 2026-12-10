@@ -2,7 +2,7 @@
 
 Stand: 03.12.2026. Sprechtext vom Betreiber freigegeben (Start im Ring). Endkarte mit „Download Now“ und beiden Abzeichen wie im Trailer (Betreiber, 03.12.2026). Erzählung auf Englisch (Betreiber, 03.12.2026), die deutsche Fassung lässt der Betreiber danach übersetzen. Higgsfield (Seedance, Omni Reference, 9:16, 30 s, Ton an). Alle Elemente über den Button „Elemente“ anhängen. Erzeugt wird nur durch den Betreiber.
 
-**Abzeichen:** Beide Abzeichen stehen in der Endkarte, wie beim Trailer (Betreiber, 03.12.2026). Achtung: Higgsfield kann Abzeichen verzerren. Beim Ergebnis prüfen, ob die Abzeichen unverändert sind, sonst wie beim Trailer im Schnitt als Bild einsetzen (`video/trailer/abzeichen/`).
+**Abzeichen:** Beide Abzeichen stehen in der Endkarte, wie beim Trailer (Betreiber, 03.12.2026). Achtung: Higgsfield kann Abzeichen verzerren. Beim Ergebnis prüfen, ob die Abzeichen unverändert sind, sonst wie beim Trailer im Schnitt als Bild einsetzen (`Store - Apple und Google/app-store/abzeichen/ und Store - Apple und Google/google-play/abzeichen/`).
 
 **Stimme:** Der Erzähler spricht Englisch und ist nie im Bild, niemand bewegt die Lippen. Bei der Übersetzung deshalb keine Lippen-Anpassung nötig. Achtung: Im Trainer-Trailer wurde „air bike“ einmal falsch gesprochen („air by cal“), beim Ergebnis darauf achten.
 
@@ -67,7 +67,7 @@ Avoid: anyone speaking on camera, lip movement to the narration, the opponent's 
 | Plan | `@app_plan_v1` | `referenzen/app-plan-v2.png` | am 03.12.2026 ersetzt |
 | Timer | `@app_timer_v1` | `referenzen/app-timer-v2.png` | am 03.12.2026 ersetzt |
 | App-Icon | `@app_icon_v1` | `ios-assets/AppIcon-1024.png` | vorhanden |
-| App-Store-Abzeichen | `@badge_appstore_v1` | `video/trailer/badge-app-store.svg.png` (Rand noch zuschneiden) | vorhanden |
+| App-Store-Abzeichen | `@badge_appstore_v1` | `Store - Apple und Google/app-store/abzeichen/app-store-deutsch.png` (Rand noch zuschneiden) | vorhanden |
 | Google-Play-Abzeichen | `@badge_googleplay_v1` | `nonstop-boxing-info/img/badge-google-play.png` | Pfad prüfen, im Ordner nicht gefunden |
 
 ## Sprechtext (englisch, Inhalt freigegeben 03.12.2026, deutsche Vorlage zum Vergleich)

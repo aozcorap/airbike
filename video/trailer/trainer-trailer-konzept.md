@@ -33,7 +33,7 @@ Nicht zeigen: Preise und Paketgrößen im Video (die Käufe sind in der App noch
 ## Screens
 
 - Vorhandene Trainer-Screens: `nonstop-boxing-info/img/t1_deine_boxer.png`, `t2_uebersicht.png`, `t3_einheiten.png`. Sie sind nur etwa 360 Pixel breit und reichen für den Trailer nicht.
-- Neu aufnehmen in 1440 × 2560 mit `app-bilder/aufnehmen.js` (Trainerkonto, Beispielnamen wie „Max Muster“, „Jonas Probe“, keine echten Personen).
+- Neu aufnehmen in 1440 × 2560 mit `Store - Apple und Google/gemeinsam/app-bilder/aufnehmen.js` (Trainerkonto, Beispielnamen wie „Max Muster“, „Jonas Probe“, keine echten Personen).
 
 ## Offene Fragen
 

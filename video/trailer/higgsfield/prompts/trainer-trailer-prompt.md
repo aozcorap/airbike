@@ -65,7 +65,7 @@ Avoid: the opponent standing or winning at the end, the hero on the canvas, coll
 | Plan | `@app_plan_v1` | `video/trailer/higgsfield/referenzen/app-plan.png` | vorhanden |
 | Traineransicht | `@app_profil_v1` | `video/trailer/higgsfield/referenzen/trainer-profil.png` | aus der Testumgebung, fiktive Namen |
 | App-Icon | `@app_icon_v1` | `ios-assets/AppIcon-1024.png` | vorhanden |
-| App-Store-Abzeichen | `@badge_appstore_v1` | `video/trailer/badge-app-store.svg.png` (Rand noch zuschneiden) | vorhanden |
+| App-Store-Abzeichen | `@badge_appstore_v1` | `Store - Apple und Google/app-store/abzeichen/app-store-deutsch.png` (Rand noch zuschneiden) | vorhanden |
 | Google-Play-Abzeichen | `@badge_googleplay_v1` | `nonstop-boxing-info/img/badge-google-play.png` | Pfad prüfen, im Ordner nicht gefunden |
 
 Die Traineransicht `trainer-boxer-liste.png` (Liste „Deine Boxer“) liegt ebenfalls im Ordner, ist im Prompt aber nicht verwendet.
