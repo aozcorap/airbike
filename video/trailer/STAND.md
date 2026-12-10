@@ -1,6 +1,6 @@
 # Trailer „Nonstop Boxing" – Arbeitsstand (18.11.2026)
 
-Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Ort. Die Prompts selbst stehen in `higgsfield/prompts/higgsfield-prompts.md` (Abschnitt „Ein-Prompt-Fassung"), der Ablauf in `storyboard.md`.
+Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Ort. Die Prompts selbst stehen in `higgsfield/prompts/higgsfield-prompts.md` (Abschnitt „Ein-Prompt-Fassung"), der Ablauf in `Trailer 01 - Fight Night/storyboard.md`.
 
 ## Erklärvideo 2 „Warum Periodisierung?“ (Konzept Entwurf 3, 03.12.2026, nicht freigegeben)
 
@@ -45,7 +45,7 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 - **Vertonung:** Die Higgsfield-Übersetzung (Dubbing) ist verworfen, sie bewegt die Lippen und klingt amerikanisch. Stattdessen wird die deutsche Tonspur des übersetzten Videos über das englische Video gelegt (Betreiber, 02.12.2026). Die englische Erzählung ist dann nicht mehr zu hören.
 - **Fertiges Video (02.12.2026, Betreiber bestätigt):** `Trailer 02 - Du bist Boxtrainer - Deutsch.mp4` in `video/trailer/Trailer 02 - Du bist Boxtrainer/` (lokal, nicht im Git). Hochformat 720 × 1280, 25 s, deutsche Tonspur über dem englischen Video. Für die Store-Nutzung wäre 1080 × 1920 besser, das ist offen. Die Länge weicht von den 30 s des Prompts ab (von Higgsfield so ausgegeben). Alle Dateien liegen im Ordner `video/trailer/Trailer 02 - Du bist Boxtrainer/` (lokal auf dem Mac, nicht im Git, wegen der Größe): `Nonstop Boxing Trailer_Gym_Englisch.mp4` (Original, Hochformat, 480 × 854, 25 s), `Nonstop Boxing Trailer_Gym_Deutsch - Nur Audiospur verwenden.mp4` (Zwischenstand, Hochformat, 480 × 854, deutscher Ton, nicht mehr nötig), `Trailer 02 - Du bist Boxtrainer - Deutsch.mp4` (fertig, siehe oben).
 - **Offen:** Namen auf dem Screen (`Max Muster`, `Jonas Probe`) so lassen oder unkenntlich machen. Veröffentlichung erst, wenn die Vereinspakete bezahlt werden können und das Verein-Paket in der Store-Version ist.
-- **Ältere Stände:** Konzept `trainer-trailer-konzept.md`, Sprechtext Version 3 `trainer-trailer-v3-sprechtext.md` (dort steht noch der Satz mit der 14-tägigen Testzeit, der im Video nicht mehr vorkommt).
+- **Ältere Stände:** Konzept `Trailer 02 - Du bist Boxtrainer/trainer-trailer-konzept.md`, Sprechtext Version 3 `Trailer 02 - Du bist Boxtrainer/trainer-trailer-v3-sprechtext.md` (dort steht noch der Satz mit der 14-tägigen Testzeit, der im Video nicht mehr vorkommt).
 - Trainer-Screens (`t1_deine_boxer`, `t2_uebersicht`, `t3_einheiten`) sind zu klein, müssen neu aufgenommen werden (1440 × 2560).
 
 ## Offene Punkte (Stand 29.11., für morgen)
@@ -57,7 +57,7 @@ Zweck dieser Datei: Alles, was für die Weiterarbeit gebraucht wird, an einem Or
 4. Musik-Prüfung und Lizenz, Untertitel, Export.
 
 **Trainer-Trailer**
-5. Fragen aus `trainer-trailer-konzept.md` beantworten (Figur, Sprache, Preise, Namen, Abspann).
+5. Fragen aus `Trailer 02 - Du bist Boxtrainer/trainer-trailer-konzept.md` beantworten (Figur, Sprache, Preise, Namen, Abspann).
 6. Trainer-Screens neu aufnehmen (1440 × 2560).
 7. Prompt schreiben, Elemente anlegen, generieren.
 

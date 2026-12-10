@@ -1,6 +1,6 @@
 # Trainer-Trailer-Prompt (30 Sekunden, englische Stimme, Entwurf 2)
 
-Stand: 02.12.2026. **Prompt vom Betreiber freigegeben (Version „Gegner verliert“). Video in Higgsfield generiert, Ergebnis vom Betreiber als gut bewertet.** Dieser Prompt ist der aktuelle Stand. Grundlage: `trailer-prompt.md` (Boxer-Trailer) und `video/trailer/trainer-trailer-v3-sprechtext.md`. Higgsfield (Seedance, Omni Reference, 9:16, 30 s, Ton an). Alle Elemente über den Button „Elemente“ anhängen.
+Stand: 02.12.2026. **Prompt vom Betreiber freigegeben (Version „Gegner verliert“). Video in Higgsfield generiert, Ergebnis vom Betreiber als gut bewertet.** Dieser Prompt ist der aktuelle Stand. Grundlage: `trailer-prompt.md` (Boxer-Trailer) und `video/trailer/Trailer 02 - Du bist Boxtrainer/trainer-trailer-v3-sprechtext.md`. Higgsfield (Seedance, Omni Reference, 9:16, 30 s, Ton an). Alle Elemente über den Button „Elemente“ anhängen.
 
 **Veröffentlichung:** Erst, wenn die Vereinspakete bezahlt werden können und die Store-Version das Verein-Paket enthält. Bis dahin unveröffentlicht.
 
