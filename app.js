@@ -4272,7 +4272,7 @@ function showIntro() {
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-label', 'Intro-Video');
   box.innerHTML = `<div class="intro-box"><div class="intro-bar"><button class="intro-btn" data-act="intro-sound" aria-pressed="false">Ton an</button><button class="intro-btn skip" data-act="intro-skip">Überspringen</button></div>
-    <video src="video/start.mp4" autoplay muted playsinline preload="auto"></video></div>`;
+    <video src="video/Intro.mp4" autoplay muted playsinline preload="auto"></video></div>`;
   document.body.appendChild(box);
   const v = box.querySelector('video');
   v.addEventListener('ended', closeIntro);
@@ -5405,7 +5405,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 214;
+const APP_BUILD = 215;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4.1';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
