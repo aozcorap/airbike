@@ -1,6 +1,16 @@
-# Einstieg für eine neue Sitzung (Stand 09.12.2026, Web-Build 213; ältere Abschnitte weiter unten)
+# Einstieg für eine neue Sitzung (Stand 13.12.2026, Web-Build 215; ältere Abschnitte weiter unten)
 
 Diese Datei ist für die KI am Anfang jeder neuen Sitzung. Der Gesprächsverlauf früherer Sitzungen steht nicht zur Verfügung, hier ist das Wichtigste.
+
+## Stand 13.12.2026 (Version 1.4.1 bei Apple eingereicht)
+
+- **1.4.1 ist eingereicht** (Betreiber, 13.12.2026), Build 2612101316, Veröffentlichung **automatisch nach bestandener Prüfung**. Nicht nach dem Stand fragen, der Betreiber meldet sich. Einreichen und Veröffentlichen macht der Betreiber selbst, die KI bereitet nur vor.
+- **Inhalt von 1.4.1:** Timer-Töne laufen in der iPhone-App auch in anderen Apps weiter, die Zeit dort zählt als trainiert, „Danach“ im Timer ist größer, neue Plan-Regel (N Wochen bis zum Kampf, N Plan-Wochen). Der Text „Neu in Version 1.4.1“ bei Apple hat vier Punkte, darunter die Hintergrundtöne. Die Liste `NEUES` in `app.js` hat diesen Punkt nicht, das ist so gewollt (Betreiber, 13.12.2026), kein neuer Build nur dafür.
+- **Prüfer-Hinweise (Anmerkungen):** Text von 1.4 mit neuem Absatz oben (Timer-Signale im Hintergrund, iOS-Audiomodus nur dafür). Apple kann das beanstanden (Richtlinie 2.5.4). Das Feld ist mit 3999 von 4000 Zeichen fast voll, bei der nächsten Version kürzen.
+- **Bilder in der Suche:** Der Bereich „Suchergebnisse“ ist in 1.4 und 1.4.1 leer, Apple nimmt dann die fünf iPhone-Bildschirmfotos (in beiden Versionen gleich). So sieht es der Betreiber heute auf dem iPhone 14 Pro, so bleibt es.
+- **Web-Build 215:** Das Startvideo heißt jetzt `video/Intro.mp4` (vorher `start.mp4`, Verweise in `app.js`, `data.js`, `tools/build-www.mjs`). Im Build 2612101316 steckt noch das Video unter altem Namen, das ist egal. Der nächste iOS-Build nimmt den neuen Namen.
+- **TestFlight-Upload:** Scheitert `npm run ios:testflight` am Hochladen mit „Failed to Use Accounts“, liegt das Archiv in `build/App.xcarchive`. Dann im Xcode-Organizer „Distribute App“ → „App Store Connect“ → „Distribute“ (am 10.12.2026 ohne neue Anmeldung gegangen). Gebaut wird am besten aus einem sauberen Worktree von `origin/main`, weil im Arbeitsordner oft Änderungen anderer Sitzungen liegen.
+- **Version im Store-Formular:** Beim Anlegen einer neuen Version übernimmt Apple die Texte und Prüfer-Hinweise der letzten. „Neues in dieser Version“, Build und die Art der Veröffentlichung müssen jedes Mal neu gesetzt werden.
 
 ## Stand 09.12.2026 (neue Plan-Regel, Web-Build 213, TestFlight 2612091950)
 
