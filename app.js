@@ -813,18 +813,20 @@ function adminHtml() {
   const tone = { aktiv: 'ok', ruhig: 'amber', inaktiv: 'red' };
   const rows = (adminData.users || [])
     .map(
-      (u) => `<tr><td>${esc(u.email || '')}</td><td><span class="chip ${tone[u.aktivitaet] || ''}">${esc(u.aktivitaet || '')}</span></td><td>${esc(Number(u.einheiten_erledigt) || 0)}</td><td>${u.test_watt ? esc(Number(u.test_watt)) : '–'}</td><td>${esc(Number(u.meldungen) || 0)}</td><td>${esc(admWhen(u.zuletzt_gespeichert))}</td><td>${esc(admWhen(u.letzte_anmeldung))}</td><td>${u.bestaetigt ? 'ja' : 'nein'}</td><td class="adm-act">${u.ist_admin || !u.user_id ? '<span class="muted small">Admin</span>' : `<button class="ghost adm-del" data-act="admin-del" data-id="${esc(u.user_id)}" data-mail="${esc(u.email || '')}">Löschen</button>`}</td></tr>`,
+      (u) => `<tr><td>${esc(u.email || '')}</td><td><span class="chip ${tone[u.aktivitaet] || ''}">${esc(u.aktivitaet || '')}</span></td><td>${u.abo_art ? `${u.abo_art === 'jahr' ? 'Jahr' : 'Monat'}${u.abo_quelle === 'test' ? ' (Test)' : ''} bis ${esc(admWhen(u.abo_bis).slice(0, 8))}` : '–'}</td><td>${esc(Number(u.einheiten_erledigt) || 0)}</td><td>${u.test_watt ? esc(Number(u.test_watt)) : '–'}</td><td>${esc(Number(u.meldungen) || 0)}</td><td>${esc(admWhen(u.zuletzt_gespeichert))}</td><td>${esc(admWhen(u.letzte_anmeldung))}</td><td>${u.bestaetigt ? 'ja' : 'nein'}</td><td class="adm-act">${u.ist_admin || !u.user_id ? '<span class="muted small">Admin</span>' : `<button class="ghost adm-del" data-act="admin-del" data-id="${esc(u.user_id)}" data-mail="${esc(u.email || '')}">Löschen</button>`}</td></tr>`,
     )
     .join('');
   return `<p class="muted">Von ${n('konten_gesamt')} Konten sind ${n('bestaetigt')} bestätigt. In den letzten 7 Tagen waren ${n('aktiv_7_tage')} aktiv, insgesamt sind ${n('einheiten_gesamt')} Einheiten erledigt.</p>
   <div class="adm-tiles">
     ${tile('Konten', n('konten_gesamt'), `bestätigt ${n('bestaetigt')} · nie genutzt ${n('nie_genutzt')}`)}
+    ${tile('Mit Abo', n('mit_abo'), `Jahr ${n('abo_jahr')} · Monat ${n('abo_monat')} · Apple ${n('abo_apple')} · Test ${n('abo_test')}`)}
+    ${tile('Ohne Abo', n('ohne_abo'), 'laufendes Abo gezählt')}
     ${tile('Aktiv in 7 Tagen', n('aktiv_7_tage'), `in 3 Tagen ${n('aktiv_3_tage')}`)}
     ${tile('Einheiten erledigt', n('einheiten_gesamt'), `Konten mit mindestens einer ${n('mit_erledigter_einheit')}`)}
     ${tile('Mit Test-Watt', n('mit_test_watt'), `Einrichtung fertig ${n('einrichtung_fertig')}`)}
   </div>
   <h2>Alle Testuser</h2>
-  <div class="adm-scroll"><table class="adm-table"><thead><tr><th>E-Mail</th><th>Status</th><th>Einheiten</th><th>Test-Watt</th><th>Meldungen</th><th>Zuletzt gespeichert</th><th>Letzte Anmeldung</th><th>Bestätigt</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="9">Noch keine Konten.</td></tr>'}</tbody></table></div>
+  <div class="adm-scroll"><table class="adm-table"><thead><tr><th>E-Mail</th><th>Status</th><th>Abo</th><th>Einheiten</th><th>Test-Watt</th><th>Meldungen</th><th>Zuletzt gespeichert</th><th>Letzte Anmeldung</th><th>Bestätigt</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="10">Noch keine Konten.</td></tr>'}</tbody></table></div>
   <button class="ghost block" style="margin-top:14px" data-act="admin-refresh">Aktualisieren</button>
   <details class="muted small" style="margin-top:14px"><summary>Was bedeutet der Status?</summary>
     <p><b>aktiv</b>: in den letzten 3 Tagen etwas gespeichert. <b>ruhig</b>: bis 14 Tage her. <b>inaktiv</b>: länger her. <b>nie genutzt</b>: Konto ohne gespeicherte Daten.</p>
@@ -5405,7 +5407,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 215;
+const APP_BUILD = 216;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4.1';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.

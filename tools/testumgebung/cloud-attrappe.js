@@ -33,7 +33,15 @@ export const signInPassword = async () => ({ data: null, error: { message: 'stub
 export const onAuth = () => ({ data: { subscription: { unsubscribe(){} } } });
 export const isAdmin = async () => !!cfg().admin;
 export const isTestAccount = async () => !!cfg().tester;
-export const adminOverview = () => ok([]);
+// Beispieldaten (fiktiv) für die Admin-Ansicht, nur mit Schalter admin: true; Abo-Felder wie in docs/DB-ADMIN-ABO.sql
+export const adminOverview = () => ok(cfg().admin ? {
+  summary: { konten_gesamt: 5, bestaetigt: 5, nie_genutzt: 1, aktiv_3_tage: 2, aktiv_7_tage: 3, einrichtung_fertig: 4, mit_test_watt: 4, mit_erledigter_einheit: 3, einheiten_gesamt: 17, mit_abo: 2, abo_monat: 1, abo_jahr: 1, abo_apple: 1, abo_test: 1, ohne_abo: 3 },
+  users: [
+    { user_id: 'u1', email: 'jahr@example.invalid', bestaetigt: true, ist_admin: false, aktivitaet: 'aktiv', einheiten_erledigt: 9, test_watt: 850, meldungen: 0, zuletzt_gespeichert: '2026-12-14T08:00:00Z', letzte_anmeldung: '2026-12-13T10:00:00Z', abo_art: 'jahr', abo_bis: '2027-12-13T10:00:00Z', abo_quelle: 'apple' },
+    { user_id: 'u2', email: 'test@example.invalid', bestaetigt: true, ist_admin: false, aktivitaet: 'ruhig', einheiten_erledigt: 5, test_watt: 700, meldungen: 1, zuletzt_gespeichert: '2026-12-08T08:00:00Z', letzte_anmeldung: '2026-12-01T10:00:00Z', abo_art: 'monat', abo_bis: '2027-01-08T10:00:00Z', abo_quelle: 'test' },
+    { user_id: 'u3', email: 'ohne@example.invalid', bestaetigt: true, ist_admin: false, aktivitaet: 'inaktiv', einheiten_erledigt: 3, test_watt: null, meldungen: 0, zuletzt_gespeichert: '2026-11-20T08:00:00Z', letzte_anmeldung: '2026-11-20T10:00:00Z', abo_art: null, abo_bis: null, abo_quelle: null },
+  ],
+} : []);
 export const adminDeleteUser = () => ok();
 // Beispiel-Boxer (fiktiv) nur mit Schalter boxer: true, für Screenshots der Trainer-Ansicht
 const BEISPIEL = [{ name:'Max Muster', code:'MAX-7K2Q', belegt:true }, { name:'Lena Beispiel', code:'LENA-4PXR', belegt:false }, { name:'Jonas Probe', code:'JONAS-9TMW', belegt:true }];
