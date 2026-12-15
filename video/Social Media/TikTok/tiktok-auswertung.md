@@ -61,9 +61,63 @@ Hinweis: Die Zahlen (Aufrufe, Likes, Zuschauerbindung) kommen aus TikTok Studio.
 
 ---
 
+## Beitrag 002: Konditionsplan (Boxer-Trailer ohne Hook, Untertitel)
+
+**Veröffentlicht:** 10.12.2026 (Betreiber hat die Veröffentlichung freigegeben, Claude hat sie über TikTok Studio ausgeführt). Sichtbarkeit „Alle“, Veröffentlichung „Jetzt“.
+
+### Video
+
+- **Hochgeladene Datei:** Kopie `upload_copy.mp4` (8,9 MB, aus der Master-Datei neu komprimiert, Auflösung 1080 × 1920, 30,1 s). Master: `Beitrag 002 - Untertitel (hochgeladen).mp4` (12,4 MB, unverändert).
+- **Grundlage:** `Beitrag 001 - ohne Hook.mp4` (Boxer-Trailer ohne Hook, mit Endkarte).
+- **Schnitt:** nichts gekürzt. Untertitel über die Szene, Endkarte ab 25,3 s unverändert, ohne Untertitel.
+- **Untertitel:** Schrift blau mit schwarzer Umrandung auf fast schwarzem Balken, Mitte des Bildes. Zeiten aus einer Worterkennung des Tons. Bei Endkarte kein Untertitel.
+- **Titelbild:** eigenes Standbild bei 20,6 s (zwei Boxer stehen sich gegenüber).
+
+### Text
+
+- **Beschreibung:** „Dein Konditionsplan mit dem Airbike bis zum Kampf, Woche für Woche. 🥊“
+- **Hashtags:** #Boxen #Ausdauer #Fitness #Airbike #NonstopBoxing
+
+### Einstellungen
+
+- **Wann veröffentlichen:** Jetzt. **Wer kann den Beitrag sehen:** Alle.
+- **KI-Kennzeichnung, Offenlegung, Kommentare:** nicht geprüft.
+
+### Auswertung
+
+- Noch keine Zahlen. Eintragen, sobald TikTok Studio sie zeigt.
+- **Bewertung:** offen.
+
+---
+
+## Beitrag 003: Was ist Nonstop Boxing? (ohne Untertitel)
+
+**Geplant:** Di 15.12.2026, 19:00 Uhr (deutsche Zeit), in TikTok Studio als geplanter Beitrag. Sichtbarkeit „Alle“.
+
+- **Hochgeladene Datei:** Kopie `upload003.mp4` (8,9 MB, aus der Master-Datei komprimiert). Master: `Beitrag 003 - Was ist Nonstop Boxing (hochgeladen).mp4` (27,6 s, 1080 × 1920).
+- **Grundlage:** Erklärvideo „Trailer 03 - Was ist Nonstop Boxing - Deutsch.mp4“ bis 22,9 s, dann Endkarte aus Beitrag 001 ohne Hook (nur App-Store-Abzeichen, kein Google Play).
+- **Cover:** Standbild bei 0,8 s, Boxer ohne Untertitel.
+- **Beschreibung:** „Was ist das eigentlich: Non-Stop Boxing? Ein Trainingsplan fürs Airbike, bis zu deinem Kampf. 🥊“
+- **Hashtags:** #Boxen #Airbike #Boxtraining #NonstopBoxing
+- **Auswertung:** noch keine Zahlen.
+
+---
+
+## Beitrag 004: Was ist Nonstop Boxing? (mit Untertiteln)
+
+**Geplant:** Do 17.12.2026, 19:00 Uhr (deutsche Zeit), in TikTok Studio als geplanter Beitrag. Sichtbarkeit „Alle“.
+
+- **Hochgeladene Datei:** Kopie `upload004.mp4` (8,5 MB, aus der Master-Datei komprimiert). Master: `Beitrag 004 - Was ist Nonstop Boxing mit Untertiteln (hochgeladen).mp4` (27,6 s, 1080 × 1920).
+- **Grundlage:** wie Beitrag 003, zusätzlich Untertitel in Blau auf schwarzem Balken, Zeiten aus Worterkennung der Tonspur. Keine Untertitel auf der Endkarte.
+- **Cover:** Standbild ohne Untertitel, wie bei Beitrag 003.
+- **Beschreibung und Hashtags:** wie Beitrag 003.
+- **Auswertung:** noch keine Zahlen.
+
+---
+
 ## Vorlage für weitere Beiträge
 
-Dateinamen im Ordner TikTok: `Beitrag NNN - <Kurzname>.mp4` (NNN dreistellig, z. B. 002). Die Tabelle `tiktok-auswertung.html` nutzt dieselbe Nummer.
+Dateinamen im Ordner TikTok: `Beitrag NNN - <Kurzname>.mp4` (nach dem Hochladen mit „(hochgeladen)“) (NNN dreistellig, z. B. 002). Die Tabelle `tiktok-auswertung.html` nutzt dieselbe Nummer.
 
 Ein Abschnitt pro Video, mit diesen Punkten:
 
