@@ -401,10 +401,10 @@ function startCard() {
     <a class="btn primary" style="margin-top:12px" href="${hasFight ? '#/test' : '#/settings'}">${hasFight ? 'Weiter: Fitness-Test' : 'Weiter: Kampftermin'}</a>${!hasFight && !hasWatt ? '<a class="btn ghost" style="margin-top:8px" href="#/test">Fitness-Test machen</a>' : ''}</div>`;
 }
 
-// Kampfphase = Kampfrunden und Auslaufwoche (Vorlage-Wochen 9 und 10): Dann kein Hinweis auf einen neuen Test, ein Test würde nur ermüden.
+// Kampfphase = ein Kampftermin ist eingetragen und liegt noch vor uns (Betreiber, 15.12.2026): Dann kein Hinweis auf einen neuen Test.
 const inFightPhase = () => {
-  const cw = currentWeek();
-  return Boolean(cw && cw.tpl >= 9);
+  const d = daysToFight();
+  return d !== null && d >= 0;
 };
 function maxWatNotice() {
   const age = state.maxWDate ? Math.round((startOfDay(new Date()) - startOfDay(new Date(state.maxWDate))) / DAY) : 0;
@@ -5412,7 +5412,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 217;
+const APP_BUILD = 218;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4.1';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
