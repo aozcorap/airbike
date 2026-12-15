@@ -401,12 +401,17 @@ function startCard() {
     <a class="btn primary" style="margin-top:12px" href="${hasFight ? '#/test' : '#/settings'}">${hasFight ? 'Weiter: Fitness-Test' : 'Weiter: Kampftermin'}</a>${!hasFight && !hasWatt ? '<a class="btn ghost" style="margin-top:8px" href="#/test">Fitness-Test machen</a>' : ''}</div>`;
 }
 
+// Kampfphase = Kampfrunden und Auslaufwoche (Vorlage-Wochen 9 und 10): Dann kein Hinweis auf einen neuen Test, ein Test würde nur ermüden.
+const inFightPhase = () => {
+  const cw = currentWeek();
+  return Boolean(cw && cw.tpl >= 9);
+};
 function maxWatNotice() {
   const age = state.maxWDate ? Math.round((startOfDay(new Date()) - startOfDay(new Date(state.maxWDate))) / DAY) : 0;
   if (!state.maxW) {
     return `<a class="card link accent" href="#/test"><span class="kicker">Zuerst</span><h3 style="margin-top:6px">Fitness-Test machen</h3><p class="muted small" style="margin:4px 0 0">Aus deinem Test-Watt berechnet die App alle Watt-Ziele. Dauert etwa 10 Minuten.</p></a>`;
   }
-  if (state.maxWDate && age >= 28) {
+  if (state.maxWDate && age >= 28 && !inFightPhase()) {
     return `<div class="card"><span class="chip amber">Test wiederholen</span><p class="muted small" style="margin:8px 0 0">Dein letzter Test ist ${age} Tage alt. <a href="#/test"><u>Test-Watt neu messen</u></a></p></div>`;
   }
   return '';
@@ -1705,7 +1710,7 @@ function viewProgress() {
     ${state.maxW ? `<div class="row between"><span class="muted">Test-Watt</span><b class="bignum-s">${state.maxW} W</b></div>
       ${sp ? `<p class="muted small" style="margin:8px 0 0">Durchschnitt aus ${sp.join(', ')} W</p>` : ''}
       ${state.maxWDate ? `<p class="muted small" style="margin:4px 0 0">Gemessen am ${fmtDate(new Date(state.maxWDate))}${age ? ` (vor ${age} Tagen)` : ''}</p>` : ''}
-      ${state.maxWDate && age >= 28 ? '<p class="amber-note">Zeit für einen neuen Test: Wiederhole ihn alle paar Wochen, damit die Watt-Ziele zu deiner Form passen.</p>' : ''}`
+      ${state.maxWDate && age >= 28 && !inFightPhase() ? '<p class="amber-note">Zeit für einen neuen Test: Wiederhole ihn alle paar Wochen, damit die Watt-Ziele zu deiner Form passen.</p>' : ''}`
       : '<p style="margin:0 0 4px"><b>Noch kein Test.</b> Ohne Test-Watt siehst du nur Prozentwerte.</p>'}
     <a class="btn primary block" style="margin-top:12px" href="#/test">${state.maxW ? 'Test wiederholen' : 'Fitness-Test machen'}</a>
   </div>`;
@@ -5407,7 +5412,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Zusätzliche Prüfung unabhängig vom Service Worker (nötig für die App auf dem Home-Bildschirm): die App fragt selbst, welche Version online ist.
 // Die Zahl muss gleich der in sw.js (redline-vNN) sein. Bei jeder Änderung beide erhöhen.
-const APP_BUILD = 216;
+const APP_BUILD = 217;
 // Die Version, die Nutzer sehen (gleich der Version im App Store). APP_BUILD ist nur die interne Zählung für den Hinweis "Neu laden".
 const APP_VERSION = '1.4.1';
 // Neuigkeiten, neueste zuerst. Nur wenige Punkte je Version, nur was für Nutzer offensichtlich neu ist, keine Kleinigkeiten (Betreiber, 05.12.2026). Neue Version nur, wenn auch im App Store eine neue Version erscheint.
