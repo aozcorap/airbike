@@ -92,7 +92,7 @@ Hinweis: Die Zahlen (Aufrufe, Likes, Zuschauerbindung) kommen aus TikTok Studio.
 
 ## Beitrag 003: Was ist Nonstop Boxing? (ohne Untertitel)
 
-**Geplant:** Di 15.12.2026, 19:00 Uhr (deutsche Zeit), in TikTok Studio als geplanter Beitrag. Sichtbarkeit „Alle“.
+**Veröffentlicht:** Di 15.12.2026, 19:00 Uhr (geplant über TikTok Studio). Sichtbarkeit „Alle“.
 
 - **Hochgeladene Datei:** Kopie `upload003.mp4` (8,9 MB, aus der Master-Datei komprimiert). Master: `Beitrag 003 - Was ist Nonstop Boxing (hochgeladen).mp4` (27,6 s, 1080 × 1920).
 - **Grundlage:** Erklärvideo „Trailer 03 - Was ist Nonstop Boxing - Deutsch.mp4“ bis 22,9 s, dann Endkarte aus Beitrag 001 ohne Hook (nur App-Store-Abzeichen, kein Google Play).
@@ -105,7 +105,7 @@ Hinweis: Die Zahlen (Aufrufe, Likes, Zuschauerbindung) kommen aus TikTok Studio.
 
 ## Beitrag 004: Was ist Nonstop Boxing? (mit Untertiteln)
 
-**Geplant:** Do 17.12.2026, 19:00 Uhr (deutsche Zeit), in TikTok Studio als geplanter Beitrag. Sichtbarkeit „Alle“.
+**Veröffentlicht:** Do 17.12.2026, 19:00 Uhr (geplant über TikTok Studio). Sichtbarkeit „Alle“.
 
 - **Hochgeladene Datei:** Kopie `upload004.mp4` (8,5 MB, aus der Master-Datei komprimiert). Master: `Beitrag 004 - Was ist Nonstop Boxing mit Untertiteln (hochgeladen).mp4` (27,6 s, 1080 × 1920).
 - **Grundlage:** wie Beitrag 003, zusätzlich Untertitel in Blau auf schwarzem Balken, Zeiten aus Worterkennung der Tonspur. Keine Untertitel auf der Endkarte.
